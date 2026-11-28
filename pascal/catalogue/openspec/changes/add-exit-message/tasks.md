@@ -4,7 +4,7 @@
 
 ## 1. Print GOODBYE on quit
 
-- [ ] 1.1 In `pascal/catalogue/catalogue.pas`, add a constant `GOODBYEMESSAGE='GOODBYE'` and print it with `WRITELN` straight after the main `REPEAT … UNTIL QUITTING` loop, so the program has a single exit point. Verify:
+- [x] 1.1 In `pascal/catalogue/catalogue.pas`, add a constant `GOODBYEMESSAGE='GOODBYE'` and print it with `WRITELN` straight after the main `REPEAT … UNTIL QUITTING` loop, so the program has a single exit point. Verify:
   - `pas2mzf` succeeds.
   - No identifiers clash in their first 10 characters.
   - The source is still free of blank lines.
