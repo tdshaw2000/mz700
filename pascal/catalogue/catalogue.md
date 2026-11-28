@@ -1,6 +1,6 @@
 # catalogue
 
-A small music catalogue held in memory. Each album has a name, an artist, a year and up to 12 tracks, and the catalogue holds up to 10 albums. You drive it with single-letter commands at a `>` prompt:
+A small music catalogue held in memory. Each album has a name, an artist, a year and up to 20 tracks, and the catalogue holds up to 20 albums. You drive it with single-letter commands at a `>` prompt:
 
 | Cmd | Does |
 |---|---|
@@ -10,11 +10,11 @@ A small music catalogue held in memory. Each album has a name, an artist, a year
 | `H` | Help |
 | `Q` | Quit. The albums are lost. |
 
-Type commands and text in **uppercase**. Names, artists and track titles hold up to 20 characters, and longer text is cut. `L` cuts them further to fit one line, a 16-character name and a 14-character artist; `S` shows all 20. An empty line at `NAME?`, `ARTIST?` or `YEAR?` cancels the add.
+Type commands and text in **uppercase**. Names, artists and track titles hold up to 30 characters, and longer text is cut. `L` cuts them further to fit one line, a 16-character name and a 14-character artist; `S` shows all 30. An empty line at `NAME?`, `ARTIST?` or `YEAR?` cancels the add.
 
 The behaviour is specified in `openspec/specs/catalogue/spec.md`. Each step in the manual test below checks one of its scenarios.
 
-**If you change the limits, types or global variables,** copy the new `TYPE` and `VAR` blocks into `../memprobe.pas` and re-run it (see `../memprobe.md`), so the memory figures stay current.
+**If you change the limits, types or global variables,** copy the new limit `CONST`s (`MAXALBUMS`, `MAXTRACKS`, `TITLELENGTH`), `TYPE` block and `VAR` block into `../memprobe.pas` and re-run it (see `../memprobe.md`), so the memory figures stay current.
 
 ## Getting it into 4T
 
@@ -91,7 +91,7 @@ There are now exactly two albums.
 13. Type `S`, then `1` at `ALBUM NUMBER?`. *(Show an album's tracks)*
     - **Expect:** `ABBEY ROAD (1969)`, `THE BEATLES`, ` 1 COME TOGETHER`, ` 2 SOMETHING`, then `> `.
 14. Type `S`, then `2`. *(Show an album with no tracks)*
-    - **Expect:** `THE DARK SIDE OF THE (1973)`, then `PINK FLOYD`, then `NO TRACKS`, then `> `. The name holds 20 characters, so ` MOON` was cut when it was typed.
+    - **Expect:** `THE DARK SIDE OF THE MOON (1973)`, then `PINK FLOYD`, then `NO TRACKS`, then `> `. The 25-character name fits within 30, so nothing is cut.
 15. Type `S`, then `3`. *(Number out of range)*
     - **Expect:** `NO SUCH ALBUM`, then `> `.
 16. Type `S`, then `A`. *(Not a number)*
@@ -101,30 +101,36 @@ There are now exactly two albums.
 
 ### Track limit
 
-18. Type `A`, `TWELVE` at `NAME?`, `TEST` at `ARTIST?`, `2000` at `YEAR?`, then `T1`, `T2` … `T12` at `TRACK 1?` to `TRACK 12?`. *(Twelfth track ends entry)*
-    - **Expect:** after `T12`, `ALBUM FULL`, then `ADDED ALBUM 3`, then `> `, with no `TRACK 13?`.
+18. Type `A`, `TWENTY` at `NAME?`, `TEST` at `ARTIST?`, `2000` at `YEAR?`, then `T1`, `T2` … `T20` at `TRACK 1?` to `TRACK 20?`. *(Last track ends entry)*
+    - **Expect:** after `T20`, `ALBUM FULL`, then `ADDED ALBUM 3`, then `> `, with no `TRACK 21?`.
+19. Type `S`, then `3`. *(Screen fit of a full album)*
+    - **Expect:** exactly 25 lines with nothing scrolled off. `> S` is the top line, then `ALBUM NUMBER? 3`, `TWENTY (2000)`, `TEST`, ` 1 T1` to `20 T20`, then `> ` on the bottom line.
 
 ### Long text
 
-19. Type `A`, `THE RISE AND FALL OF ZIGGY STARDUST` at `NAME?`, `ORCHESTRAL MANOEUVRES IN THE DARK` at `ARTIST?`, `1972` at `YEAR?`, then ENTER alone at `TRACK 1?`.
+20. Type `A`, `THE RISE AND FALL OF ZIGGY STARDUST` at `NAME?`, `ORCHESTRAL MANOEUVRES IN THE DARK` at `ARTIST?`, `1972` at `YEAR?`, then ENTER alone at `TRACK 1?`. Text longer than the screen line wraps as you type; that's expected.
     - **Expect:** `ADDED ALBUM 4`, then `> `.
-20. Type `S`, then `4`. *(Long name is shortened; Long artist is shortened)*
-    - **Expect:** `THE RISE AND FALL OF (1972)`, then `ORCHESTRAL MANOEUVRE`, then `NO TRACKS`, then `> `.
-21. Type `L`. *(Long artist is cut in the list)*
+21. Type `S`, then `4`. *(Long name is shortened; Long artist is shortened)*
+    - **Expect:** `THE RISE AND FALL OF ZIGGY STA (1972)`, then `ORCHESTRAL MANOEUVRES IN THE D`, then `NO TRACKS`, then `> `.
+22. Type `L`. *(Long artist is cut in the list)*
     - **Expect:** four lines, the last being ` 4 1972 THE RISE AND FAL ORCHESTRAL MAN`, then `> `.
 
-### Typing ahead (records an unverified behaviour)
+### Typing ahead
 
-22. Type `L` + ENTER, and straight away, before the listing finishes, type `H` + ENTER.
-    - **Record** what happens. The CPC manual says a key pressed during a run pauses it, and ESC then aborts it. If it pauses, press a key other than ESC to continue. Either way the listing and then the help should appear, and the program should carry on.
+23. Type `L` + ENTER, and straight away, before the listing finishes, type `H` + ENTER.
+    - **Expect:** the listing, then `> ` with no help: the `H` is dropped (confirmed MZ-700 behaviour, see `pascal/CLAUDE.md`).
 
 ### Catalogue limit
 
-23. Add albums until the catalogue is full. Each time, type `A`, any name, any artist, `2000` at `YEAR?`, and ENTER alone at `TRACK 1?`. Stop when you see `ADDED ALBUM 10`.
-24. Type `A`. *(Adding to a full catalogue)*
+24. Add albums until the catalogue is full. Each time, type `A`, any name, any artist, `2000` at `YEAR?`, and ENTER alone at `TRACK 1?`. Stop when you see `ADDED ALBUM 20`. The albums now spread across the catalogue's whole data area, `CC1E`–`FFFF`: album 1 is lowest, and album 20 sits just under `FFFF`. The quick adds fill only each album's name, artist and year, not its track slots.
+25. Type `L`.
+    - **Expect:** 20 lines, numbered ` 1` to `20`, with the first four as before, then `> `. The screen holds 25 lines, so `> L` and the 20 lines all fit. Check that albums 1 to 4 still show the right names and years after all the later adds.
+26. Type `S`, then `1`.
+    - **Expect:** `ABBEY ROAD (1969)`, `THE BEATLES`, ` 1 COME TOGETHER`, ` 2 SOMETHING`, then `> `, unchanged by all the later adds.
+27. Type `A`. *(Adding to a full catalogue)*
     - **Expect:** `CATALOGUE FULL`, then `> `, with no `NAME?` prompt.
 
 ### Quit
 
-25. Type `Q`. *(Quit returns to 4T)*
+28. Type `Q`. *(Quit returns to 4T)*
     - **Expect:** the program ends and 4T shows `Run?`. Press any key other than `Y` to return to the editor.
