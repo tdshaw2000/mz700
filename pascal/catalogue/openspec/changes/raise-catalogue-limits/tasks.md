@@ -32,7 +32,7 @@
 
 ## 3. Record the results
 
-- [ ] 3.1 After the owner's runs, including a probe run at 20 albums after task 2.3 (`COLLECTION` expected at `CC1E`), update `pascal/CLAUDE.md`'s memory map: the probe's measured 20-album addresses, the RAM check result for `D000`–`EFFF`, the new End Address, and when RAM top must be lowered. Replace "stores and reads back data up to `FFFF`" with what the full test showed. Verify: every figure names the commit it was measured at.
+- [x] 3.1 After the owner's runs, including a probe run at 20 albums after task 2.3 (`COLLECTION` expected at `CC1E`), update `pascal/CLAUDE.md`'s memory map: the probe's measured 20-album addresses, the RAM check result for `D000`–`EFFF`, the new End Address, and when RAM top must be lowered. Replace "stores and reads back data up to `FFFF`" with what the full test showed. Verify: every figure names the commit it was measured at.
 
 ## Workflow follow-up
 
