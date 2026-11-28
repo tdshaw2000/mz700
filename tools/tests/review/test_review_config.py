@@ -3,7 +3,8 @@ down the wiring between them: the settings call the hook, and the agent the hook
 
 Ported from retrohttp. Differences: hook commands find the repo with git rather than
 $CLAUDE_PROJECT_DIR (sessions here start in subfolders), Agent and Task dispatches are gated,
-and the CLAUDE.md checks follow this repo's gh-based wording.
+and the CLAUDE.md checks follow this repo's gh-based wording. Launch folders other than the
+root must link to the root settings.
 """
 
 import json
@@ -25,6 +26,26 @@ GATED_TOOLS = [
 ]
 READ_ONLY_TOOLS = {"Read", "Grep", "Glob", "Bash"}
 VERDICT_KEYS = ("commit", "blocking", "suggestions", "judgment_calls")
+CLAUDE_FOLDER = ".claude"
+SETTINGS_FILE = "settings.json"
+ROOT_SETTINGS = ROOT / CLAUDE_FOLDER / SETTINGS_FILE
+# Folders other than the root that sessions are started in.
+LAUNCH_FOLDERS = ["pascal", "pascal/catalogue"]
+# Never searched for .claude folders: git's own data and generated output.
+SKIPPED_FOLDERS = {".git", "build"}
+
+
+def nested_claude_folders():
+    """Every .claude folder below the root, skipping ones inside another .claude folder
+    (such as worktrees) and inside SKIPPED_FOLDERS."""
+    found = []
+    for path in ROOT.rglob(CLAUDE_FOLDER):
+        relative_parts = path.relative_to(ROOT).parts
+        inside_claude = CLAUDE_FOLDER in relative_parts[:-1]
+        inside_skipped = SKIPPED_FOLDERS.intersection(relative_parts)
+        if path.is_dir() and len(relative_parts) > 1 and not inside_claude and not inside_skipped:
+            found.append(path)
+    return found
 
 
 def load_hooks():
@@ -111,6 +132,27 @@ class ReviewerAgentTest(unittest.TestCase):
         for key in VERDICT_KEYS:
             with self.subTest(key=key):
                 self.assertIn(f'"{key}"', self.body)
+
+
+class LaunchFolderSettingsTest(unittest.TestCase):
+    """Claude Code reads settings.json only from the folder a session starts in, though it finds
+    agents in parent folders. Every other folder people start sessions in links to the root
+    settings, so the gate can't silently be missing there."""
+
+    def assert_links_to_root_settings(self, folder):
+        settings = folder / CLAUDE_FOLDER / SETTINGS_FILE
+        self.assertTrue(settings.is_symlink(), f"{settings} is not a symlink")
+        self.assertEqual(settings.resolve(), ROOT_SETTINGS)
+
+    def test_each_supported_launch_folder_links_to_the_root_settings(self):
+        for folder in LAUNCH_FOLDERS:
+            with self.subTest(folder=folder):
+                self.assert_links_to_root_settings(ROOT / folder)
+
+    def test_every_nested_claude_folder_links_to_the_root_settings(self):
+        for folder in nested_claude_folders():
+            with self.subTest(folder=str(folder.relative_to(ROOT))):
+                self.assert_links_to_root_settings(folder.parent)
 
 
 class ClaudeMdTest(unittest.TestCase):
