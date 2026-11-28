@@ -8,7 +8,7 @@
   - `pas2mzf` succeeds.
   - No identifiers clash in their first 10 characters.
   - The source is still free of blank lines.
-- [ ] 1.2 In `pascal/catalogue/catalogue.md`, update step 28 (*Quit returns to 4T*) to expect `GOODBYE`, then the program ending. Remove the known-deviation note, and say that 4T then shows its editor `>`, possibly after an empty line, with or without `Run?`. Update the load steps' line count if it changes. Verify: the step matches the modified scenario.
+- [ ] 1.2 In `pascal/catalogue/catalogue.md`, update step 28 (*Quit returns to 4T*) to expect `GOODBYE`, then the program ending. Remove the known-deviation note, and say that 4T then shows its editor `>`, possibly after an empty line, with or without `Run?`. Tell the tester that `GOODBYE` shows the program has ended: the editor's `>` and the catalogue's `> ` differ only by a trailing space. Update the load steps' line count if it changes. Verify: the step matches the modified scenario.
 
 ## 2. Carried-over labelling fixes
 
