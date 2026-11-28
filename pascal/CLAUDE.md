@@ -7,6 +7,8 @@
 - **Applies as written:** language syntax and semantics, predefined identifiers, compiler options, and error codes (Sections 1–3, Appendices 1–3). Write to 4T's dialect as described there, not standard Pascal.
 - **Unverified on the MZ-700:** anything machine-specific. That covers key names (e.g. [ESC]), the loader and `RAM top` prompt, memory addresses, CPC firmware routines (Appendix 6), turtle graphics (Appendix 5), and event handling (`AFTER`, `EVERY`). Don't rely on these until they've been confirmed in the emulator, and record each finding here.
 
+Editor command reference: `docs/editor-commands.md`. Mark each command *Confirmed* there once it has been seen working on the MZ-700.
+
 ## Workflow
 
 4T is a native compiler that runs on the MZ-700 itself. There is no host-side compile.
