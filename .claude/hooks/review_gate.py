@@ -345,17 +345,29 @@ def gate(event):
             "Merge with gh pr merge --merge --match-head-commit <HEAD sha>, or the MCP "
             "merge_pull_request tool, so the review gate can check it. " + LOOP
         )
+    if action == "merge":
+        check_merge(event.get("cwd"), detail)
+    check_ready(event.get("cwd"))
+
+
+def read_event():
+    event = json.load(sys.stdin)
+    if not isinstance(event, dict):
+        raise TypeError(f"the hook event is a {type(event).__name__}, not an object")
+    return event
+
+
+def gate_failing_closed():
+    """Runs the gate, turning any error (bad event JSON, odd tool_input, git trouble) into a
+    block. An uncaught error exits 1, which Claude Code treats as non-blocking."""
     try:
-        if action == "merge":
-            check_merge(event.get("cwd"), detail)
-        check_ready(event.get("cwd"))
+        gate(read_event())
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         block(f"The review gate failed ({error!r}), so it is blocking to be safe. " + LOOP)
 
 
 def main():
-    event = json.load(sys.stdin)
-    {"record": record, "gate": gate}[sys.argv[1]](event)
+    {"record": lambda: record(read_event()), "gate": gate_failing_closed}[sys.argv[1]]()
 
 
 if __name__ == "__main__":
