@@ -50,7 +50,7 @@ Version: **Hisoft Pascal 4T 1.5, MZ-700 build** (from the compile banner).
 - **Reserved words inside string literals print exactly as written,** even though the editor stores them as tokens. This was confirmed with the catalogue strings `'H FOR HELP'` and `'UNKNOWN COMMAND - H FOR HELP'`, which contain `FOR`. The source now builds these as `HELPCOMMAND` followed by `' FOR HELP'`, and the `FOR` is still tokenised.
 - **Integers:** hand-parsing digits with a length check keeps input such as `99999` from triggering 4T's overflow check.
 - **Keys pressed while the program is printing are dropped.** They aren't shown, don't pause the run, and aren't kept for the next `READ`. Seen during a 4-line and then a 10-line `L` listing. This differs from the CPC manual, which says a key pauses the run (0.5), checked at the start of every loop, procedure and function under the default compiler option `C+` (3.2). So you can't type ahead: wait for the prompt before typing. Whether ESC can still abort a running program is **unverified**.
-- **After a run ends, 4T sometimes skips `Run?`.** The catalogue (ending at `Q`) and `memprobe` both return straight to the editor's `>` with no `Run?` on screen. In both, the program's last output is followed by one empty line, then `>`. The owner's screenshots show it for both programs. `hello` does show `Run?` again, as the CPC manual says (0.0.2). *Confirmed* when `hello.md`'s manual test was run, before the catalogue. The cause is **unknown**. Until it's understood, write manual tests to accept a bare `>` after a program ends.
+- **After a run ends, 4T sometimes skips `Run?`.** The catalogue (ending at `Q`) and `memprobe` both return straight to the editor's `>` with no `Run?` on screen. In both, the program's last output is followed by one empty line, then `>`. The owner's screenshots show it for both programs, and again for the catalogue after it gained its `GOODBYE` exit message. `hello` does show `Run?` again, as the CPC manual says (0.0.2). *Confirmed* when `hello.md`'s manual test was run, before the catalogue. The cause is **unknown**. Until it's understood, write manual tests to accept a bare `>` after a program ends.
 - **Memory:** see the memory map below.
 
 ### Memory map
@@ -86,6 +86,7 @@ Measured with the loader defaults. Each entry gives its source:
 - **The default RAM top is `FFFF`.** The globals end exactly there. *Confirmed*
 - **The End Address is read as the first free byte,** so source text plus code take End Address − `62B0` bytes. If it's actually the last used byte, every figure here is one byte off. **Unverified**
 - **Catalogue `End Address`:** *Confirmed*
+  - `8661` at `6700b1f`: 226 lines, after the `GOODBYE` exit message. That's 78 bytes more than `8613`, for two source lines, the string and a `WRITELN`.
   - `8613` at `3265686`, after the limits rose to 30/20/20. Unchanged, because only constants changed and the data lives with the globals, not the code.
   - `8613` at `be60833`: 224 lines, 9059 bytes of source text plus code.
   - `8591` at `6e67dce`, before the tidy-up. The help text built from the command constants and the `ALBUMNUMBERDIGITS` rename together added 130 bytes, of source text and code combined.
