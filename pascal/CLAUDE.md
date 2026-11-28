@@ -50,7 +50,7 @@ Version: **Hisoft Pascal 4T 1.5, MZ-700 build** (from the compile banner).
 - **Reserved words inside string literals print exactly as written,** even though the editor stores them as tokens. This was confirmed with the catalogue strings `'H FOR HELP'` and `'UNKNOWN COMMAND - H FOR HELP'`, which contain `FOR`. The source now builds these as `HELPCOMMAND` followed by `' FOR HELP'`, and the `FOR` is still tokenised.
 - **Integers:** hand-parsing digits with a length check keeps input such as `99999` from triggering 4T's overflow check.
 - **Keys pressed while the program is printing are dropped.** They aren't shown, don't pause the run, and aren't kept for the next `READ`. Seen during a 4-line and then a 10-line `L` listing. This differs from the CPC manual, which says a key pauses the run (0.5), checked at the start of every loop, procedure and function under the default compiler option `C+` (3.2). So you can't type ahead: wait for the prompt before typing. Whether ESC can still abort a running program is **unverified**.
-- **After a run ends, 4T sometimes skips `Run?`.** The catalogue (ending at `Q`) and `memprobe` both return straight to the editor's `>` with no `Run?` on screen. In both, the program's last output is followed by one empty line, then `>`. The owner's screenshots show it for both programs. `hello` does show `Run?` again, as the CPC manual says (0.0.2). The cause is **unknown**. Until it's understood, write manual tests to accept a bare `>` after a program ends.
+- **After a run ends, 4T sometimes skips `Run?`.** The catalogue (ending at `Q`) and `memprobe` both return straight to the editor's `>` with no `Run?` on screen. In both, the program's last output is followed by one empty line, then `>`. The owner's screenshots show it for both programs. `hello` does show `Run?` again, as the CPC manual says (0.0.2). *Confirmed* when `hello.md`'s manual test was run, before the catalogue. The cause is **unknown**. Until it's understood, write manual tests to accept a bare `>` after a program ends.
 - **Memory:** see the memory map below.
 
 ### Memory map
@@ -76,11 +76,13 @@ Measured with the loader defaults. Each entry gives its source:
 | `8c231d1` | 30/20/40 | `983E`, 26562 bytes | both passes `RAM OK` over `983E`–`FFFF` |
 | `3265686` | 30/20/20, the catalogue's | `CC1E`, 13282 bytes | both passes `RAM OK` over `CC1E`–`FFFF` |
 
-- **`D000`–`FFFF` is ordinary RAM while a 4T program runs.** *Documented and confirmed.*
-  - **The mechanism:** that range holds either video RAM (`D000`–`DFFF`) plus the keyboard and timer ports (`E000`–`E008`), or 12 KB of plain D-RAM underneath. `OUT ($E1)` selects the RAM and `OUT ($E3)` selects video RAM and I/O (owner's manual 4.2.1, 4.2.5). Sharp's BASIC runs with the RAM selected and switches to video RAM only to display (4.2.3). 4T behaves the same way.
-  - **The effect:** data written at `983E`–`FFFF` survives a full screen of scrolling and reads back intact, and the screen stays clean.
-  - **What hasn't been seen:** 4T issuing the `OUT` instructions itself.
+- **`D000`–`FFFF` is ordinary RAM while a 4T program runs.** *Confirmed* (the effect), with the hardware mechanism *documented*.
+  - **The mechanism, documented:** that range holds either video RAM (`D000`–`DFFF`) plus the keyboard and timer ports (`E000`–`E008`), or 12 KB of plain D-RAM underneath. `OUT ($E1)` selects the RAM and `OUT ($E3)` selects video RAM and I/O (owner's manual 4.2.1, 4.2.5). Sharp's BASIC runs with the RAM selected and switches to video RAM only to display (4.2.3).
+  - **The effect, confirmed:** data written at `983E`–`FFFF` survives a full screen of scrolling and reads back intact, and the screen stays clean.
+  - **Inferred, not seen:** that 4T works the way BASIC does and issues the `OUT` instructions itself.
   - So writing data at `D000`+ does *not* overwrite the screen.
+  - **The owner's manual's `FF00`–`FFFF` warning:** it says that range is the monitor's work area and can't be user area. That note is about BASIC's `LIMIT` (2.8.1). Under 4T, `COLLECTION` reaches `FFFF` and both RAM-check passes found no clash. It may matter later if a program calls monitor routines with that RAM selected, for example for tape. **Unverified**
+- **RAM top doesn't need lowering** for the catalogue, or for anything up to the 40-album layout: both RAM checks passed with the default answers. Answering `CFFF` at the loader would only be needed if a future layout failed the RAM check, and what that answer does on the MZ-700 is still **unverified**.
 - **The default RAM top is `FFFF`.** The globals end exactly there. *Confirmed*
 - **The End Address is read as the first free byte,** so source text plus code take End Address − `62B0` bytes. If it's actually the last used byte, every figure here is one byte off. **Unverified**
 - **Catalogue `End Address`:** *Confirmed*
