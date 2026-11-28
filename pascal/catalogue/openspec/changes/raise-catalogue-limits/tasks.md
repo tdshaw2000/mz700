@@ -21,7 +21,8 @@
   - **intro:** the new limits
   - **copy instruction:** names the limit `CONST`s
   - **step 14:** `THE DARK SIDE OF THE MOON (1973)` is no longer cut
-  - **step 18:** 20 tracks
+  - **step 18:** 20 tracks, with the album renamed from `TWELVE` to `TWENTY`
+  - **a new step after 18:** `S` then `3`. The header, the artist and `T1` to `T20` are all on screen, with nothing scrolled off. This checks the design's screen-fit claim.
   - **step 20:** the 30-character cuts
   - **step 23:** fill to `ADDED ALBUM 20`
 

@@ -34,7 +34,7 @@ These don't change: `ALBUMNUMBERDIGITS` and `NUMBERWIDTH` stay at 2 (20 albums i
 - **Track lines:** a 2-wide number, a space and the title, at most 33.
 - **A 20-track album under `S`:** the `ALBUM NUMBER?` line, the header, the artist and 20 tracks make 23 lines, then the `> ` prompt. That's 24 lines, on a 25-line screen.
 - **`L` with 20 albums:** 20 lines plus the prompt.
-- **Input:** `NAME? ` plus 30 characters is 36 columns, still one screen line.
+- **Input isn't held to 39 columns, only output is.** `NAME? ` plus 30 characters is 36 columns and `ARTIST? ` plus 30 is 38, but `TRACK 20? ` plus 30 is 40. Typing beyond 30 characters, as the manual test does with long names, wraps onto the next line, as it already did in v1. The text is still cut to 30 characters.
 
 **Where the data goes, and checking that region first.** Globals are allocated from RAM top (`FFFF` by default) downwards. So the 13282-byte catalogue occupies `CC1E`–`FFFF`, which includes `D000`–`EFFF`. On a stock MZ-700 that range is video RAM (`D000`–`DFFF`) and memory-mapped I/O (`E000`+). Whether 4T switches it to plain RAM while a program runs is unverified. v1's data only reached down to `F4D0`, so it never answered this.
 - The memory map's "plan against 18925 bytes" assumed data sits below `D000`. That only holds if RAM top is lowered to `CFFF` at the loader. With the default RAM top, the data uses `D000`–`EFFF` first.
@@ -44,7 +44,7 @@ These don't change: `ALBUMNUMBERDIGITS` and `NUMBERWIDTH` stay at 2 (20 albums i
   - **Report:** `RAM OK`, or the first bad address in hex, for each pass.
   - **Locals only:** the check's variables (address, loop counter, first bad address) live inside a procedure. Globals would move `COLLECTION`, and the probe must keep the catalogue's global layout.
 - **If the check passes,** `D000`–`EFFF` is RAM under 4T. That's confirmed in `pascal/CLAUDE.md`, and the catalogue gets the new limits with the default loader answers.
-- **If it fails,** the fallback is to answer the loader's RAM top prompt with `53247` (`CFFF`), so the globals sit below `D000`. That's 18925 bytes for data plus stack, still enough for 13282. The load steps in `catalogue.md` would then say so. Choosing between the two is the owner's call once the result is in.
+- **If it fails,** the fallback is to answer the loader's RAM top prompt with `53247` (`CFFF`), so the globals sit below `D000`. **Unverified:** the CPC manual (0.2) defines the answer as the highest location *not* used, and the MZ-700 default puts the globals right up to `FFFF`, so the prompt's exact meaning here isn't confirmed. Either reading keeps the data below `D000`. The fallback would be tried, and its result recorded, before group 2. That's 18925 bytes for data plus stack, still enough for 13282. The load steps in `catalogue.md` would then say so. Choosing between the two is the owner's call once the result is in.
 - **Alternative considered:** lowering RAM top from the start. Rejected because it adds a manual step to every load, and the check may show it's unnecessary.
 
 **The RAM check covers 40 albums, more than the catalogue needs (owner's choice).** For the check, the probe sets `MAXALBUMS` to 40: 2 + 40 × 664 = 26562 bytes, `983E`–`FFFF`. One run then answers both whether 20 albums fit, and whether a later change could go to about 40. Memory allows that; the screen doesn't, without a paged `L`, because more than about 23 albums scroll the list off the top. That later change is out of scope here.
