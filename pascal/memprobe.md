@@ -37,5 +37,7 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode) and get to the editor's `>` prom
    - **Expect:** six lines: a heading, one line each for `COLLECTION`, `ENTRY`, `EMPTY` and `QUITTING` (a 4-digit hex address and a size), then a `STACK` line with a hex address.
    - **Expect** these sizes: `COLLECTION` 2842, `ENTRY` 20, `EMPTY` 1, `QUITTING` 1.
    - **Record** all five addresses exactly as shown.
+3. Press any key other than `Y` at `Run?`.
+   - **Expect:** back at the editor `>` prompt.
 
-Whether `:4:H` prints hex on the MZ-700 build is **unverified** (the manual shows it in 2.4.3). If the addresses come out as decimal or negative numbers, record them as shown.
+`:4:H` prints a 4-digit hex number on the MZ-700 build (manual 2.3.1.1). This was confirmed by the first run, which printed `COLLECTION F4E6`.
