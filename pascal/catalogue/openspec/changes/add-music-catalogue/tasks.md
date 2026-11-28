@@ -9,7 +9,7 @@
 
 ## 2. Adding albums
 
-- [ ] 2.1 Add the line reader (`READLN`, check `EOLN`, `READ` into a `TITLE`) and the four-digit year parser, then the `A` command (`NAME?`, `ARTIST?`, `YEAR?`, `TRACK n?`) with the catalogue-full, cancel (empty name, artist or year) and album-full paths. Verify: `pas2mzf` succeeds.
+- [x] 2.1 Add the line reader (`READLN`, check `EOLN`, `READ` into a `TITLE`) and the four-digit year parser, then the `A` command (`NAME?`, `ARTIST?`, `YEAR?`, `TRACK n?`) with the catalogue-full, cancel (empty name, artist or year) and album-full paths. Verify: `pas2mzf` succeeds.
 - [ ] 2.2 Add manual test steps for the Add an album, Year validation, Catalogue limit and Track limit scenarios to `catalogue.md`, including the empty-artist cancel. Verify: one step per scenario.
 
 ## 3. Listing and showing
