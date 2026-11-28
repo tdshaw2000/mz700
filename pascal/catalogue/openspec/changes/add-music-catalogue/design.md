@@ -6,7 +6,7 @@ Hisoft Pascal 4T 1.5 compiles on the MZ-700 itself. We work from the CPC464 edit
 
 - No `STRING` type. Text is `ARRAY[1..n] OF CHAR`, which 4T treats as a string type for `READ` and `WRITE` (manual 2.3.1.4).
 - `READ` of a string fills it until it is full or the line ends, and pads the rest with `CHR(0)`. The rest of a longer line stays in the buffer until the next `READLN`.
-- `READ` of an `INTEGER` aborts the program with `Number expected` on anything that isn't a number.
+- `READ` of an `INTEGER` aborts the program on anything that isn't a number, unless `ERRCHK` is set (2.4.1). It skips blank lines, and an over-large number still aborts with `Number too large`.
 - `EOLN` is `TRUE` at the start of a program, and `READLN` reads a fresh line from the keyboard. The manual advises: prompt, `READLN`, then `READ`.
 - `TOUT(NAME, START, SIZE)` and `TIN(NAME, START)` save and load raw memory to and from tape (manual 2.3.5.8-9). These are **unverified** on the MZ-700.
 
@@ -37,7 +37,7 @@ After each prompt, the program calls `READLN` and checks `EOLN` *before* any `RE
   - A year must have exactly `YEARDIGITS` (4) digits. An empty line at `YEAR?` cancels the add, as an empty name does.
   - An album number may have at most `ALBUMNUMBERDIGITS` (2, enough for `MAXALBUMS`). Raise it with `MAXALBUMS`.
   - Anything longer is rejected as text. The largest value ever computed is 9999, well under `MAXINT` (32767).
-- **Alternative considered:** `READ(INTEGER)`. Bad input aborts the program, which the spec forbids.
+- **Alternative considered:** `READ(INTEGER)` with `ERRCHK := TRUE`. That traps non-digits, but `READ` skips blank lines, so an empty line (cancel) can't be detected. `Number too large` isn't trapped, so it would still abort.
 
 **Text length comes from `CHR(0)` padding.**
 A procedure writes a `TITLE` character by character up to the first `CHR(0)` or `TITLELENGTH`, so the padding is never sent to the screen. What the MZ-700 shows for `CHR(0)` is unverified, so we avoid printing it at all. Input longer than `TITLELENGTH` is cut off by `READ` itself, and the next `READLN` discards the rest.

@@ -28,4 +28,4 @@ None.
 ## Impact
 
 - New files only, under `pascal/catalogue/`. No host-side tool changes: the existing `pas2mzf` converter builds the tape file.
-- Memory: the data is about 2.7 KB, within the roughly 20 KB the manual says is left for program and data. Whether that figure holds on the MZ-700 build is unverified.
+- Memory: the data is 2642 bytes (about 2.6 KB), within the roughly 20 KB the manual says is left for program and data. Whether that figure holds on the MZ-700 build is unverified.
