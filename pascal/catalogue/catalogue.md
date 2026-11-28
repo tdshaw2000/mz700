@@ -44,9 +44,15 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode) and get to the editor's `>` prom
 4T's `T` command compiles the catalogue into a program that runs without 4T. That frees about 20 KB, because 4T and the source text are no longer in memory (see the memory map in `pascal/CLAUDE.md`). *Confirmed* on the MZ-700.
 
 1. With the catalogue loaded into 4T by either route above, type `L1,1,CATSA`. That sets `CATSA` as the remembered find string, which `T` uses as the file name. Only `CATSA` has been tried. The MZF name field holds 16 characters, but what 4T does with longer names is **unverified**.
-2. Get the emulator's tape ready to record, then type `T1` + ENTER. After the compile listing, answer `Ok?` with `Y`. The program is saved to tape, and the compiler is destroyed, so reload 4T before editing again.
-3. To run it, reset to the monitor's `*` prompt, mount the saved tape, and type `L` + ENTER. It loads at `1200` and starts by itself.
-4. `Q` prints `GOODBYE`, then the machine resets, because there's no 4T to return to.
+2. Get the emulator's tape ready to record, then type `T1` + ENTER.
+   - **Expect:** the compile listing, then `Ok?`. Answer `Y`, and the program is saved to tape.
+   - The compiler is destroyed, so reload 4T before editing again.
+3. Reset the emulator to the monitor's `*` prompt, mount the saved tape, and type `L` + ENTER.
+   - **Expect:** it loads, then starts by itself: `MUSIC CATALOGUE`, `H FOR HELP`, then `> `. It loads and runs at `1200`.
+4. Add an album with `A`, then try `L` and `S`.
+   - **Expect:** the same results as inside 4T.
+5. Type `Q`.
+   - **Expect:** `GOODBYE`, then the machine resets, because there's no 4T to return to.
 
 ## Manual test
 
