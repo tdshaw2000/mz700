@@ -39,6 +39,15 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode) and get to the editor's `>` prom
 3. `L1,32767`.
    - **Expect:** 226 lines, numbered 10 to 2260.
 
+## Standalone version (optional)
+
+4T's `T` command compiles the catalogue into a program that runs without 4T. That frees about 20 KB, because 4T and the source text are no longer in memory (see the memory map in `pascal/CLAUDE.md`). *Confirmed* on the MZ-700.
+
+1. With the catalogue loaded into 4T by either route above, type `L1,1,CATSA`. That sets `CATSA` as the remembered find string, which `T` uses as the file name. Any name up to 16 characters works.
+2. Get the emulator's tape ready to record, then type `T1` + ENTER. After the compile listing, answer `Ok?` with `Y`. The program is saved to tape, and the compiler is destroyed, so reload 4T before editing again.
+3. To run it, reset to the monitor's `*` prompt, mount the saved tape, and type `L` + ENTER. It loads at `1200` and starts by itself.
+4. `Q` prints `GOODBYE`, then the machine resets, because there's no 4T to return to.
+
 ## Manual test
 
 Run the steps in order: later steps rely on the albums added earlier. Each step names the spec scenario it checks, or is labelled *(extra check)* when it checks a design claim or that data reads back correctly. After `Run?`, the program's own prompt is `> ` (with a space), unlike the editor's `>`. Answer each prompt by typing and pressing ENTER.
