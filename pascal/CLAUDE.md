@@ -15,7 +15,14 @@
 2. The user pastes the `.pas` file at the editor's `>` prompt. **Don't use `I` (insert) mode.** Each line is entered as `<line number> <text>`, so the paste is self-contained and re-pasting overwrites lines cleanly. *(Confirmed.)*
 3. `C` + ENTER compiles. At `Run?`, `Y` runs; any other key returns to the editor. *(Confirmed.)*
 
-The MZ-700 key that does the CPC's [ESC] (exit `I` mode, abort a listing or run) is **unverified**.
+## Confirmed MZ-700 behaviour
+
+Version: **Hisoft Pascal 4T 1.5, MZ-700 build** (from the compile banner).
+
+- **PC SHIFT+ESC** in mz800emu leaves `I` mode and returns to `>`. Its other ESC uses (aborting an `L` listing or a run) are **unverified**, as is which MZ-700 key it maps to.
+- `D1,32767` deletes every line, giving an empty buffer (`L` then lists nothing).
+- `I n,m` auto-numbers from `n` in steps of `m`, as the manual describes.
+- The compile listing matches the manual's format, `addr line text`, and ends with `End Address: xxxx`.
 
 ## Layout
 
