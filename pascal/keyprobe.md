@@ -58,7 +58,7 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode) and get to the editor's `>` prom
 
 ## Results (2026-11-28, both runs)
 
-All the unverified points above are now settled; see `pascal/CLAUDE.md` for the record.
+The five listed questions are now settled; see `pascal/CLAUDE.md` for the record. Stopping a run with PC SHIFT+ESC wasn't needed, so it's still untested.
 
 | Key | Code |
 |---|---|
