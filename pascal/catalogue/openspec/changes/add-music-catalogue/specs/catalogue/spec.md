@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Keeps a list of music albums (name, year and track listing) in the MZ-700's memory, and lets the user add, list and view them by typing single-letter commands at a prompt.
+Keeps a list of music albums (name, artist, year and track listing) in the MZ-700's memory, and lets the user add, list and view them by typing single-letter commands at a prompt.
 
 ## ADDED Requirements
 
@@ -29,25 +29,29 @@ The `H` command SHALL list each command letter with a short description, one per
 - **THEN** five lines appear, one each for `A`, `L`, `S`, `H` and `Q`, then the `>` prompt
 
 ### Requirement: Add an album
-The `A` command SHALL ask for the album name, then the year, then track titles one per line, finishing at an empty line. The album SHALL then be added after the existing albums.
+The `A` command SHALL ask `NAME?`, then `ARTIST?`, then `YEAR?`, then track titles one per line at `TRACK 1?`, `TRACK 2?` and so on, finishing at an empty line. The album SHALL then be added after the existing albums. An empty line at `NAME?` or `ARTIST?` SHALL show `CANCELLED` and add nothing.
 
 #### Scenario: Add an album with tracks
-- **WHEN** the user types `A`, then `ABBEY ROAD` at `NAME?`, `1969` at `YEAR?`, then `COME TOGETHER` and `SOMETHING` at the numbered track prompts, then an empty line
+- **WHEN** the user types `A`, then `ABBEY ROAD` at `NAME?`, `THE BEATLES` at `ARTIST?`, `1969` at `YEAR?`, `COME TOGETHER` at `TRACK 1?`, `SOMETHING` at `TRACK 2?`, then an empty line at `TRACK 3?`
 - **THEN** the screen shows `ADDED ALBUM 1` and the `>` prompt
 
 #### Scenario: Add an album with no tracks
-- **WHEN** the user types `A`, a name, a valid year, then an empty line at the first track prompt
+- **WHEN** the user types `A`, a name, an artist, a valid year, then an empty line at `TRACK 1?`
 - **THEN** the album is added with no tracks and `ADDED ALBUM n` is shown
 
 #### Scenario: Empty name cancels
 - **WHEN** the user types `A` and then an empty line at `NAME?`
 - **THEN** the screen shows `CANCELLED`, no album is added, and the `>` prompt appears
 
+#### Scenario: Empty artist cancels
+- **WHEN** the user types `A`, a name, and then an empty line at `ARTIST?`
+- **THEN** the screen shows `CANCELLED`, no album is added, and the `>` prompt appears
+
 ### Requirement: Year validation
 The year SHALL be exactly four digits. An empty line SHALL show `CANCELLED` and add nothing. Any other input SHALL show `YEAR MUST BE 4 DIGITS` and ask for the year again, without leaving the program.
 
 #### Scenario: Empty year cancels
-- **WHEN** the user types `A`, a name, and then an empty line at `YEAR?`
+- **WHEN** the user types `A`, a name, an artist, and then an empty line at `YEAR?`
 - **THEN** the screen shows `CANCELLED`, no album is added, and the `>` prompt appears
 
 #### Scenario: Letters in the year
@@ -63,11 +67,15 @@ The year SHALL be exactly four digits. An empty line SHALL show `CANCELLED` and 
 - **THEN** the screen shows `YEAR MUST BE 4 DIGITS` and `YEAR?` again, and the program keeps running
 
 ### Requirement: Text length limit
-Album names and track titles SHALL hold up to 20 characters. Longer input SHALL be cut to its first 20 characters.
+Album names, artists and track titles SHALL hold up to 20 characters. Longer input SHALL be cut to its first 20 characters.
 
 #### Scenario: Long name is shortened
-- **WHEN** the user adds an album named `THE RISE AND FALL OF ZIGGY STARDUST`
-- **THEN** listing the albums shows its name as `THE RISE AND FALL OF`
+- **WHEN** the user adds an album named `THE RISE AND FALL OF ZIGGY STARDUST` and then shows it with `S`
+- **THEN** its name appears as `THE RISE AND FALL OF`
+
+#### Scenario: Long artist is shortened
+- **WHEN** the user adds an album by `ORCHESTRAL MANOEUVRES IN THE DARK` and then shows it with `S`
+- **THEN** its artist appears as `ORCHESTRAL MANOEUVRE`
 
 ### Requirement: Catalogue limit
 The catalogue SHALL hold at most 10 albums. When it is full, `A` SHALL show `CATALOGUE FULL` and ask for nothing.
@@ -84,26 +92,30 @@ An album SHALL hold at most 12 tracks. After the 12th track the program SHALL sh
 - **THEN** the screen shows `ALBUM FULL`, then `ADDED ALBUM n`, with no 13th track prompt
 
 ### Requirement: List albums
-The `L` command SHALL show one line per album, in the order added: the album number, the year and the name, within 40 columns. With no albums it SHALL show `NO ALBUMS`.
+The `L` command SHALL show one line per album, in the order added: the album number, the year, the name cut to 16 characters, and the artist cut to 14 characters, in 39 columns at most. With no albums it SHALL show `NO ALBUMS`.
 
 #### Scenario: List with albums
-- **WHEN** `ABBEY ROAD` (1969) and `LET IT BE` (1970) have been added, in that order, and the user types `L`
-- **THEN** two lines appear, ` 1 1969 ABBEY ROAD` then ` 2 1970 LET IT BE`, then the `>` prompt
+- **WHEN** `ABBEY ROAD` by `THE BEATLES` (1969) and `THE DARK SIDE OF THE MOON` by `PINK FLOYD` (1973) have been added, in that order, and the user types `L`
+- **THEN** two lines appear, ` 1 1969 ABBEY ROAD       THE BEATLES` then ` 2 1973 THE DARK SIDE OF PINK FLOYD`, then the `>` prompt
+
+#### Scenario: Long artist is cut in the list
+- **WHEN** an album by `ORCHESTRAL MANOEUVRES IN THE DARK` has been added and the user types `L`
+- **THEN** its line shows the artist as `ORCHESTRAL MAN`
 
 #### Scenario: List when empty
 - **WHEN** no albums have been added and the user types `L`
 - **THEN** the screen shows `NO ALBUMS` and the `>` prompt
 
 ### Requirement: Show an album
-The `S` command SHALL ask `ALBUM NUMBER?` and show that album's name and year, then its tracks numbered from 1, one per line. An album with no tracks SHALL show `NO TRACKS`.
+The `S` command SHALL ask `ALBUM NUMBER?` and show that album's name and year on one line, its artist in full on the next, then its tracks numbered from 1, one per line. An album with no tracks SHALL show `NO TRACKS`.
 
 #### Scenario: Show an album's tracks
-- **WHEN** album 1 is `ABBEY ROAD` (1969) with tracks `COME TOGETHER` and `SOMETHING`, and the user types `S` then `1`
-- **THEN** the screen shows `ABBEY ROAD (1969)`, then ` 1 COME TOGETHER`, then ` 2 SOMETHING`, then the `>` prompt
+- **WHEN** album 1 is `ABBEY ROAD` by `THE BEATLES` (1969) with tracks `COME TOGETHER` and `SOMETHING`, and the user types `S` then `1`
+- **THEN** the screen shows `ABBEY ROAD (1969)`, then `THE BEATLES`, then ` 1 COME TOGETHER`, then ` 2 SOMETHING`, then the `>` prompt
 
 #### Scenario: Show an album with no tracks
 - **WHEN** the user shows an album that has no tracks
-- **THEN** its name and year appear, then `NO TRACKS`
+- **THEN** its name and year appear, then its artist, then `NO TRACKS`
 
 ### Requirement: Album number validation
 At `ALBUM NUMBER?`, anything other than the number of an existing album SHALL show `NO SUCH ALBUM` and return to the `>` prompt, without leaving the program.
