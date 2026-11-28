@@ -41,13 +41,13 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode) and get to the editor's `>` prom
 
 ## Manual test
 
-Run the steps in order: later steps rely on the albums added earlier. Each step names the spec scenario it checks. After `Run?`, the program's own prompt is `> ` (with a space), unlike the editor's `>`. Answer each prompt by typing and pressing ENTER.
+Run the steps in order: later steps rely on the albums added earlier. Each step names the spec scenario it checks, or is labelled *(extra check)* when it checks a design claim or that data reads back correctly. After `Run?`, the program's own prompt is `> ` (with a space), unlike the editor's `>`. Answer each prompt by typing and pressing ENTER.
 
 ### Compile and start
 
 1. `C` + ENTER to compile.
    - **Expect:** the compile listing, no `*ERROR*`, `End Address: …`, then `Run?`
-   - **Record** the `End Address`. It shows how much room is left before the limits can be raised.
+   - **Record** the `End Address`. It goes into the memory map in `pascal/CLAUDE.md`, which tracks how much room is left.
 2. Press `Y`. *(Start-up)*
    - **Expect:** `MUSIC CATALOGUE`, then `H FOR HELP`, then `> `.
 
@@ -103,7 +103,7 @@ There are now exactly two albums.
 
 18. Type `A`, `TWENTY` at `NAME?`, `TEST` at `ARTIST?`, `2000` at `YEAR?`, then `T1`, `T2` … `T20` at `TRACK 1?` to `TRACK 20?`. *(Last track ends entry)*
     - **Expect:** after `T20`, `ALBUM FULL`, then `ADDED ALBUM 3`, then `> `, with no `TRACK 21?`.
-19. Type `S`, then `3`. *(Screen fit of a full album)*
+19. Type `S`, then `3`. *(extra check: the design's screen fit for a full album)*
     - **Expect:** exactly 25 lines with nothing scrolled off. `> S` is the top line, then `ALBUM NUMBER? 3`, `TWENTY (2000)`, `TEST`, ` 1 T1` to `20 T20`, then `> ` on the bottom line.
 
 ### Long text
@@ -117,15 +117,15 @@ There are now exactly two albums.
 
 ### Typing ahead
 
-23. Type `L` + ENTER, and straight away, before the listing finishes, type `H` + ENTER.
+23. Type `L` + ENTER, and straight away, before the listing finishes, type `H` + ENTER. *(extra check: confirmed MZ-700 behaviour)*
     - **Expect:** the listing, then `> ` with no help: the `H` is dropped (confirmed MZ-700 behaviour, see `pascal/CLAUDE.md`).
 
 ### Catalogue limit
 
-24. Add albums until the catalogue is full. Each time, type `A`, any name, any artist, `2000` at `YEAR?`, and ENTER alone at `TRACK 1?`. Stop when you see `ADDED ALBUM 20`. The albums should now spread across the catalogue's whole data area, `CC1E`–`FFFF`, with album 1 lowest and album 20 just under `FFFF`. That's **unverified**: it's inferred from the memory probe's addresses, and from arrays being laid out in ascending order. The catalogue's own addresses haven't been measured. The quick adds fill only each album's name, artist and year, not its track slots.
-25. Type `L`.
+24. *(Setup for Adding to a full catalogue)* Add albums until the catalogue is full. Each time, type `A`, any name, any artist, `2000` at `YEAR?`, and ENTER alone at `TRACK 1?`. Stop when you see `ADDED ALBUM 20`. The albums should now spread across the catalogue's whole data area, `CC1E`–`FFFF`, with album 1 lowest and album 20 just under `FFFF`. That's **unverified**: it's inferred from the memory probe's addresses, and from arrays being laid out in ascending order. The catalogue's own addresses haven't been measured. The quick adds fill only each album's name, artist and year, not its track slots.
+25. Type `L`. *(extra check: data reads back across the whole area)*
     - **Expect:** 20 lines, numbered ` 1` to `20`, with the first four as before, then `> `. The screen holds 25 lines, so `> L` and the 20 lines all fit. Check that albums 1 to 4 still show the right names and years after all the later adds.
-26. Type `S`, then `1`.
+26. Type `S`, then `1`. *(extra check: album 1 unchanged after the later adds)*
     - **Expect:** `ABBEY ROAD (1969)`, `THE BEATLES`, ` 1 COME TOGETHER`, ` 2 SOMETHING`, then `> `, unchanged by all the later adds.
 27. Type `A`. *(Adding to a full catalogue)*
     - **Expect:** `CATALOGUE FULL`, then `> `, with no `NAME?` prompt.
