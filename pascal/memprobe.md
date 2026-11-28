@@ -2,9 +2,9 @@
 
 Measures where Hisoft Pascal 4T puts a program's data on the MZ-700. It prints the address and size of each of the catalogue's global variables, and the address of a local variable, which shows roughly where the stack is. Comparing these with the catalogue's compile `End Address` gives the free memory, which is what decides how far the catalogue's limits can be raised.
 
-**Its `TYPE` and `VAR` blocks must match `catalogue/catalogue.pas` exactly.** If you change the catalogue's types, variables or limits, copy them here too and re-run the probe. Addresses depend on RAM top and the variables' sizes, not on how much code a program has, so the probe reports the same addresses the catalogue gets.
+**Its `TYPE` and `VAR` blocks must match `catalogue/catalogue.pas` exactly.** If you change the catalogue's types, variables or limits, copy them here too and re-run the probe. The manual says global variables are allocated from the top of memory downwards (Appendix A3.2). So their addresses should depend on RAM top and the variables' sizes, not on how much code a program has, and the probe should report the same addresses the catalogue gets. That the code size doesn't matter is **unverified** on the MZ-700: the catalogue's own addresses haven't been measured.
 
-Load 4T as usual, pressing ENTER at all three loader prompts (RAM top, RAM top for `T`, table size). The figures are only valid for those defaults.
+Load 4T as usual, pressing ENTER at all three loader prompts (see `pascal/CLAUDE.md`). The figures are only valid for those defaults.
 
 ## Getting it into 4T
 
