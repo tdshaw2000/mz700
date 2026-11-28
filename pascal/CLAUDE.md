@@ -16,6 +16,14 @@
 3. `I10,10` + ENTER, paste the unnumbered `.pas` file, then PC SHIFT+ESC to return to `>`. The editor numbers lines 10, 20, … *(Confirmed.)*
 4. `C` + ENTER compiles. At `Run?`, `Y` runs; any other key returns to the editor. *(Confirmed.)*
 
+### Loading from a tape file instead of pasting *(unverified in the emulator)*
+
+1. `python3 -m tools.pas2mzf pascal/<name>.pas --copy-to <emulator folder>` writes `pascal/build/<NAME>.mzf` and copies it across.
+2. In 4T: `D1,32767`, then `G,,<NAME>` with the `.mzf` mounted as the tape. `G` appends to existing text and renumbers from 1 in steps of 1.
+3. `L` to check, then `C` to compile.
+
+The converter rejects tabs, `{ }`, non-ASCII characters and lines over 80 characters, giving the file and line for each. Its token table and record layout are tested byte for byte against reference saves in `tools/tests/fixtures/`.
+
 ## Confirmed MZ-700 behaviour
 
 Version: **Hisoft Pascal 4T 1.5, MZ-700 build** (from the compile banner).

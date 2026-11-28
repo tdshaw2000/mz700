@@ -26,6 +26,13 @@ Within a language dir:
 
 Third-party binaries (e.g. the Hisoft Pascal 4T `.mzf`) are kept outside the repo.
 
+## Host-side tools (`tools/`)
+
+- Python 3, standard library only. Run as modules from the repo root, e.g. `python3 -m tools.pas2mzf`.
+- Tests use `unittest`. Run all of them with `python3 -m unittest discover -s tools/tests -t .`
+- `tools/tests/fixtures/` holds **unmodified** emulator saves used as byte-exact references. Never edit them. If a new reference is needed, add another save.
+- `--copy-to` options exist because many Windows programs' file dialogs can't browse the WSL filesystem.
+
 ## Getting programs into the emulator
 
 - Where possible, build a `.mzf` on the host and load it.
