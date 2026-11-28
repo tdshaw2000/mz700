@@ -30,14 +30,14 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode) and get to the editor's `>` prom
 2. In mz800emu, mount `CATALOGUE.mzf` as the tape.
 3. In 4T: `D1,32767` to clear any existing text, then `G,,CATALOGUE`.
 4. `L1,32767`.
-   - **Expect:** 224 lines, numbered 1 to 224, starting `PROGRAM MUSIC;` and ending `END.`. The listing pauses every 24 lines; press a key to continue.
+   - **Expect:** 226 lines, numbered 1 to 226, starting `PROGRAM MUSIC;` and ending `END.`. The listing pauses every 24 lines; press a key to continue.
 
 ### Option B: paste
 
 1. In 4T: `D1,32767` to clear any existing text. `L1,32767` should then list nothing.
 2. `I10,10` + ENTER, paste `catalogue.pas`, then PC SHIFT+ESC to return to `>`.
 3. `L1,32767`.
-   - **Expect:** 224 lines, numbered 10 to 2240.
+   - **Expect:** 226 lines, numbered 10 to 2260.
 
 ## Manual test
 
@@ -133,5 +133,5 @@ There are now exactly two albums.
 ### Quit
 
 28. Type `Q`. *(Quit returns to 4T)*
-    - **Spec expects:** the program ends and 4T shows `Run?`. Press any key other than `Y` to return to the editor.
-    - **Known deviation (2026-11-28):** on the MZ-700, after `> Q` the screen shows one empty line and then the editor's `>`, with no `Run?`. So it can look as if the program is still running. A follow-up change will add an exit message and correct the scenario. Until then, a bare `>` here counts as a pass.
+    - **Expect:** `GOODBYE`, then 4T's editor `>`, possibly after an empty line. If `Run?` appears instead, press any key other than `Y` to get to the editor.
+    - `GOODBYE` is how you tell the program has ended. The editor's `>` and the catalogue's `> ` look almost the same: they differ only by a trailing space.
