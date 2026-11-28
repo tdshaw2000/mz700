@@ -61,9 +61,14 @@ def head(repo):
 
 
 def run(mode, payload):
+    return run_raw(mode, json.dumps(payload))
+
+
+def run_raw(mode, stdin_text):
+    """Sends stdin_text to the hook exactly as given, so malformed events can be tested."""
     return subprocess.run(
         [sys.executable, str(SCRIPT), mode],
-        input=json.dumps(payload),
+        input=stdin_text,
         capture_output=True,
         text=True,
     )
@@ -953,3 +958,26 @@ class ReviewGateTest(unittest.TestCase):
         )
 
         assert result.returncode == BLOCKED
+
+
+    # --- Malformed events: the gate blocks rather than crashing open ---
+
+
+    def test_stdin_that_is_not_json_is_blocked_not_crashed(self):
+        result = run_raw("gate", "not json")
+
+        assert result.returncode == BLOCKED
+        assert "review gate failed" in result.stderr
+
+    def test_an_event_that_is_not_a_json_object_is_blocked_not_crashed(self):
+        result = run_raw("gate", "[]")
+
+        assert result.returncode == BLOCKED
+        assert "review gate failed" in result.stderr
+
+    def test_a_tool_input_that_is_not_an_object_is_blocked_not_crashed(self):
+        repo = self.new_repo()
+        result = run("gate", {"cwd": str(repo), "tool_name": "Bash", "tool_input": "a string"})
+
+        assert result.returncode == BLOCKED
+        assert "review gate failed" in result.stderr
