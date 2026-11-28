@@ -13,7 +13,7 @@
 
 1. The user loads the 4T `.mzf` (kept outside the repo) in mz800emu.
 2. `D1,32767` clears any existing text. Pasting into a non-empty buffer in `I` mode bumps clashing lines instead of replacing them.
-3. `I` + ENTER, paste the unnumbered `.pas` file, then PC SHIFT+ESC to return to `>`. The editor numbers lines 10, 20, … *(Confirmed.)*
+3. `I10,10` + ENTER, paste the unnumbered `.pas` file, then PC SHIFT+ESC to return to `>`. The editor numbers lines 10, 20, … *(Confirmed.)*
 4. `C` + ENTER compiles. At `Run?`, `Y` runs; any other key returns to the editor. *(Confirmed.)*
 
 ## Confirmed MZ-700 behaviour
@@ -23,7 +23,7 @@ Version: **Hisoft Pascal 4T 1.5, MZ-700 build** (from the compile banner).
 - **PC SHIFT+ESC** in mz800emu leaves `I` mode and returns to `>`. Its other ESC uses (aborting an `L` listing or a run) are **unverified**, as is which MZ-700 key it maps to.
 - `D1,32767` deletes every line, giving an empty buffer (`L` then lists nothing).
 - `I n,m` auto-numbers from `n` in steps of `m`, as the manual describes.
-- The compile listing matches the manual's format, `addr line text`, and ends with `End Address: xxxx`.
+- **Commands reuse the last arguments given to any command** (manual section 4.1). Always write arguments out in full. For example, bare `I` after `D1,32767` starts at line 1 with step 32767, then leaves insert mode after one line. Bare `P` silently does nothing. *(Confirmed.)*- The compile listing matches the manual's format, `addr line text`, and ends with `End Address: xxxx`.
 
 ## Layout
 
