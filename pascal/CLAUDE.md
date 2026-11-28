@@ -91,10 +91,13 @@ Measured with the loader defaults. Each entry gives its source:
   - `8613` at `be60833`: 224 lines, 9059 bytes of source text plus code.
   - `8591` at `6e67dce`, before the tidy-up. The help text built from the command constants and the `ALBUMNUMBERDIGITS` rename together added 130 bytes, of source text and code combined.
 - **The catalogue's globals are assumed to sit where the probe's do,** since the two share their limit `CONST`s, `TYPE` and `VAR` blocks. Not measured directly, so **unverified**. The catalogue's full 20-album manual test, which reads every album back correctly, is consistent with it.
-- **Free space** between the End Address `8613` and RAM top `FFFF` is 31213 bytes, for globals plus stack.
-  - The catalogue's 13282 bytes of data leave about 17.9 KB, from `8613` up to its stack at `CBF6`.
-  - The 40-album layout would leave about 4.6 KB. That memory was RAM-checked. More than about 23 albums would need a paged `L`. That limit is inferred from the 25-row screen, not seen.
+- **Free space inside 4T,** between the catalogue's End Address `8661` and RAM top `FFFF`, is 31135 bytes, for globals plus stack.
+  - The catalogue's 13282 bytes of data leave 17813 bytes, from `8661` up to its stack at `CBF6`.
+  - The 40-album layout would leave about 4.4 KB. That memory was RAM-checked. More than about 23 albums would need a paged `L`. That limit is inferred from the 25-row screen, not seen.
   - How much stack the catalogue needs hasn't been measured. **Unverified**
+- **Standalone (compiled with `T`):** the catalogue at `6700b1f` translates to a tape file of 9029 bytes, runtimes plus code, loading and executing at `1200`. It ends at `3545`. *Confirmed* from the file's header. 4T and the source text are gone, so there are 51899 bytes up to `FFFF` for globals plus stack, 20764 more than inside 4T.
+  - The globals are assumed to start at `FFFF` as inside 4T: the manual (4.2.5) says the Translate stack defaults to the RAM top answered at load. **Unverified**, though the standalone catalogue added, listed and showed albums correctly. A translated `memprobe` would settle it.
+  - Quitting a standalone program resets the machine. *Confirmed*
 
 ## Layout
 
