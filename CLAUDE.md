@@ -82,6 +82,15 @@ Limits, on purpose:
 - It doesn't check CI; step 6 does.
 - It guards against mistakes, not against an agent that edits its state.
 
+### Launch folders
+
+Start Claude Code sessions only from `mz700/`, `pascal/` or `pascal/catalogue/`. For a spec-driven program, start from its own folder, because the `openspec` CLI only finds the `openspec/` folder under the directory you start in.
+
+- Claude Code reads `.claude/settings.json` (and so the hooks) **only from the folder the session starts in**. A session started in `pascal/` before it had its own settings ran with no gate, and `gh pr merge --admin` went straight to GitHub. *(Confirmed.)*
+- Agents (`.claude/agents/`) *are* found in parent folders, so `reviewer` is available from any of the three. *(Confirmed.)*
+- Each launch folder other than the root has a `.claude/settings.json` **symlink** to the root `.claude/settings.json`. In all three, `/hooks` lists the gate and `gh pr merge --admin 99999` is blocked. *(Confirmed.)*
+- A test in `tools/tests/review/test_review_config.py` requires every `.claude/` folder below the root to have that symlink. A new spec-driven program (`openspec init` creates `.claude/`) therefore can't be added without the gate. To add a new launch folder, add the symlink and list it in `LAUNCH_FOLDERS` in that test.
+
 Verdicts live in `.git/claude-review/`, one file per branch, and are never committed. Rounds are counted per commit reviewed. To start a branch's count again (only when the owner says so), run `rm .git/claude-review/<branch>.json`, writing any `/` in the branch name as `__`.
 
 ## Unverified behaviour
