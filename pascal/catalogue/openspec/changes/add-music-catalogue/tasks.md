@@ -5,7 +5,7 @@
 ## 1. Program skeleton
 
 - [x] 1.1 Write `catalogue.pas` with the constants, the `TITLE`/`ALBUM`/`CATALOGUE` types, the global catalogue, the title procedure, and a `>` prompt loop with `H`, `Q`, unknown-command and empty-line handling. Verify: `python3 -m tools.pas2mzf pascal/catalogue/catalogue.pas` succeeds.
-- [ ] 1.2 Write `catalogue.md` from the `hello.md` template: description, both loading routes, and manual test steps for start-up, help, unknown command, empty line and quit. Verify: there is one step per scenario in the Command prompt, Help and Quit requirements.
+- [x] 1.2 Write `catalogue.md` from the `hello.md` template: description, both loading routes, and manual test steps for start-up, help, unknown command, empty line and quit. Verify: there is one step per scenario in the Command prompt, Help and Quit requirements.
 
 ## 2. Adding albums
 
