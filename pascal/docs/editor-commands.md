@@ -11,7 +11,7 @@ Taken from Section 4 of the CPC464 manual (`Hisoft_Pascal_4T_Manual_(English).pd
 
 Commands take up to four arguments, `n,m,f,s`, separated by commas: two line numbers (1–32767) and two strings (up to 20 characters).
 
-**The editor remembers the last arguments given to any command and reuses them when you leave any out.** Always give arguments explicitly. For example, bare `I` after `D1,32767` inserts one line at line 1 and then exits. *(Confirmed)* `Y` shows the remembered values.
+**The editor remembers the last arguments given to any command and reuses them when you leave any out.** Always give arguments explicitly. For example, bare `I` after `D1,32767` inserts one line at line 1 and then exits. *(Confirmed)* The manual's `Y`, which should show the remembered values, does nothing on the MZ-700 (see below).
 
 ## Editor commands (at the `>` prompt)
 
@@ -28,7 +28,7 @@ Commands take up to four arguments, `n,m,f,s`, separated by commas: two line num
 | `C` | `C n` | Compiles, starting at line `n` (default: the first line). `Y` at `Run?` runs the program. | Confirmed |
 | `R` | `R` | Runs the last compiled code, as long as the source hasn't grown since. | |
 | `A` | `A` | Changes the defaults: symbol table size (1858 at start) and the translate stack address. | |
-| `T` | `T n` | Translate: compiles, then saves runtimes + code to tape as a standalone program named after the `F` string. The compiler is overwritten. | CPC (file format) |
+| `T` | `T n` | Translate: compiles from line `n` and asks `Ok?`. `Y` moves the code to just after the runtimes, which destroys the compiler, and saves runtimes plus code to tape as a standalone program named after the remembered find string. The manual says any other key cancels safely (4.2.5). That cancel path is **unverified**: only `Y` has been tried. On the MZ-700 the file is an MZF with type `B0`, loading and executing at `1200`. The monitor's `L` loads and runs it. Set the name with a harmless command, e.g. `L1,1,NAME`. Reload 4T afterwards. | Confirmed |
 | `P` | `P n,m,s` | Saves lines `n`–`m` to tape under the name `s`. | Confirmed |
 | `G` | `G,,s` | Loads text file `s` from tape. It is appended to any text already there, then renumbered from 1 in steps of 1. | Confirmed |
 | `V` | `V,,s` | Compares tape file `s` with the text in memory. | |
@@ -37,7 +37,7 @@ Commands take up to four arguments, `n,m,f,s`, separated by commas: two line num
 | `H` | `H` | Help screen. | |
 | `Q` | `Q,,d` | Changes the argument separator to `d` (not a space). | |
 | `U` | `U` | Shows the last line number. | |
-| `Y` | `Y` | Shows the remembered arguments: separator, line range, find and replace strings. | |
+| `Y` | `Y` | The manual says it shows the remembered arguments: separator, line range, find and replace strings. On the MZ-700 it does nothing (owner, several tries). The arguments are still remembered: `T` used a find string set by `L`. | Confirmed (does nothing) |
 | `X` | `X` | The manual says it shows the text start and end addresses in hex. On the MZ-700 it shows only the start, `62B0`, the same with the catalogue loaded and with an empty buffer. | Confirmed (start only) |
 | `W` | `W` | Switches between 40 and 80 columns. The MZ-700 is 40-column only. | CPC |
 | `\|` | `\|cmd` | Runs ROM commands. | CPC |
