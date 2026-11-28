@@ -53,7 +53,7 @@ Track lines are a number in a field of 2, a space, then the 20-character title.
 
 ## Risks / Trade-offs
 
-- [Pressing a key during a run suspends it (manual 0.5).] → This should only affect output already in progress, not `READ` waiting for input. Unverified. The manual test script includes typing straight after a listing.
+- [Compiler option C is on by default (manual 3.2). It checks the keyboard at every loop and procedure, and any key pressed pauses the run (manual 0.5), not just output in progress. So typing ahead may pause the program.] → We keep C on so ESC can still abort a runaway program while it is new. The manual test script includes typing straight after a listing, to show whether this matters on the MZ-700. If it does, a later change adds `(*$C-*)`. Unverified.
 - [`CHR(0)` padding and empty-line handling may differ on the MZ-700 build.] → The manual test script covers an empty name, an empty track line and an empty command line.
 - [The roughly 20 KB free memory figure comes from the CPC manual.] → Compiling shows `End Address`; the manual test records it, so we know the headroom before raising limits.
 - [Uppercase-only commands.] → Acceptable for v1. Revisit once lowercase behaviour is confirmed.
