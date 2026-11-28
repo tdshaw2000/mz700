@@ -67,29 +67,22 @@ The year SHALL be exactly four digits. An empty line SHALL show `CANCELLED` and 
 - **THEN** the screen shows `YEAR MUST BE 4 DIGITS` and `YEAR?` again, and the program keeps running
 
 ### Requirement: Text length limit
-Album names, artists and track titles SHALL hold up to 20 characters. Longer input SHALL be cut to its first 20 characters.
+Album names, artists and track titles SHALL hold up to 30 characters. Longer input SHALL be cut to its first 30 characters.
 
 #### Scenario: Long name is shortened
 - **WHEN** the user adds an album named `THE RISE AND FALL OF ZIGGY STARDUST` and then shows it with `S`
-- **THEN** its name appears as `THE RISE AND FALL OF`
+- **THEN** its name appears as `THE RISE AND FALL OF ZIGGY STA`
 
 #### Scenario: Long artist is shortened
 - **WHEN** the user adds an album by `ORCHESTRAL MANOEUVRES IN THE DARK` and then shows it with `S`
-- **THEN** its artist appears as `ORCHESTRAL MANOEUVRE`
+- **THEN** its artist appears as `ORCHESTRAL MANOEUVRES IN THE D`
 
 ### Requirement: Catalogue limit
-The catalogue SHALL hold at most 10 albums. When it is full, `A` SHALL show `CATALOGUE FULL` and ask for nothing.
+The catalogue SHALL hold at most 20 albums. When it is full, `A` SHALL show `CATALOGUE FULL` and ask for nothing.
 
 #### Scenario: Adding to a full catalogue
-- **WHEN** 10 albums have been added and the user types `A`
+- **WHEN** 20 albums have been added and the user types `A`
 - **THEN** the screen shows `CATALOGUE FULL` and the `>` prompt, with no `NAME?` prompt
-
-### Requirement: Track limit
-An album SHALL hold at most 12 tracks. After the 12th track the program SHALL show `ALBUM FULL` and finish adding the album without asking for more tracks.
-
-#### Scenario: Twelfth track ends entry
-- **WHEN** the user enters 12 track titles while adding an album
-- **THEN** the screen shows `ALBUM FULL`, then `ADDED ALBUM n`, with no 13th track prompt
 
 ### Requirement: List albums
 The `L` command SHALL show one line per album, in the order added: the album number, the year, the name cut to 16 characters, and the artist cut to 14 characters, in 39 columns at most. With no albums it SHALL show `NO ALBUMS`.
@@ -138,3 +131,10 @@ The `Q` command SHALL end the program. All albums are lost.
 #### Scenario: Quit returns to 4T
 - **WHEN** the user types `Q` and ENTER
 - **THEN** the program ends and 4T shows `Run?`
+
+### Requirement: Track count limit
+An album SHALL hold at most 20 tracks. After the 20th track the program SHALL show `ALBUM FULL` and finish adding the album without asking for more tracks.
+
+#### Scenario: Last track ends entry
+- **WHEN** the user enters 20 track titles while adding an album
+- **THEN** the screen shows `ALBUM FULL`, then `ADDED ALBUM n`, with no 21st track prompt
