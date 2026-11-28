@@ -12,7 +12,7 @@
 
 ## 2. Carried-over labelling fixes
 
-- [ ] 2.1 In `pascal/CLAUDE.md`'s memory map, label "more than about 23 albums would need a paged `L`" as inferred from the 25-row screen, and reword the probe-runs caption: every run's addresses matched, and the later two also passed both RAM checks. These are #16 review suggestions. Verify: no unlabelled inference remains in the memory map.
+- [x] 2.1 In `pascal/CLAUDE.md`'s memory map, label "more than about 23 albums would need a paged `L`" as inferred from the 25-row screen, and reword the probe-runs caption: every run's addresses matched, and the later two also passed both RAM checks. These are #16 review suggestions. Verify: no unlabelled inference remains in the memory map.
 
 ## Workflow follow-up
 
