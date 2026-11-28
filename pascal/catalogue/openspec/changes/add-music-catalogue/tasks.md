@@ -14,7 +14,7 @@
 
 ## 3. Listing and showing
 
-- [ ] 3.1 Add the `TITLE` writer that stops at `CHR(0)` and can cut and pad to a width, then the `L` and `S` commands with the album-number parser. Verify: `pas2mzf` succeeds, the `L` line is at most 39 columns, and the `S` header and artist lines match design.md.
+- [x] 3.1 Add the `TITLE` writer that stops at `CHR(0)` and can cut and pad to a width, then the `L` and `S` commands with the album-number parser. Verify: `pas2mzf` succeeds, the `L` line is at most 39 columns, and the `S` header and artist lines match design.md.
 - [ ] 3.2 Add manual test steps for the List albums, Show an album, Album number validation and Text length limit scenarios to `catalogue.md` (the text length checks use `S`), including a step that records the compile's `End Address`. Verify: one step per scenario.
 
 ## Workflow follow-up
