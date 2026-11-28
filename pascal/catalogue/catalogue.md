@@ -122,7 +122,7 @@ There are now exactly two albums.
 
 ### Catalogue limit
 
-24. Add albums until the catalogue is full. Each time, type `A`, any name, any artist, `2000` at `YEAR?`, and ENTER alone at `TRACK 1?`. Stop when you see `ADDED ALBUM 20`. The albums now spread across the catalogue's whole data area, `CC1E`–`FFFF`: album 1 is lowest, and album 20 sits just under `FFFF`. The quick adds fill only each album's name, artist and year, not its track slots.
+24. Add albums until the catalogue is full. Each time, type `A`, any name, any artist, `2000` at `YEAR?`, and ENTER alone at `TRACK 1?`. Stop when you see `ADDED ALBUM 20`. The albums should now spread across the catalogue's whole data area, `CC1E`–`FFFF`, with album 1 lowest and album 20 just under `FFFF`. That's **unverified**: it's inferred from the memory probe's addresses, and from arrays being laid out in ascending order. The catalogue's own addresses haven't been measured. The quick adds fill only each album's name, artist and year, not its track slots.
 25. Type `L`.
     - **Expect:** 20 lines, numbered ` 1` to `20`, with the first four as before, then `> `. The screen holds 25 lines, so `> L` and the 20 lines all fit. Check that albums 1 to 4 still show the right names and years after all the later adds.
 26. Type `S`, then `1`.
