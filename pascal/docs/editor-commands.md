@@ -3,6 +3,7 @@
 Taken from Section 4 of the CPC464 manual (`Hisoft_Pascal_4T_Manual_(English).pdf`). Status markers:
 
 - **Confirmed**: seen working on 4T 1.5 for the MZ-700 in mz800emu.
+- **Confirmed (qualifier)**: seen working, but it behaves differently from the manual as the qualifier and the row say (for example `X`, start only).
 - **CPC**: specific to the Amstrad, so likely different or missing on the MZ-700.
 - *Unmarked*: described in the manual but not yet tried on the MZ-700.
 
