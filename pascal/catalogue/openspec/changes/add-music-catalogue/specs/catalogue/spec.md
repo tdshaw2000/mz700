@@ -54,6 +54,10 @@ The year SHALL be exactly four digits. Any other input SHALL show `YEAR MUST BE 
 - **WHEN** the user types `69` at `YEAR?`
 - **THEN** the screen shows `YEAR MUST BE 4 DIGITS` and `YEAR?` again
 
+#### Scenario: Too many digits
+- **WHEN** the user types `99999` at `YEAR?`
+- **THEN** the screen shows `YEAR MUST BE 4 DIGITS` and `YEAR?` again, and the program keeps running
+
 ### Requirement: Text length limit
 Album names and track titles SHALL hold up to 20 characters. Longer input SHALL be cut to its first 20 characters.
 
@@ -107,6 +111,10 @@ At `ALBUM NUMBER?`, anything other than the number of an existing album SHALL sh
 #### Scenario: Not a number
 - **WHEN** the user types `S` then `A`
 - **THEN** the screen shows `NO SUCH ALBUM` and the `>` prompt
+
+#### Scenario: Number too large for the machine
+- **WHEN** the user types `S` then `99999`
+- **THEN** the screen shows `NO SUCH ALBUM` and the `>` prompt, and the program keeps running
 
 ### Requirement: Quit
 The `Q` command SHALL end the program. All albums are lost.

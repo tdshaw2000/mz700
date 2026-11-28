@@ -33,6 +33,10 @@ Hisoft Pascal 4T 1.5 compiles on the MZ-700 itself. We work from the CPC464 edit
 After each prompt, the program calls `READLN` and checks `EOLN` *before* any `READ`, so an empty line is caught without reading past it. It then reads into a `TITLE`.
 - Commands use the first character.
 - Years and album numbers are parsed by hand from the text: every character up to the first `CHR(0)` must be `'0'`–`'9'`. That avoids `READ` of an `INTEGER` and its abort.
+- **The digit count is checked before any arithmetic.** 4T checks integer overflow (manual 3.2, option O), so building a value from too many digits would abort the program.
+  - A year must have exactly `YEARDIGITS` (4) digits.
+  - An album number may have at most `ALBUMNUMBERDIGITS` (2, enough for `MAXALBUMS`). Raise it with `MAXALBUMS`.
+  - Anything longer is rejected as text. The largest value ever computed is 9999, well under `MAXINT` (32767).
 - **Alternative considered:** `READ(INTEGER)`. Bad input aborts the program, which the spec forbids.
 
 **Text length comes from `CHR(0)` padding.**
