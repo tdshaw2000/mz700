@@ -4,9 +4,9 @@
 
 ## 1. Check the new data area is RAM
 
-- [ ] 1.1 In `pascal/memprobe.pas`, set `TITLELENGTH` 30, `MAXTRACKS` 20 and `MAXALBUMS` 20, and add a RAM check. The check writes a byte pattern across every byte of `COLLECTION` with `POKE`, reads it back with `PEEK` (manual 2.3.5.7 and 2.3.6), and prints `RAM OK` or the first bad address in hex. Verify: `pas2mzf` succeeds, the probe's limit `CONST`s, `TYPE` and `VAR` blocks match `catalogue.pas` after task 2.1, and address arithmetic can't overflow (`ADDR` is negative above `7FFF`).
+- [ ] 1.1 In `pascal/memprobe.pas`, set `TITLELENGTH` 30, `MAXTRACKS` 20 and `MAXALBUMS` **40** (deliberately more than the catalogue's 20, so the check covers `983E`–`FFFF`), and add a RAM check. The check writes a byte pattern across every byte of `COLLECTION` with `POKE`, reads it back with `PEEK` (manual 2.3.5.7 and 2.3.6), and prints `RAM OK` or the first bad address in hex. Verify: `pas2mzf` succeeds, the probe's limit `CONST`s, `TYPE` and `VAR` blocks match `catalogue.pas` after task 2.1, and address arithmetic can't overflow (`ADDR` is negative above `7FFF`).
 - [ ] 1.2 Update `pascal/memprobe.md`:
-  - expected sizes (`COLLECTION` 13282), the `RAM OK` line, and "then `Run?` again" at the end of step 2
+  - expected sizes (`COLLECTION` 26562 at 40 albums), the `RAM OK` line, and "then `Run?` again" at the end of step 2
   - the copy instruction, naming the limit `CONST`s as well as `TYPE` and `VAR`
 
   Verify: every printed line has an expected value.
@@ -23,6 +23,7 @@
   - **step 23:** fill to `ADDED ALBUM 20`
 
   Verify: one step per scenario of the modified and added requirements.
+- [ ] 2.3 Set `memprobe.pas`'s `MAXALBUMS` back to 20, and its expected `COLLECTION` size in `memprobe.md` to 13282, so the probe mirrors the catalogue again. Verify: the probe's limit `CONST`s, `TYPE` and `VAR` blocks match `catalogue.pas` exactly.
 
 ## 3. Record the results
 

@@ -43,7 +43,8 @@ These don't change: `ALBUMNUMBERDIGITS` and `NUMBERWIDTH` stay at 2 (20 albums i
 - **If it fails,** the fallback is to answer the loader's RAM top prompt with `53247` (`CFFF`), so the globals sit below `D000`. That's 18925 bytes for data plus stack, still enough for 13282. The load steps in `catalogue.md` would then say so. Choosing between the two is the owner's call once the result is in.
 - **Alternative considered:** lowering RAM top from the start. Rejected because it adds a manual step to every load, and the check may show it's unnecessary.
 
-**The probe follows the catalogue.** `memprobe.pas` gets the same three values, so a re-run measures the new layout and the RAM check covers exactly the catalogue's data area.
+**The RAM check covers 40 albums, more than the catalogue needs (owner's choice).** For the check, the probe sets `MAXALBUMS` to 40: 2 + 40 × 664 = 26562 bytes, `983E`–`FFFF`. One run then answers both whether 20 albums fit, and whether a later change could go to about 40. Memory allows that; the screen doesn't, without a paged `L`, because more than about 23 albums scroll the list off the top. That later change is out of scope here.
+- After the check, task 2.3 sets the probe's `MAXALBUMS` back to 20, so it mirrors the catalogue again, as `memprobe.md` requires.
 
 ## Risks / Trade-offs
 
