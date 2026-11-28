@@ -50,6 +50,7 @@ Version: **Hisoft Pascal 4T 1.5, MZ-700 build** (from the compile banner).
 - **Reserved words inside string literals print exactly as written,** even though the editor stores them as tokens. This was confirmed with the catalogue strings `'H FOR HELP'` and `'UNKNOWN COMMAND - H FOR HELP'`, which contain `FOR`. The source now builds these as `HELPCOMMAND` followed by `' FOR HELP'`, and the `FOR` is still tokenised.
 - **Integers:** hand-parsing digits with a length check keeps input such as `99999` from triggering 4T's overflow check.
 - **Keys pressed while the program is printing are dropped.** They aren't shown, don't pause the run, and aren't kept for the next `READ`. Seen during a 4-line and then a 10-line `L` listing. This differs from the CPC manual, which says a key pauses the run (0.5), checked at the start of every loop, procedure and function under the default compiler option `C+` (3.2). So you can't type ahead: wait for the prompt before typing. Whether ESC can still abort a running program is **unverified**.
+- **After a run ends, 4T sometimes skips `Run?`.** The catalogue (ending at `Q`) and `memprobe` both return straight to the editor's `>` with no `Run?` on screen. `hello` does show `Run?` again, as the CPC manual says (0.0.2). The cause is **unknown**. Until it's understood, write manual tests to accept a bare `>` after a program ends.
 - **Memory:** see the memory map below.
 
 ### Memory map
