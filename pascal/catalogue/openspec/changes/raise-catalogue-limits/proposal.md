@@ -9,7 +9,7 @@ The v1 limits (20-character text, 12 tracks, 10 albums) were set before we knew 
 - Names, artists and track titles hold up to **30** characters (from 20).
 - An album holds up to **20** tracks (from 12).
 - The catalogue holds up to **20** albums (from 10).
-- The data grows from 2842 to 13282 bytes. Globals are placed from `FFFF` downwards, so the data will cover `CC1E`–`FFFF`, including `D000`–`EFFF`, normally video RAM and I/O. Whether that's usable under 4T is unverified, so the probe first checks the whole area with a write-and-read-back test. If it fails, setting RAM top to `CFFF` at the loader still leaves 18925 bytes, enough for the data.
+- The data grows from 2842 to 13282 bytes. Globals are placed from `FFFF` downwards, so the data will cover `CC1E`–`FFFF`, including `D000`–`EFFF`, normally video RAM and I/O. Whether that's usable under 4T is unverified, so the probe first checks the whole area with a write-and-read-back test. If it fails, setting RAM top to `CFFF` at the loader should still leave 18925 bytes, enough for the data (unverified: the prompt's meaning on the MZ-700 isn't confirmed).
 - No change to the screen layout. `L` still cuts names to 16 and artists to 14 in a 39-column line, and album numbers stay at 2 digits. `S` now shows up to 30 characters.
 - `memprobe.pas` gets the same limits, so it keeps measuring the catalogue's real layout, plus a RAM check over the catalogue's whole data area.
 

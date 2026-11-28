@@ -32,7 +32,7 @@ These don't change: `ALBUMNUMBERDIGITS` and `NUMBERWIDTH` stay at 2 (20 albums i
 - **`S` header:** `NAME (YEAR)` is at most 30 + 7 = 37 columns.
 - **Artist line:** at most 30.
 - **Track lines:** a 2-wide number, a space and the title, at most 33.
-- **A 20-track album under `S`:** the `ALBUM NUMBER?` line, the header, the artist and 20 tracks make 23 lines, then the `> ` prompt. That's 24 lines, on a 25-line screen.
+- **A 20-track album under `S`:** the echoed `> S` line, the `ALBUM NUMBER?` line, the header, the artist and 20 tracks make 24 lines, then the `> ` prompt. That's exactly 25 lines on a 25-line screen, with no margin. It fits only because the final `> ` has no newline, so `> S` is the top line.
 - **`L` with 20 albums:** 20 lines plus the prompt.
 - **Input isn't held to 39 columns, only output is.** `NAME? ` plus 30 characters is 36 columns and `ARTIST? ` plus 30 is 38, but `TRACK 20? ` plus 30 is 40. Typing beyond 30 characters, as the manual test does with long names, wraps onto the next line, as it already did in v1. The text is still cut to 30 characters.
 
