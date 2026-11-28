@@ -44,7 +44,7 @@ Version: **Hisoft Pascal 4T 1.5, MZ-700 build** (from the compile banner).
 
 - **Input:** `READLN` then `READ` into an `ARRAY OF CHAR` reads one line, cut at the array's length and padded with `CHR(0)` (manual 2.3.1.4). Checking `EOLN` straight after `READLN` detects an empty line.
 - **Output:** `WRITE(I:n)` right-justifies an integer in `n` columns.
-- **Reserved words inside string literals** (`'H FOR HELP'`, `'NO SUCH ALBUM'`) print exactly as written, even though the editor stores them as tokens.
+- **Reserved words inside string literals** (`'H FOR HELP'`, `'UNKNOWN COMMAND - H FOR HELP'`, both containing `FOR`) print exactly as written, even though the editor stores them as tokens.
 - **Integers:** hand-parsing digits with a length check keeps input such as `99999` from triggering 4T's overflow check.
 - **Keys pressed while the program is printing are dropped.** They aren't shown, don't pause the run, and aren't kept for the next `READ`. This differs from the CPC manual (0.5, option C), which says a key pauses the run. Seen during a 4-line `L` listing; a retry with a 10-line listing is pending. Wait for the prompt before typing.
 - **Memory:** the 224-line catalogue compiles to `End Address: 8591`, with the text starting at `62B0`. So source plus code take about 8.9 KB. RAM top, and where global variables are placed, are still **unverified**, so the headroom for larger limits isn't known yet. `ADDR` and `SIZE` (manual 2.3.6) can measure it.
