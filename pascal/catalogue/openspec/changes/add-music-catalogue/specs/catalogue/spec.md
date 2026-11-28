@@ -44,7 +44,11 @@ The `A` command SHALL ask for the album name, then the year, then track titles o
 - **THEN** the screen shows `CANCELLED`, no album is added, and the `>` prompt appears
 
 ### Requirement: Year validation
-The year SHALL be exactly four digits. Any other input SHALL show `YEAR MUST BE 4 DIGITS` and ask for the year again, without leaving the program.
+The year SHALL be exactly four digits. An empty line SHALL show `CANCELLED` and add nothing. Any other input SHALL show `YEAR MUST BE 4 DIGITS` and ask for the year again, without leaving the program.
+
+#### Scenario: Empty year cancels
+- **WHEN** the user types `A`, a name, and then an empty line at `YEAR?`
+- **THEN** the screen shows `CANCELLED`, no album is added, and the `>` prompt appears
 
 #### Scenario: Letters in the year
 - **WHEN** the user types `19X9` at `YEAR?`
