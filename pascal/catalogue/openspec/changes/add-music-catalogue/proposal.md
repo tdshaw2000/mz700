@@ -7,9 +7,9 @@ The repo's only Pascal program so far is hello world. A small music catalogue ex
 ## What Changes
 
 - New program `pascal/catalogue/catalogue.pas`: an in-memory music catalogue driven by single-letter commands at a prompt.
-- An album has a name, a year and a track listing.
+- An album has a name, an artist, a year and a track listing.
 - Commands: `A` add an album, `L` list albums, `S` show one album's tracks, `H` help, `Q` quit.
-- Fixed limits: 10 albums, 12 tracks per album, 20-character names and track titles. They are expected to rise later.
+- Fixed limits: 10 albums, 12 tracks per album, 20-character names, artists and track titles. They are expected to rise later.
 - Clear messages instead of crashes for a full catalogue, a full album, an unknown command, a bad year and a bad album number.
 - New `pascal/catalogue/catalogue.md`: description, loading steps and the manual test script.
 
@@ -28,4 +28,4 @@ None.
 ## Impact
 
 - New files only, under `pascal/catalogue/`. No host-side tool changes: the existing `pas2mzf` converter builds the tape file.
-- Memory: the data is 2642 bytes (about 2.6 KB), within the roughly 20 KB the manual says is left for program and data. Whether that figure holds on the MZ-700 build is unverified.
+- Memory: the data is 2842 bytes (about 2.8 KB), within the roughly 20 KB the manual says is left for program and data. Whether that figure holds on the MZ-700 build is unverified.
