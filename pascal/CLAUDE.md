@@ -46,10 +46,10 @@ Version: **Hisoft Pascal 4T 1.5, MZ-700 build** (from the compile banner).
 
 - **Input:** `READLN` then `READ` into an `ARRAY OF CHAR` reads one line, cut at the array's length and padded with `CHR(0)` (manual 2.3.1.4). Checking `EOLN` straight after `READLN` detects an empty line.
 - **Output:** `WRITE(I:n)` right-justifies an integer in `n` columns.
-- **Reserved words inside string literals** (the catalogue's help hints, `'H FOR HELP'` and `'UNKNOWN COMMAND - H FOR HELP'` when tested; now built as `' FOR HELP'` after the command letter, still containing `FOR`) print exactly as written, even though the editor stores them as tokens.
+- **Reserved words inside string literals print exactly as written,** even though the editor stores them as tokens. This was confirmed with the catalogue strings `'H FOR HELP'` and `'UNKNOWN COMMAND - H FOR HELP'`, which contain `FOR`. The source now builds these as `HELPCOMMAND` followed by `' FOR HELP'`, and the `FOR` is still tokenised.
 - **Integers:** hand-parsing digits with a length check keeps input such as `99999` from triggering 4T's overflow check.
 - **Keys pressed while the program is printing are dropped.** They aren't shown, don't pause the run, and aren't kept for the next `READ`. Seen during a 4-line and then a 10-line `L` listing. This differs from the CPC manual, which says a key pauses the run (0.5), checked at the start of every loop, procedure and function under the default compiler option `C+` (3.2). So you can't type ahead: wait for the prompt before typing. Whether ESC can still abort a running program is **unverified**.
-- **Memory:** the 224-line catalogue compiles to `End Address: 8591`, with the text starting at `62B0`. So source plus code take 8929 bytes (`0x8591` − `0x62B0` = `0x22E1`). RAM top, and where global variables are placed, are still **unverified**, so the headroom for larger limits isn't known yet. `ADDR` and `SIZE` (manual 2.3.6) can measure it.
+- **Memory:** the 224-line catalogue compiles to `End Address: 8613`, with the text starting at `62B0`. So source plus code take 9059 bytes (`0x8613` − `0x62B0` = `0x2363`). It was `8591` before the tidy-up. Building the help text from the command constants and renaming `ALBUMDIGITS` to `ALBUMNUMBERDIGITS` together grew source plus code by 130 bytes. The span includes source text, so this isn't a measure of code alone. RAM top, and where global variables are placed, are still **unverified**, so the headroom for larger limits isn't known yet. `ADDR` and `SIZE` (manual 2.3.6) can measure it.
 
 ## Layout
 
