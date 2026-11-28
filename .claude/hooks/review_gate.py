@@ -359,10 +359,11 @@ def read_event():
 
 def gate_failing_closed():
     """Runs the gate, turning any error (bad event JSON, odd tool_input, git trouble) into a
-    block. An uncaught error exits 1, which Claude Code treats as non-blocking."""
+    block. An uncaught error exits 1, which Claude Code treats as non-blocking. block() raises
+    SystemExit, which isn't an Exception, so deliberate blocks pass through untouched."""
     try:
         gate(read_event())
-    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+    except Exception as error:
         block(f"The review gate failed ({error!r}), so it is blocking to be safe. " + LOOP)
 
 
