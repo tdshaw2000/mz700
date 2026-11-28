@@ -9,7 +9,7 @@ Comparing these with the catalogue's compile `End Address` gives the free memory
 
 **Its limit `CONST`s (`MAXALBUMS`, `MAXTRACKS`, `TITLELENGTH`), `TYPE` block and `VAR` block must match `catalogue/catalogue.pas` exactly.** If you change the catalogue's limits, types or variables, copy them here too and re-run the probe. The manual says global variables are allocated from the top of memory downwards (Appendix A3.2). So their addresses should depend on RAM top and the variables' sizes, not on how much code a program has, and the probe should report the same addresses the catalogue gets. That the code size doesn't matter is **unverified** on the MZ-700: the catalogue's own addresses haven't been measured.
 
-**For now the probe deliberately differs from the catalogue** (OpenSpec change `raise-catalogue-limits`). It uses `MAXALBUMS` 40 with 30-character text and 20 tracks, so the RAM check covers `983E`–`FFFF`, more than the catalogue will need. Its addresses aren't the catalogue's until task 2.3 sets `MAXALBUMS` back to match.
+For `raise-catalogue-limits`, the probe was first run with `MAXALBUMS` 40, so the RAM check covered `983E`–`FFFF`. Both passes were `RAM OK`, and task 3.1 of that change records it in the memory map in `pascal/CLAUDE.md`. It now mirrors the catalogue again.
 
 Load 4T as usual, pressing ENTER at all three loader prompts (see `pascal/CLAUDE.md`). The figures are only valid for those defaults.
 
@@ -47,11 +47,11 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode) and get to the editor's `>` prom
 1. `C` + ENTER to compile.
    - **Expect:** the compile listing, no `*ERROR*`, `End Address: …`, then `Run?`
 2. Press `Y`.
-   - **Expect:** `SCROLLING 1` to `SCROLLING 25` twice, one block per pass. Writing tens of kilobytes byte by byte takes a while, so there may be a pause before each block.
+   - **Expect:** `SCROLLING 1` to `SCROLLING 25` twice, one block per pass. Writing the data area a byte at a time takes a while, so there may be a pause before each block.
    - **Expect** then: the heading `MEMORY PROBE: ADDR (HEX) SIZE`, then one line each for `COLLECTION`, `ENTRY`, `EMPTY` and `QUITTING`, then `PASS 1 …`, `PASS 2 …` and a `STACK` line, then `Run?` again.
-   - **Expect** these sizes: `COLLECTION` 26562, `ENTRY` 30, `EMPTY` 1, `QUITTING` 1.
-   - **Expect** these addresses, if the layout from the first run holds: `COLLECTION` `983E`, `ENTRY` `9820`, `EMPTY` `981F`, `QUITTING` `981E`. `STACK` should be a little below `981E`.
-   - **Expect**, if `D000`–`EFFF` is RAM under 4T: `PASS 1 RAM OK` and `PASS 2 RAM OK`.
+   - **Expect** these sizes: `COLLECTION` 13282, `ENTRY` 30, `EMPTY` 1, `QUITTING` 1.
+   - **Expect** these addresses: `COLLECTION` `CC1E`, `ENTRY` `CC00`, `EMPTY` `CBFF`, `QUITTING` `CBFE`, and `STACK` `CBF6`. Each run so far has put the stack local 8 bytes below the lowest global.
+   - **Expect** `PASS 1 RAM OK` and `PASS 2 RAM OK`. The 40-album run already showed `983E`–`FFFF` holds data.
    - **Record** both `PASS` lines exactly. A `BAD AT xxxx` line gives the first address that didn't hold its value. Also record all five addresses, and anything odd on screen during the run: garbage characters, a hang, or noise.
 3. Press any key other than `Y` at `Run?`.
    - **Expect:** back at the editor `>` prompt.

@@ -17,8 +17,8 @@
 
 ## 2. Raise the catalogue's limits
 
-- [ ] 2.1 In `pascal/catalogue/catalogue.pas`, set `TITLELENGTH` 30, `MAXTRACKS` 20 and `MAXALBUMS` 20, and nothing else. Verify: `pas2mzf` succeeds, and a model of the `S` and `L` output gives 37, 30, 33 and 39 columns at most.
-- [ ] 2.2 Update `pascal/catalogue/catalogue.md`:
+- [x] 2.1 In `pascal/catalogue/catalogue.pas`, set `TITLELENGTH` 30, `MAXTRACKS` 20 and `MAXALBUMS` 20, and nothing else. Verify: `pas2mzf` succeeds, and a model of the `S` and `L` output gives 37, 30, 33 and 39 columns at most.
+- [x] 2.2 Update `pascal/catalogue/catalogue.md`:
   - **intro:** the new limits
   - **copy instruction:** names the limit `CONST`s
   - **step 14:** `THE DARK SIDE OF THE MOON (1973)` is no longer cut
@@ -28,7 +28,7 @@
   - **step 23:** fill to `ADDED ALBUM 20`
 
   Verify: one step per scenario of the modified and added requirements.
-- [ ] 2.3 Set `memprobe.pas`'s `MAXALBUMS` back to 20, and its expected `COLLECTION` size in `memprobe.md` to 13282, so the probe mirrors the catalogue again. Verify: the probe's limit `CONST`s, `TYPE` and `VAR` blocks match `catalogue.pas` exactly.
+- [x] 2.3 Set `memprobe.pas`'s `MAXALBUMS` back to 20, and its expected `COLLECTION` size in `memprobe.md` to 13282, so the probe mirrors the catalogue again. Verify: the probe's limit `CONST`s, `TYPE` and `VAR` blocks match `catalogue.pas` exactly.
 
 ## 3. Record the results
 
