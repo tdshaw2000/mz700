@@ -12,8 +12,9 @@
 4T is a native compiler that runs on the MZ-700 itself. There is no host-side compile.
 
 1. The user loads the 4T `.mzf` (kept outside the repo) in mz800emu.
-2. The user pastes the `.pas` file at the editor's `>` prompt. **Don't use `I` (insert) mode.** Each line is entered as `<line number> <text>`, so the paste is self-contained and re-pasting overwrites lines cleanly. *(Confirmed.)*
-3. `C` + ENTER compiles. At `Run?`, `Y` runs; any other key returns to the editor. *(Confirmed.)*
+2. `D1,32767` clears any existing text. Pasting into a non-empty buffer in `I` mode bumps clashing lines instead of replacing them.
+3. `I` + ENTER, paste the unnumbered `.pas` file, then PC SHIFT+ESC to return to `>`. The editor numbers lines 10, 20, … *(Confirmed.)*
+4. `C` + ENTER compiles. At `Run?`, `Y` runs; any other key returns to the editor. *(Confirmed.)*
 
 ## Confirmed MZ-700 behaviour
 
@@ -27,7 +28,7 @@ Version: **Hisoft Pascal 4T 1.5, MZ-700 build** (from the compile banner).
 ## Layout
 
 - Programs are single files, flat in this directory: `<name>.pas`.
-- **`.pas` files include 4T line numbers** (`10`, `20`, …), because they're pasted straight into the editor.
+- **`.pas` files are plain Pascal with no line numbers.** 4T's `I` mode adds them on paste. (Pasting `<line number> <text>` lines at `>` also works, but we don't use it.)
 - Each has a sibling `<name>.md` with its description and manual test steps.
 - Keep source comments minimal. Pasted comments use up the machine's limited memory, so explanation belongs in `<name>.md`.
 - Keep source uppercase until the paste tool's lowercase mapping is verified.
