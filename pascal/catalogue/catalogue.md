@@ -52,8 +52,8 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode) and get to the editor's `>` prom
 4. Add an album with `A`, then try `L` and `S`.
    - **Expect:** the same results as inside 4T.
 5. Type `Q`.
-   - **Expect:** the machine resets, because there's no 4T to return to. *Confirmed*
-   - Whether `GOODBYE` is readable before the reset is **unverified**. The reset may follow too quickly to see it.
+   - **Expect:** `GOODBYE`, then the machine resets to the monitor's `*` prompt by itself, because there's no 4T to return to. *Confirmed*
+   - To run it again, type `L` + ENTER at the `*` prompt with the tape still mounted.
 
 ## Manual test
 
