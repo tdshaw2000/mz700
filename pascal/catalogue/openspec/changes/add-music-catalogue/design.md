@@ -15,7 +15,7 @@ Hisoft Pascal 4T 1.5 compiles on the MZ-700 itself. We work from the CPC464 edit
 **Goals:**
 - No input from the keyboard can crash the program.
 - Raising the limits is a change to the `CONST` block alone. 4T constants can't be derived from each other, so some move together:
-  - `ALBUMNUMBERDIGITS` and the album-number field width go with `MAXALBUMS`, which needs 3 digits past 99.
+  - `ALBUMNUMBERDIGITS` and the album-number field width go with `MAXALBUMS`, which needs 3 digits past 99. The wider number field then takes a column from the list line, so `LISTNAMEWIDTH` or `LISTARTISTWIDTH` must drop by one.
   - `LISTNAMEWIDTH` and `LISTARTISTWIDTH` must each fit within `TITLELENGTH`, and the list line must stay within 39 columns.
 - The data is laid out so tape storage can be added later without restructuring it.
 
@@ -42,7 +42,7 @@ After each prompt, the program calls `READLN` and checks `EOLN` *before* any `RE
 - **Alternative considered:** `READ(INTEGER)` with `ERRCHK := TRUE`. That traps non-digits, but `READ` skips blank lines, so an empty line (cancel) can't be detected. `Number too large` isn't trapped, so it would still abort.
 
 **Text length comes from `CHR(0)` padding.**
-A procedure writes a `TITLE` character by character up to the first `CHR(0)` or a given width, padding with spaces to that width when asked, so the padding is never sent to the screen. The same procedure prints text in full (`TITLELENGTH`, no padding) and cut to a list column (`LISTNAMEWIDTH` or `LISTARTISTWIDTH`, padded). What the MZ-700 shows for `CHR(0)` is unverified, so we avoid printing it at all. Input longer than `TITLELENGTH` is cut off by `READ` itself, and the next `READLN` discards the rest.
+A procedure writes a `TITLE` character by character up to the first `CHR(0)` or a given width, padding with spaces to that width when asked, so the padding is never sent to the screen. The same procedure prints text in full (`TITLELENGTH`, no padding) and cut to a list column: `LISTNAMEWIDTH`, padded so the artist column lines up, or `LISTARTISTWIDTH`, cut only. What the MZ-700 shows for `CHR(0)` is unverified, so we avoid printing it at all. Input longer than `TITLELENGTH` is cut off by `READ` itself, and the next `READLN` discards the rest.
 
 **Output layout.** No line uses the 40th column. Printing there may wrap the cursor, so the `WRITELN` after it would leave a blank line (unverified on the MZ-700, so avoided).
 - **`L` list line, 39 columns:**

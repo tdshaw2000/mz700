@@ -19,7 +19,7 @@ The repo's only Pascal program so far is hello world. A small music catalogue ex
 
 ### New Capabilities
 
-- `catalogue`: keeping a list of albums (name, year, tracks) in memory, and the command prompt for adding, listing and showing them.
+- `catalogue`: keeping a list of albums (name, artist, year, tracks) in memory, and the command prompt for adding, listing and showing them.
 
 ### Modified Capabilities
 
