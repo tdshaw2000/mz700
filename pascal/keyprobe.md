@@ -68,5 +68,5 @@ The five listed questions are now settled; see `pascal/CLAUDE.md` for the record
 | `1` | 49 |
 | `Q` | 81, and the program quits |
 
-- Holding a key repeats it: `INCH` keeps returning the code.
+- Holding a key gives repeated `CODE` lines. Whether `INCH` returns the key continuously, or with `CHR(0)` gaps, is **unverified** (see `pascal/CLAUDE.md`). The probe prints nothing for `CHR(0)`, so both would look the same.
 - Runs 1 and 2 behaved the same, so `C-` isn't needed on the MZ-700.
