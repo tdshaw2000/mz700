@@ -14,6 +14,8 @@ Type commands and text in **uppercase**. Names, artists and track titles hold up
 
 The behaviour is specified in `openspec/specs/catalogue/spec.md`. Each step in the manual test below checks one of its scenarios.
 
+**If you change the limits, types or global variables,** copy the new `TYPE` and `VAR` blocks into `../memprobe.pas` and re-run it (see `../memprobe.md`), so the memory figures stay current.
+
 ## Getting it into 4T
 
 Load Hisoft Pascal 4T in mz800emu (MZ-700 mode) and get to the editor's `>` prompt. Then use **either** route.
