@@ -55,3 +55,18 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode) and get to the editor's `>` prom
 6. Repeat steps 3 and 4.
    - **Record** whether anything changes: keys missed, the program pausing, or anything else.
    - Without `C-`, 4T's own keyboard check may take keypresses before `INCH` sees them (manual 3.2), so `Q` may never quit. Use the same way out as in step 4.
+
+## Results (2026-11-28, both runs)
+
+All the unverified points above are now settled; see `pascal/CLAUDE.md` for the record.
+
+| Key | Code |
+|---|---|
+| SPACE | 32 |
+| ENTER | **102** (not 13) |
+| `A` | 65 |
+| `1` | 49 |
+| `Q` | 81, and the program quits |
+
+- Holding a key repeats it: `INCH` keeps returning the code.
+- Runs 1 and 2 behaved the same, so `C-` isn't needed on the MZ-700.
