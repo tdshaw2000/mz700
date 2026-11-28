@@ -1,0 +1,24 @@
+# Tasks
+
+4T has a standing TDD waiver. Each group's verification is that `pas2mzf` accepts the source, plus the matching steps in `catalogue.md` that the owner runs in the emulator after merge.
+
+## 1. Program skeleton
+
+- [ ] 1.1 Write `catalogue.pas` with the constants, the `TITLE`/`ALBUM`/`CATALOGUE` types, the global catalogue, the title procedure, and a `>` prompt loop with `H`, `Q`, unknown-command and empty-line handling. Verify: `python3 -m tools.pas2mzf pascal/catalogue/catalogue.pas` succeeds.
+- [ ] 1.2 Write `catalogue.md` from the `hello.md` template: description, both loading routes, and manual test steps for start-up, help, unknown command, empty line and quit. Verify: there is one step per scenario in the Command prompt, Help and Quit requirements.
+
+## 2. Adding albums
+
+- [ ] 2.1 Add the line reader (`READLN`, check `EOLN`, `READ` into a `TITLE`) and the four-digit year parser, then the `A` command with the catalogue-full, cancel and album-full paths. Verify: `pas2mzf` succeeds.
+- [ ] 2.2 Add manual test steps for the Add an album, Year validation, Text length limit, Catalogue limit and Track limit scenarios to `catalogue.md`. Verify: one step per scenario.
+
+## 3. Listing and showing
+
+- [ ] 3.1 Add the `TITLE` writer that stops at `CHR(0)`, then the `L` and `S` commands with the album-number parser. Verify: `pas2mzf` succeeds and every output line fits 40 columns as laid out in design.md.
+- [ ] 3.2 Add manual test steps for the List albums, Show an album and Album number validation scenarios to `catalogue.md`, including a step that records the compile's `End Address`. Verify: one step per scenario.
+
+## Workflow follow-up
+
+- Open the implementation PR and run the review loop (root `CLAUDE.md`).
+- After merge, the owner runs `catalogue.md`'s manual test in the emulator. Record any MZ-700 findings in `pascal/CLAUDE.md`.
+- Archive the change once the manual test has passed.
