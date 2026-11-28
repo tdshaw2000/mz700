@@ -47,12 +47,13 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode) and get to the editor's `>` prom
 2. Get the emulator's tape ready to record, then type `T1` + ENTER.
    - **Expect:** the compile listing, then `Ok?`. Answer `Y`, and the program is saved to tape.
    - The compiler is destroyed, so reload 4T before editing again.
-3. Reset the emulator to the monitor's `*` prompt, mount the saved tape, and type `L` + ENTER.
-   - **Expect:** it loads, then starts by itself: `MUSIC CATALOGUE`, `H FOR HELP`, then `> `. It loads and runs at `1200`.
+3. Reset the emulator to the monitor's `*` prompt, mount the saved tape, and type `L` + ENTER. The program loads and runs at `1200`.
+   - **Expect:** it loads, then starts by itself: `MUSIC CATALOGUE`, `H FOR HELP`, then `> `.
 4. Add an album with `A`, then try `L` and `S`.
    - **Expect:** the same results as inside 4T.
 5. Type `Q`.
-   - **Expect:** `GOODBYE`, then the machine resets, because there's no 4T to return to.
+   - **Expect:** the machine resets, because there's no 4T to return to. *Confirmed*
+   - Whether `GOODBYE` is readable before the reset is **unverified**. The reset may follow too quickly to see it.
 
 ## Manual test
 
