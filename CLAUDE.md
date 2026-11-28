@@ -62,7 +62,7 @@ Every PR is reviewed by the `reviewer` subagent (`.claude/agents/reviewer.md`) b
 - It blocks marking a PR ready or merging it until the pushed HEAD commit has passed review.
 - It blocks merges that aren't merge commits of that exact commit, and it blocks auto-merge, `--admin` merges and merges through `gh api`.
 - It blocks any Agent/Task dispatch whose description or prompt contains "review" (anywhere, so "preview" too) unless `subagent_type` is `reviewer`. Otherwise a stand-in reviewer's verdict would never be recorded. Reword unrelated dispatches.
-- It fails closed. Any Bash command whose text looks like marking ready or merging (for example `gh pr ready` inside a heredoc) is checked as if it were the real thing. Write such text with the Edit tool instead.
+- It fails closed. Any Bash command whose text looks like marking ready or merging (for example `gh pr ready` inside a heredoc) is checked as if it were the real thing. Write such text with the Edit tool instead. Any error inside the gate, such as a malformed hook event or git trouble, also blocks rather than letting the call through.
 - It doesn't stop direct pushes to `main`.
 
 The steps:

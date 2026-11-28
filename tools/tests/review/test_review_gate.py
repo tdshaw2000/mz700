@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 SCRIPT = ROOT / ".claude/hooks/review_gate.py"
 BLOCKED = 2
+NESTING_TOO_DEEP_FOR_JSON = 100000
 
 
 def git(repo, *args):
@@ -978,6 +979,14 @@ class ReviewGateTest(unittest.TestCase):
     def test_a_tool_input_that_is_not_an_object_is_blocked_not_crashed(self):
         repo = self.new_repo()
         result = run("gate", {"cwd": str(repo), "tool_name": "Bash", "tool_input": "a string"})
+
+        assert result.returncode == BLOCKED
+        assert "review gate failed" in result.stderr
+
+    def test_an_error_outside_the_expected_kinds_is_blocked_not_crashed(self):
+        deeply_nested = "[" * NESTING_TOO_DEEP_FOR_JSON  # RecursionError, not ValueError
+
+        result = run_raw("gate", deeply_nested)
 
         assert result.returncode == BLOCKED
         assert "review gate failed" in result.stderr
