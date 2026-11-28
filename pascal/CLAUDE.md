@@ -32,7 +32,9 @@ Version: **Hisoft Pascal 4T 1.5, MZ-700 build** (from the compile banner).
 - **`.pas` files are plain Pascal with no line numbers.** 4T's `I` mode adds them on paste. (Pasting `<line number> <text>` lines at `>` also works, but we don't use it.)
 - Each has a sibling `<name>.md` with its description and manual test steps.
 - Keep source comments minimal. Pasted comments use up the machine's limited memory, so explanation belongs in `<name>.md`.
-- Keep source uppercase until the paste tool's lowercase mapping is verified.
+- **Use `(* *)` comments, never `{ }`.** mz800emu's virtual-keyboard paster drops curly braces. *(Confirmed.)* Whether 4T accepts braces delivered another way is **unverified**.
+- **Keep reserved words uppercase.** The paster passes lowercase through, but the editor only tokenises uppercase reserved words. *(Confirmed.)* Whether the compiler accepts lowercase keywords is **unverified**.
+- The editor tokenises reserved words as whole words only (`ENDX` and `TOP` are left alone), including inside strings and comments. *(Confirmed.)*
 
 ## Testing
 
