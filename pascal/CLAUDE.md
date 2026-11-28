@@ -54,23 +54,26 @@ Version: **Hisoft Pascal 4T 1.5, MZ-700 build** (from the compile banner).
 
 ### Memory map
 
-Measured with the loader defaults, `memprobe.pas` (run at `2111243`) and the catalogue's compile `End Address`. *Confirmed* unless marked otherwise.
+Measured with the loader defaults, from one run of `memprobe.pas` (at `2111243`) and the catalogue's compile `End Address`. Each entry says what it rests on.
 
-| Range | What |
-|---|---|
-| below `62B0` | 4T itself: editor, compiler and runtimes |
-| `62B0` – End Address | the program's source text, then its compiled code |
-| End Address – stack | free |
-| stack | grows down from just below the globals. A local in a procedure called from the main program sat at `F4C8`. |
-| globals – `FFFF` | global variables, allocated from `FFFF` downwards in the order they're declared, with no gaps (manual A3.2). The catalogue's `COLLECTION` (2842 bytes) is at `F4E6`–`FFFF`, then `ENTRY` at `F4D2`, `EMPTY` at `F4D1` and `QUITTING` at `F4D0`. |
+| Range | What | Status |
+|---|---|---|
+| below `62B0` | the monitor and 4T itself (editor, compiler, runtimes) | layout **unverified** |
+| `62B0` up to the End Address | the program's source text, then its compiled code | *Confirmed* (`62B0` from tape saves and `X`) |
+| End Address up to the stack | free | see below |
+| stack | a local in a procedure called from the main program sat at `F4C8`, 8 bytes below the lowest global. That it grows down from just below the globals is inferred from this one sample. | one sample |
+| globals up to `FFFF` | allocated from `FFFF` downwards in declaration order, with no gaps (manual A3.2). In the probe: `COLLECTION` (2842 bytes) at `F4E6`–`FFFF`, `ENTRY` at `F4D2`, `EMPTY` at `F4D1`, `QUITTING` at `F4D0`. | *Confirmed* in the probe; **unverified** for the catalogue |
 
-- **The default RAM top is effectively `FFFF`.** The globals end exactly there.
-- **Catalogue `End Address`:**
+- **The default RAM top is effectively `FFFF`.** The probe's globals end exactly there. *Confirmed*
+- **The End Address is read as the first free byte,** so a program's source text plus code take End Address − `62B0` bytes. Whether it's the last used byte instead is **unverified**, which would make every figure here one byte off.
+- **Catalogue `End Address`:** *Confirmed*
   - `8613` at `be60833`: 224 lines, 9059 bytes of source text plus code.
   - `8591` at `6e67dce`, before the tidy-up. The help text built from the command constants and the `ALBUMNUMBERDIGITS` rename together added 130 bytes. The span includes source text, so this isn't a measure of code alone.
-- **Free space for the catalogue:** `8614`–`F4C7`, 28341 bytes, less whatever the stack needs (a few hundred bytes at most).
-- **Unverified:** whether `D000`–`EFFF`, normally video RAM and I/O on a stock MZ-700, is usable RAM while a program runs. The catalogue reads and writes data up to `FFFF` correctly, so 4T switches at least `F000`–`FFFF` to RAM. If only the RAM below `D000` counts, the free space is `8614`–`CFFF`, 18925 bytes.
-- **Unverified:** that data addresses don't depend on code size. The probe's code is much smaller than the catalogue's (`End Address` `67D7`), and the manual (A3.2) implies the globals land at the same addresses, but the catalogue's own addresses haven't been measured.
+- **The catalogue's globals are assumed to sit where the probe's did.** The two programs share their `CONST` limits, `TYPE` and `VAR` blocks, and the manual (A3.2) places globals from the top regardless of code size. But the catalogue's own addresses haven't been measured (the probe's End Address was `67D7`), so this is **unverified**. Both free-space figures below rest on it.
+- **Free space for the catalogue's data and stack:**
+  - **Plan against 18925 bytes,** `8613`–`CFFF`, the ordinary RAM below `D000`.
+  - **Possible upper bound: 28341 bytes,** `8613`–`F4C7`. **Unverified:** it counts `D000`–`EFFF`, which is video RAM and I/O on a stock MZ-700. The catalogue stores and reads back data up to `FFFF`, which suggests 4T switches at least `F000`–`FFFF` to RAM while a program runs. That is inferred, not observed.
+  - **Leave room for the stack.** How much it needs depends on call depth and locals, and hasn't been measured. **Unverified**.
 
 ## Layout
 
