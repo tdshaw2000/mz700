@@ -42,7 +42,8 @@ Version: **Hisoft Pascal 4T 1.5, MZ-700 build** (from the compile banner).
 
 ## Layout
 
-- Programs are single files, flat in this directory: `<name>.pas`.
+- Simple programs are single files, flat in this directory: `<name>.pas`.
+- **Spec-driven programs** get their own folder, `<name>/`, which holds `<name>.pas`, `<name>.md`, `openspec/` and the `.claude/` that `openspec init --tools claude` creates. Add a `.claude/settings.json` symlink to the root settings and list the folder in `LAUNCH_FOLDERS` (see "Launch folders" in the root `CLAUDE.md`). Run `/opsx:*` and the `openspec` CLI from that folder. `pas2mzf` writes the tape file to `<name>/build/`. `catalogue/` is the first.
 - **`.pas` files are plain Pascal with no line numbers.** 4T's `I` mode adds them on paste. (Pasting `<line number> <text>` lines at `>` also works, but we don't use it.)
 - Each has a sibling `<name>.md` with its description and manual test steps. **Use `hello.md` as the template**: both loading routes (`.mzf` recommended, with the `pas2mzf` command; paste as an alternative), then the compile/run test.
 - Keep source comments minimal. Pasted comments use up the machine's limited memory, so explanation belongs in `<name>.md`.
