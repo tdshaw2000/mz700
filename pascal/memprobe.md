@@ -48,12 +48,12 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode) and get to the editor's `>` prom
    - **Expect:** the compile listing, no `*ERROR*`, `End Address: …`, then `Run?`
 2. Press `Y`.
    - **Expect:** `SCROLLING 1` to `SCROLLING 25` twice, one block per pass. Writing the data area a byte at a time takes a while, so there may be a pause before each block.
-   - **Expect** then: the heading `MEMORY PROBE: ADDR (HEX) SIZE`, then one line each for `COLLECTION`, `ENTRY`, `EMPTY` and `QUITTING`, then `PASS 1 …`, `PASS 2 …` and a `STACK` line, then `Run?` again.
+   - **Expect** then: the heading `MEMORY PROBE: ADDR (HEX) SIZE`, then one line each for `COLLECTION`, `ENTRY`, `EMPTY` and `QUITTING`, then `PASS 1 …`, `PASS 2 …` and a `STACK` line, then one empty line and the editor's `>`. There's no `Run?`: 4T skips it after this program (see `pascal/CLAUDE.md`).
    - **Expect** these sizes: `COLLECTION` 13282, `ENTRY` 30, `EMPTY` 1, `QUITTING` 1.
    - **Expect** these addresses: `COLLECTION` `CC1E`, `ENTRY` `CC00`, `EMPTY` `CBFF`, `QUITTING` `CBFE`, and `STACK` `CBF6`. Each run so far has put the stack local 8 bytes below the lowest global.
    - **Expect** `PASS 1 RAM OK` and `PASS 2 RAM OK`. The 40-album run already showed `983E`–`FFFF` holds data.
    - **Record** both `PASS` lines exactly. A `BAD AT xxxx` line gives the first address that didn't hold its value. Also record all five addresses, and anything odd on screen during the run: garbage characters, a hang, or noise.
-3. Press any key other than `Y` at `Run?`.
+3. If a `Run?` does appear instead, press any key other than `Y`.
    - **Expect:** back at the editor `>` prompt.
 
 If the screen fills with garbage or the program hangs, writing to `D000`–`EFFF` probably reached video RAM or I/O. That's a result in itself: reset the emulator and report what you saw.
