@@ -28,7 +28,7 @@
   - **step 23:** fill to `ADDED ALBUM 20`
 
   Verify: one step per scenario of the modified and added requirements.
-- [ ] 2.3 Set `memprobe.pas`'s `MAXALBUMS` back to 20, and its expected `COLLECTION` size in `memprobe.md` to 13282, so the probe mirrors the catalogue again. Verify: the probe's limit `CONST`s, `TYPE` and `VAR` blocks match `catalogue.pas` exactly.
+- [x] 2.3 Set `memprobe.pas`'s `MAXALBUMS` back to 20, and its expected `COLLECTION` size in `memprobe.md` to 13282, so the probe mirrors the catalogue again. Verify: the probe's limit `CONST`s, `TYPE` and `VAR` blocks match `catalogue.pas` exactly.
 
 ## 3. Record the results
 
