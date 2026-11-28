@@ -1,0 +1,54 @@
+# keyprobe
+
+Checks single-key input on the MZ-700, before the catalogue's paging is built on it. Paging should continue when SPACE is pressed, without ENTER, so the program has to see one key at a time.
+
+4T reads whole lines with `READLN`/`READ`. For single keys the manual offers `INCH` (2.3.2.2), which checks the keyboard and returns the key pressed, or `CHR(0)` if none. The manual says to use it with compiler option `C-` (3.2). With the default `C+`, 4T itself checks the keyboard at the start of every loop and procedure, which would compete with `INCH` for the same keypresses. Line 2, `(*$C-*)`, turns that off.
+
+On the MZ-700, all of this is **unverified**:
+- whether `INCH` works
+- what codes SPACE and ENTER return
+- whether one press gives one code, or repeats while the key is held
+- whether `C-` is needed
+
+## Getting it into 4T
+
+Load Hisoft Pascal 4T in mz800emu (MZ-700 mode) and get to the editor's `>` prompt. Then use **either** route.
+
+### Option A: load the `.mzf` (recommended)
+
+1. On the host, from the repo root, build the tape file and copy it to the emulator folder:
+   ```
+   python3 -m tools.pas2mzf pascal/keyprobe.pas --copy-to <emulator folder>
+   ```
+   This writes `pascal/build/KEYPROBE.mzf` and copies it into `<emulator folder>`.
+2. In mz800emu, mount `KEYPROBE.mzf` as the tape.
+3. In 4T: `D1,32767` to clear any existing text, then `G,,KEYPROBE`.
+4. `L1,32767`.
+   - **Expect:** 15 lines, numbered 1 to 15, with line 2 being `(*$C-*)`.
+
+### Option B: paste
+
+1. In 4T: `D1,32767` to clear any existing text. `L1,32767` should then list nothing.
+2. `I10,10` + ENTER, paste `keyprobe.pas`, then PC SHIFT+ESC to return to `>`.
+3. `L1,32767`.
+   - **Expect:** 15 lines, numbered 10 to 150, with line 20 being `(*$C-*)`.
+
+## Manual test
+
+### Run 1: with `C-`
+
+1. `C` + ENTER to compile.
+   - **Expect:** the compile listing, no `*ERROR*`, `End Address: …`, then `Run?`
+2. Press `Y`.
+   - **Expect:** `PRESS KEYS, Q TO QUIT`.
+3. Press, one at a time: SPACE, ENTER, `A`, then `1`.
+   - **Expect:** one `CODE` line per key, with nothing else echoed.
+   - **Record** each code, and whether a key held down gives one line or keeps repeating.
+4. Press `Q`.
+   - **Expect:** `CODE  81`, then the program ends. 4T then shows its editor `>`, possibly via `Run?`.
+
+### Run 2: without `C-`
+
+5. Delete the option line: `D2,2` if you loaded the `.mzf`, or `D20,20` if you pasted. Then `C` + ENTER and `Y`.
+6. Repeat steps 3 and 4.
+   - **Record** whether anything changes: keys missed, the program pausing, or anything else.
