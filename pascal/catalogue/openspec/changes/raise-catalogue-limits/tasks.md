@@ -8,7 +8,7 @@
   - `pas2mzf` succeeds.
   - The probe's `TYPE` and `VAR` blocks are unchanged, and its `TITLELENGTH` and `MAXTRACKS` match the values task 2.1 will set.
   - Address arithmetic can't overflow (`ADDR` is negative above `7FFF`).
-- [ ] 1.2 Update `pascal/memprobe.md`:
+- [x] 1.2 Update `pascal/memprobe.md`:
   - expected sizes (`COLLECTION` 26562 at 40 albums), the `RAM OK` line, and "then `Run?` again" at the end of step 2
   - the copy instruction, naming the limit `CONST`s as well as `TYPE` and `VAR`
   - a note that, until task 2.3, the probe deliberately differs from the catalogue (40 albums), so its addresses aren't the catalogue's
