@@ -37,7 +37,7 @@ Commands take up to four arguments, `n,m,f,s`, separated by commas: two line num
 | `Q` | `Q,,d` | Changes the argument separator to `d` (not a space). | |
 | `U` | `U` | Shows the last line number. | |
 | `Y` | `Y` | Shows the remembered arguments: separator, line range, find and replace strings. | |
-| `X` | `X` | Shows the text start and end addresses in hex. | |
+| `X` | `X` | The manual says it shows the text start and end addresses in hex. On the MZ-700 it shows only the start, `62B0`, the same with the catalogue loaded and with an empty buffer. | Confirmed (start only) |
 | `W` | `W` | Switches between 40 and 80 columns. The MZ-700 is 40-column only. | CPC |
 | `\|` | `\|cmd` | Runs ROM commands. | CPC |
 
