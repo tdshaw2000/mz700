@@ -133,5 +133,5 @@ There are now exactly two albums.
 ### Quit
 
 28. Type `Q`. *(Quit returns to 4T)*
-    - **Expect:** `GOODBYE`, then 4T's editor `>`, possibly after an empty line. If `Run?` appears instead, press any key other than `Y` to get to the editor.
+    - **Expect:** `GOODBYE` at the start of the line below `> Q`, then 4T's editor `>`. On the MZ-700 there's one empty line between them, and no `Run?` (*Confirmed*). If `Run?` appears first, press any key other than `Y` to get to the editor.
     - `GOODBYE` is how you tell the program has ended. The editor's `>` and the catalogue's `> ` look almost the same: they differ only by a trailing space.
