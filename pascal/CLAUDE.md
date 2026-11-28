@@ -5,7 +5,7 @@
 `docs/Hisoft_Pascal_4T_Manual_(English).pdf` is the **Amstrad CPC464 edition**. No MZ-700 edition is available, so we work from this one. It is a scanned PDF with no text layer, so read it as page images.
 
 - **Applies as written:** language syntax and semantics, predefined identifiers, compiler options, and error codes (Sections 1–3, Appendices 1–3). Write to 4T's dialect as described there, not standard Pascal.
-- **Unverified on the MZ-700:** anything machine-specific. That covers key names (e.g. [ESC]), the loader and `RAM top` prompt, memory addresses, CPC firmware routines (Appendix 6), turtle graphics (Appendix 5), and event handling (`AFTER`, `EVERY`). Don't rely on these until they've been confirmed in the emulator, and record each finding here.
+- **Unverified on the MZ-700:** anything machine-specific. That covers key names (e.g. [ESC]), what the loader's defaults actually are, memory addresses, CPC firmware routines (Appendix 6), turtle graphics (Appendix 5), and event handling (`AFTER`, `EVERY`). Don't rely on these until they've been confirmed in the emulator, and record each finding here.
 
 Editor command reference: `docs/editor-commands.md`. Mark each command *Confirmed* there once it has been seen working on the MZ-700.
 
@@ -32,6 +32,8 @@ The converter rejects tabs, `{ }`, non-ASCII characters and lines over 80 charac
 ## Confirmed MZ-700 behaviour
 
 Version: **Hisoft Pascal 4T 1.5, MZ-700 build** (from the compile banner).
+
+- **The loader asks three questions:** RAM top, RAM top for `T`, and the symbol table size. We press ENTER at all three to accept the defaults, and every measurement here assumes that. The default values themselves are **unverified**.
 
 - **PC SHIFT+ESC** in mz800emu leaves `I` mode and returns to `>`. Its other ESC uses (aborting an `L` listing or a run) are **unverified**, as is which MZ-700 key it maps to.
 - `D1,32767` deletes every line, giving an empty buffer (`L` then lists nothing).
