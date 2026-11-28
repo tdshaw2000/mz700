@@ -7,4 +7,4 @@ The `Q` command SHALL print `GOODBYE` on its own line and then end the program. 
 
 #### Scenario: Quit returns to 4T
 - **WHEN** the user types `Q` and ENTER
-- **THEN** the screen shows `GOODBYE`, and the next prompt is 4T's editor `>`, with or without 4T's `Run?` first
+- **THEN** the screen shows `GOODBYE`, then 4T returns to its editor `>`, possibly via `Run?`

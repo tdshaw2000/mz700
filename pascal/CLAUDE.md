@@ -68,7 +68,7 @@ Measured with the loader defaults. Each entry gives its source:
 | stack | a local in a procedure called from the main program sits 8 bytes below the lowest global, in all three probe runs (`F4C8`, `9816`, `CBF6`). That it grows down from there is inferred. | *Confirmed* position; growth inferred |
 | globals up to `FFFF` | allocated from `FFFF` downwards in declaration order, with no gaps (Hisoft manual A3.2) | *Confirmed* in three probe runs |
 
-**Probe runs** (each one's addresses and both RAM-check passes matched the prediction):
+**Probe runs.** Every run's addresses matched the prediction. The later two also passed both RAM-check passes.
 
 | At | Limits (text/tracks/albums) | `COLLECTION` | RAM check |
 |---|---|---|---|
@@ -92,7 +92,7 @@ Measured with the loader defaults. Each entry gives its source:
 - **The catalogue's globals are assumed to sit where the probe's do,** since the two share their limit `CONST`s, `TYPE` and `VAR` blocks. Not measured directly, so **unverified**. The catalogue's full 20-album manual test, which reads every album back correctly, is consistent with it.
 - **Free space** between the End Address `8613` and RAM top `FFFF` is 31213 bytes, for globals plus stack.
   - The catalogue's 13282 bytes of data leave about 17.9 KB, from `8613` up to its stack at `CBF6`.
-  - The 40-album layout would leave about 4.6 KB. That memory was RAM-checked, but more than about 23 albums would need a paged `L`.
+  - The 40-album layout would leave about 4.6 KB. That memory was RAM-checked. More than about 23 albums would need a paged `L`. That limit is inferred from the 25-row screen, not seen.
   - How much stack the catalogue needs hasn't been measured. **Unverified**
 
 ## Layout
