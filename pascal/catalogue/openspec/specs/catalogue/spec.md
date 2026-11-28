@@ -126,11 +126,11 @@ At `ALBUM NUMBER?`, anything other than the number of an existing album SHALL sh
 - **THEN** the screen shows `NO SUCH ALBUM` and the `>` prompt, and the program keeps running
 
 ### Requirement: Quit
-The `Q` command SHALL end the program. All albums are lost.
+The `Q` command SHALL print `GOODBYE` on its own line and then end the program. All albums are lost. What 4T shows after the program ends is outside this requirement.
 
 #### Scenario: Quit returns to 4T
 - **WHEN** the user types `Q` and ENTER
-- **THEN** the program ends and 4T shows `Run?`
+- **THEN** the screen shows `GOODBYE`, then 4T returns to its editor `>`, possibly via `Run?`
 
 ### Requirement: Track count limit
 An album SHALL hold at most 20 tracks. After the 20th track the program SHALL show `ALBUM FULL` and finish adding the album without asking for more tracks.
