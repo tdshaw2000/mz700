@@ -7,6 +7,7 @@ Checks single-key input on the MZ-700, before the catalogue's paging is built on
 On the MZ-700, all of this is **unverified**:
 - whether `INCH` works
 - what codes SPACE and ENTER return
+- whether `Q` returns 81, which the program needs in order to stop
 - whether one press gives one code, or repeats while the key is held
 - whether `C-` is needed
 
@@ -46,9 +47,11 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode) and get to the editor's `>` prom
    - **Record** each code, and whether a key held down gives one line or keeps repeating.
 4. Press `Q`.
    - **Expect:** `CODE  81`, then the program ends. 4T then shows its editor `>`, possibly via `Run?`.
+   - **If `Q` doesn't end it** (another code, or no code at all), the program loops forever. Try PC SHIFT+ESC, though stopping a run that way is **unverified**. Failing that, reset the emulator. Either way, record what you saw: that's a result in itself.
 
 ### Run 2: without `C-`
 
 5. Delete the option line: `D2,2` if you loaded the `.mzf`, or `D20,20` if you pasted. Then `C` + ENTER and `Y`.
 6. Repeat steps 3 and 4.
    - **Record** whether anything changes: keys missed, the program pausing, or anything else.
+   - Without `C-`, 4T's own keyboard check may take keypresses before `INCH` sees them (manual 3.2), so `Q` may never quit. Use the same way out as in step 4.
