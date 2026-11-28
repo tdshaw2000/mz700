@@ -1,0 +1,89 @@
+# Design
+
+## Context
+
+See proposal.md for why. The constraints come from `pascal/CLAUDE.md`, all confirmed on the MZ-700 unless marked:
+- Globals are allocated from `FFFF` downwards in declaration order, with no gaps.
+- Inside 4T, the space above the catalogue's code (End Address `8661`) is 31135 bytes for globals plus stack.
+- `INCH` returns a key without ENTER: SPACE is 32. A held key repeats, and how it repeats is **unverified**.
+- Only the first 10 characters of an identifier count.
+- There is no string type: text lives in `ARRAY OF CHAR`.
+
+## Goals / Non-Goals
+
+**Goals:**
+- Store only the characters entered.
+- Make the stored bytes inspectable from inside the program.
+- Change limits by editing `CONST`s alone.
+- Keep the data one contiguous block, so tape storage stays a single `TOUT`.
+
+**Non-Goals:**
+- Editing or deleting albums.
+- Compaction.
+- Running standalone.
+
+## Decisions
+
+**Data layout.** The globals, declared in this order so they sit together:
+
+```pascal
+TEXTPOOL : ARRAY[1..POOLSIZE] OF CHAR;
+POOLUSED : INTEGER;                       (* bytes used, 0..POOLSIZE *)
+ALBUMSTART : ARRAY[1..MAXALBUMS] OF INTEGER;  (* pool position of album *)
+ALBUMYEAR  : ARRAY[1..MAXALBUMS] OF INTEGER;
+ALBUMCOUNT : INTEGER;
+```
+
+Two parallel arrays, rather than an array of records, keep each identifier simple. Album `i` runs from `ALBUMSTART[i]` up to `ALBUMSTART[i+1]-1`, or up to `POOLUSED` for the last album, so no length needs storing.
+
+**The bytes of one album,** each length stored as `CHR(n)`:
+
+```
+[n]name [n]artist [t] [n]track1 ... [n]track_t
+```
+
+The track count `t` is written as a placeholder byte, then filled in once the tracks are entered. `ABBEY ROAD` / `THE BEATLES` / 2 tracks comes to 1+10 + 1+11 + 1 + 1+13 + 1+9 = **48 bytes**.
+
+- **Alternative considered:** zero-terminated text instead of length bytes. Length bytes let the code skip a field without scanning it, and they show up clearly in the dump.
+
+**Constants:**
+
+| Constant | Value |
+|---|---|
+| `TITLELENGTH` | 32 |
+| `MAXTRACKS` | 40 |
+| `MAXALBUMS` | 200 |
+| `POOLSIZE` | 20000 |
+| album-number digits and `L` width | 3 |
+| track-number width in `S` | 2 |
+| artist width in `L` | 13 |
+| page length | 22 |
+
+The new names must stay distinct within their first 10 characters. For example, a new `ALBUMNUMBERWIDTH` would clash with the existing `ALBUMNUMBERDIGITS`.
+
+**Adding stays append-only.** `A` remembers `POOLUSED` before it starts. Before each byte is written, it checks for room. If the pool can't take the next field, `POOLUSED` goes back to the remembered value and the album is dropped. Cancelling (an empty name, artist or year) does the same. `ALBUMCOUNT` only increases once the album is complete.
+
+**Reading text back.** A procedure writes the field at a pool position, cut to a given width and optionally padded, and returns the position after it. `L` and `S` walk an album's bytes this way.
+
+**Paging.** A global line counter and a stop flag, both reset at the start of each command. After every line the output routines call a procedure that counts lines. At 22 it shows `-- SPACE FOR MORE --` and waits for `INCH` to return a key other than `CHR(0)`, then waits for `CHR(0)` (the key released) before going on. SPACE continues, and anything else sets the stop flag, which the loops in `L`, `S` and `M` check. If a held key turns out to repeat with `CHR(0)` gaps, the "one page per press" scenario will fail in the manual test. The fix would then be a short delay loop after the key is released.
+
+**`M`, the memory dump.**
+- **Summary:** `ADDR(TEXTPOOL)` and `ADDR(ALBUMSTART)` in hex (`:4:H`, confirmed), with the used and total counts.
+- **Index:** a paged line per album: number, start, year, and bytes (the next album's start minus this one's).
+- **Dump:** a paged line per 8 bytes: the address in hex, each byte as 2 hex digits, then the characters. Bytes from 32 to 95 print as themselves, and anything else as `.`. Whether `:2:H` prints exactly 2 hex digits is **unverified**; if it doesn't, the byte gets split into two nibbles by hand.
+
+**The generator.** It uses `RANDOM` (manual 2.3.6.1, which returns 0..`MAXINT`) with `MOD` for each range: lengths 1–32, years 1950–2025, tracks 0–40, and letters `A`–`Z`. Each album goes through the same append-and-roll-back code as `A`, so a full pool stops it cleanly. Whether the sequence is the same every run is **unverified**, and it doesn't matter here.
+
+**Memory budget, an estimate checked afterwards with `memprobe`:**
+- **The data:** 20000 pool bytes + 2 × 200 × 2 index bytes + 4 = about 20.8 KB.
+- **The code:** the new code and source text are expected to grow the End Address by 3–5 KB, to around `9900`.
+- **What's left:** about 25 KB from there up to `FFFF`, so roughly 4–5 KB for the stack and margin.
+- **If it's too tight:** lower `POOLSIZE`, a constant change.
+
+## Risks / Trade-offs
+
+- [The compiler's symbol table (default 1858) could overflow with many more identifiers, giving `No Table Space`.] → The `A` editor command raises it (manual 4.2.5). Recorded as a finding if it happens.
+- [The source text grows inside 4T and uses memory too.] → Comments stay minimal. The End Address measures the combined cost.
+- [Held-key repeat mechanism.] → See Paging above. The manual test includes a held SPACE.
+- [Filling 20 KB by hand is impractical.] → The generator is the test tool for paging and pool-full. The manual test uses it.
+- [The `L` artist column shrinks by one character (13).] → Needed for 3-digit album numbers in 39 columns. `S` still shows everything in full.
