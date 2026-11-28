@@ -101,7 +101,7 @@ Measured with the loader defaults. Each entry gives its source:
   - How much stack the catalogue needs hasn't been measured. **Unverified**
 - **Standalone (compiled with `T`):** the catalogue at `6700b1f` translates to a tape file of 9029 bytes, runtimes plus code, loading and executing at `1200`. It ends at `3545`. *Confirmed* from the file's header. 4T and the source text are gone. Assuming the globals still start at `FFFF` (see below), that leaves 51899 bytes up to `FFFF` for globals plus stack, 20764 more than inside 4T. With the catalogue's 13282 bytes of data in place, 38577 bytes are left, from `3545` up to its stack at `CBF6`.
   - The globals are assumed to start at `FFFF` as inside 4T: the manual (4.2.5) says the Translate stack defaults to the RAM top answered at load, which on this build is probably the loader's separate "RAM top for `T`" question. Its default value is **unverified**, though the standalone catalogue added, listed and showed albums correctly. A translated `memprobe` would settle it.
-  - When a standalone program ends, the machine resets to the monitor's `*` prompt by itself. The program's final output (the catalogue's `GOODBYE`) is readable before the reset. *Confirmed*
+  - When the standalone catalogue ends (the only translated program tried so far), the machine resets to the monitor's `*` prompt by itself. The program's final output (the catalogue's `GOODBYE`) is readable before the reset. *Confirmed*
 
 ## Layout
 
