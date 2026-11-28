@@ -134,4 +134,4 @@ There are now exactly two albums.
 
 28. Type `Q`. *(Quit returns to 4T)*
     - **Spec expects:** the program ends and 4T shows `Run?`. Press any key other than `Y` to return to the editor.
-    - **Known deviation (2026-11-28):** on the MZ-700 the program returns straight to the editor's `>` with no `Run?`, so it can look as if it's still running. A follow-up change will add an exit message and correct the scenario. Until then, a bare `>` here counts as a pass.
+    - **Known deviation (2026-11-28):** on the MZ-700, after `> Q` the screen shows one empty line and then the editor's `>`, with no `Run?`. So it can look as if the program is still running. A follow-up change will add an exit message and correct the scenario. Until then, a bare `>` here counts as a pass.
