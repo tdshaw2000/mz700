@@ -52,4 +52,4 @@ Version: **Hisoft Pascal 4T 1.5, MZ-700 build** (from the compile banner).
 
 ## Testing
 
-Standing TDD waiver (see root `CLAUDE.md`). The manual test script in `<name>.md` must pass, confirmed by the user's eyes in the emulator, before committing.
+Standing TDD waiver (see root `CLAUDE.md`). The user runs the manual test script in `<name>.md` in the emulator once the PR is merged (see "Branches, PRs and review" in the root `CLAUDE.md`). A failure is fixed in a new PR.
