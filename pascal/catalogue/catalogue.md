@@ -12,7 +12,7 @@ A small music catalogue held in memory. Each album has a name, an artist, a year
 
 Type commands and text in **uppercase**. Names, artists and track titles hold up to 20 characters, and longer text is cut. `L` cuts them further to fit one line, a 16-character name and a 14-character artist; `S` shows all 20. An empty line at `NAME?`, `ARTIST?` or `YEAR?` cancels the add.
 
-The behaviour is specified in `openspec/changes/add-music-catalogue/specs/catalogue/spec.md`. Each step in the manual test below checks one of its scenarios.
+The behaviour is specified in `openspec/specs/catalogue/spec.md`. Each step in the manual test below checks one of its scenarios.
 
 ## Getting it into 4T
 
