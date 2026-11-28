@@ -17,7 +17,7 @@
 
 ## 2. Raise the catalogue's limits
 
-- [ ] 2.1 In `pascal/catalogue/catalogue.pas`, set `TITLELENGTH` 30, `MAXTRACKS` 20 and `MAXALBUMS` 20, and nothing else. Verify: `pas2mzf` succeeds, and a model of the `S` and `L` output gives 37, 30, 33 and 39 columns at most.
+- [x] 2.1 In `pascal/catalogue/catalogue.pas`, set `TITLELENGTH` 30, `MAXTRACKS` 20 and `MAXALBUMS` 20, and nothing else. Verify: `pas2mzf` succeeds, and a model of the `S` and `L` output gives 37, 30, 33 and 39 columns at most.
 - [ ] 2.2 Update `pascal/catalogue/catalogue.md`:
   - **intro:** the new limits
   - **copy instruction:** names the limit `CONST`s
