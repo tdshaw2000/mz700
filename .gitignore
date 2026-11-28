@@ -1,0 +1,5 @@
+# Build output, per language
+**/build/
+
+# Windows alternate-data-stream leftovers from downloads via WSL
+*:Zone.Identifier
