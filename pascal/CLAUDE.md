@@ -50,7 +50,27 @@ Version: **Hisoft Pascal 4T 1.5, MZ-700 build** (from the compile banner).
 - **Reserved words inside string literals print exactly as written,** even though the editor stores them as tokens. This was confirmed with the catalogue strings `'H FOR HELP'` and `'UNKNOWN COMMAND - H FOR HELP'`, which contain `FOR`. The source now builds these as `HELPCOMMAND` followed by `' FOR HELP'`, and the `FOR` is still tokenised.
 - **Integers:** hand-parsing digits with a length check keeps input such as `99999` from triggering 4T's overflow check.
 - **Keys pressed while the program is printing are dropped.** They aren't shown, don't pause the run, and aren't kept for the next `READ`. Seen during a 4-line and then a 10-line `L` listing. This differs from the CPC manual, which says a key pauses the run (0.5), checked at the start of every loop, procedure and function under the default compiler option `C+` (3.2). So you can't type ahead: wait for the prompt before typing. Whether ESC can still abort a running program is **unverified**.
-- **Memory:** the 224-line catalogue compiles to `End Address: 8613`, with the text starting at `62B0`. So source plus code take 9059 bytes (`0x8613` − `0x62B0` = `0x2363`). It was `8591` before the tidy-up. Building the help text from the command constants and renaming `ALBUMDIGITS` to `ALBUMNUMBERDIGITS` together grew source plus code by 130 bytes. The span includes source text, so this isn't a measure of code alone. RAM top, and where global variables are placed, are still **unverified**, so the headroom for larger limits isn't known yet. `ADDR` and `SIZE` (manual 2.3.6) can measure it.
+- **Memory:** see the memory map below.
+
+### Memory map
+
+Measured with the loader defaults, `memprobe.pas` (run at `2111243`) and the catalogue's compile `End Address`. *Confirmed* unless marked otherwise.
+
+| Range | What |
+|---|---|
+| below `62B0` | 4T itself: editor, compiler and runtimes |
+| `62B0` – End Address | the program's source text, then its compiled code |
+| End Address – stack | free |
+| stack | grows down from just below the globals. A local in a procedure called from the main program sat at `F4C8`. |
+| globals – `FFFF` | global variables, allocated from `FFFF` downwards in the order they're declared, with no gaps (manual A3.2). The catalogue's `COLLECTION` (2842 bytes) is at `F4E6`–`FFFF`, then `ENTRY` at `F4D2`, `EMPTY` at `F4D1` and `QUITTING` at `F4D0`. |
+
+- **The default RAM top is effectively `FFFF`.** The globals end exactly there.
+- **Catalogue `End Address`:**
+  - `8613` at `be60833`: 224 lines, 9059 bytes of source text plus code.
+  - `8591` at `6e67dce`, before the tidy-up. The help text built from the command constants and the `ALBUMNUMBERDIGITS` rename together added 130 bytes. The span includes source text, so this isn't a measure of code alone.
+- **Free space for the catalogue:** `8614`–`F4C7`, 28341 bytes, less whatever the stack needs (a few hundred bytes at most).
+- **Unverified:** whether `D000`–`EFFF`, normally video RAM and I/O on a stock MZ-700, is usable RAM while a program runs. The catalogue reads and writes data up to `FFFF` correctly, so 4T switches at least `F000`–`FFFF` to RAM. If only the RAM below `D000` counts, the free space is `8614`–`CFFF`, 18925 bytes.
+- **Unverified:** that data addresses don't depend on code size. The probe's code is much smaller than the catalogue's (`End Address` `67D7`), and the manual (A3.2) implies the globals land at the same addresses, but the catalogue's own addresses haven't been measured.
 
 ## Layout
 
