@@ -13,18 +13,21 @@ Editor command reference: `docs/editor-commands.md`. Mark each command *Confirme
 
 4T is a native compiler that runs on the MZ-700 itself. There is no host-side compile.
 
-1. The user loads the 4T `.mzf` (kept outside the repo) in mz800emu.
-2. `D1,32767` clears any existing text. Pasting into a non-empty buffer in `I` mode bumps clashing lines instead of replacing them.
-3. `I10,10` + ENTER, paste the unnumbered `.pas` file, then PC SHIFT+ESC to return to `>`. The editor numbers lines 10, 20, … *(Confirmed.)*
-4. `C` + ENTER compiles. At `Run?`, `Y` runs; any other key returns to the editor. *(Confirmed.)*
+The user loads the 4T `.mzf` (kept outside the repo) in mz800emu, then gets the program in by one of these routes.
 
-### Loading from a tape file instead of pasting *(unverified in the emulator)*
+### Primary: load from a tape file *(Confirmed)*
 
 1. `python3 -m tools.pas2mzf pascal/<name>.pas --copy-to <emulator folder>` writes `pascal/build/<NAME>.mzf` and copies it across.
-2. In 4T: `D1,32767`, then `G,,<NAME>` with the `.mzf` mounted as the tape. `G` appends to existing text and renumbers from 1 in steps of 1.
-3. `L` to check, then `C` to compile.
+2. In 4T: `D1,32767`, then `G,,<NAME>` with the `.mzf` mounted as the tape. `G` appends to existing text, so clear first. It renumbers from 1 in steps of 1.
+3. `L` to check, then `C` + ENTER to compile. At `Run?`, `Y` runs; any other key returns to the editor.
 
 The converter rejects tabs, `{ }`, non-ASCII characters and lines over 80 characters, giving the file and line for each. Its token table and record layout are tested byte for byte against reference saves in `tools/tests/fixtures/`.
+
+### Fallback: paste *(Confirmed)*
+
+1. `D1,32767` clears any existing text. Pasting into a non-empty buffer in `I` mode bumps clashing lines instead of replacing them.
+2. `I10,10` + ENTER, paste the unnumbered `.pas` file, then PC SHIFT+ESC to return to `>`. The editor numbers lines 10, 20, …
+3. `C` + ENTER compiles, as above.
 
 ## Confirmed MZ-700 behaviour
 
@@ -34,7 +37,7 @@ Version: **Hisoft Pascal 4T 1.5, MZ-700 build** (from the compile banner).
 - `D1,32767` deletes every line, giving an empty buffer (`L` then lists nothing).
 - `I n,m` auto-numbers from `n` in steps of `m`, as the manual describes.
 - **Commands reuse the last arguments given to any command** (manual section 4.1). Always write arguments out in full. For example, bare `I` after `D1,32767` starts at line 1 with step 32767, then leaves insert mode after one line. Bare `P` silently does nothing. *(Confirmed.)*
-- `P1,32767,NAME` saves the whole text to tape as an MZF record. The type byte is `B0` and the load address is the text-buffer start (`62B0` here). The body is one record per line: line number (2 bytes, little-endian), leading-space count, text with reserved words as single-byte tokens, `0D`. The text ends with `00 00`. *(Confirmed from one reference file. The token table is still being established.)*
+- `P1,32767,NAME` saves the whole text to tape as an MZF record. The type byte is `B0` and the load address is the text-buffer start (`62B0` here). The body is one record per line: line number (2 bytes, little-endian), leading-space count, text with reserved words as single-byte tokens, `0D`. The text ends with `00 00`. *(Confirmed from three reference saves. All 35 reserved-word tokens are known; see `tools/hisoft_text.py`.)*
 - The compile listing matches the manual's format, `addr line text`, and ends with `End Address: xxxx`.
 
 ## Layout

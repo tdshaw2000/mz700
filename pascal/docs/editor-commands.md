@@ -29,7 +29,7 @@ Commands take up to four arguments, `n,m,f,s`, separated by commas: two line num
 | `A` | `A` | Changes the defaults: symbol table size (1858 at start) and the translate stack address. | |
 | `T` | `T n` | Translate: compiles, then saves runtimes + code to tape as a standalone program named after the `F` string. The compiler is overwritten. | CPC (file format) |
 | `P` | `P n,m,s` | Saves lines `n`–`m` to tape under the name `s`. | Confirmed |
-| `G` | `G,,s` | Loads text file `s` from tape. It is appended to any text already there, then renumbered from 1 in steps of 1. | |
+| `G` | `G,,s` | Loads text file `s` from tape. It is appended to any text already there, then renumbered from 1 in steps of 1. | Confirmed |
 | `V` | `V,,s` | Compares tape file `s` with the text in memory. | |
 | `S` | `S n` | Tape speed: `S1` is fast, `S` alone is normal. | |
 | `Z` | `Z n,m` | Lists to the printer. | |
