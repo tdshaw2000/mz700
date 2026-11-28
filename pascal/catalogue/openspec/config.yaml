@@ -1,23 +1,25 @@
 schema: spec-driven
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+context: |
+  Target: a stock Sharp MZ-700 (Z80, 64K, 40x25 text, Sharp character set) running
+  Hisoft Pascal 4T 1.5 in the mz800emu emulator. The compiler runs on the machine itself;
+  there is no host-side compile and no host-side unit testing of Pascal.
+  Write to 4T's dialect (CPC manual Sections 1-3), not standard Pascal: no STRING type
+  (text is ARRAY[1..n] OF CHAR), no FILE type, uppercase reserved words, (* *) comments only,
+  source lines of 80 characters or fewer. Output must fit 40 columns.
+  Keep size limits as named CONSTs so they can be raised later.
+  Anything machine-specific (keys, addresses, tape, ROM routines) is unverified until it has
+  been seen working in the emulator, and must be labelled unverified in artifacts.
+  Standing TDD waiver: every requirement scenario becomes a step in the program's
+  catalogue.md manual test script, which the owner runs after the PR is merged.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
+rules:
+  proposal:
+    - Always state what is out of scope
+  specs:
+    - Each scenario must be checkable by eye in the emulator (what to type, what appears)
+  tasks:
+    - Include a task to write the matching manual test steps in catalogue.md
 
 # Per-operation guidance (optional)
 # Add advisory guidance for how apply and archive work should be conducted.
