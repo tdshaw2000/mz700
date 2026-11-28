@@ -23,9 +23,9 @@
   - **copy instruction:** names the limit `CONST`s
   - **step 14:** `THE DARK SIDE OF THE MOON (1973)` is no longer cut
   - **step 18:** 20 tracks, with the album renamed from `TWELVE` to `TWENTY`
-  - **a new step after 18:** `S` then `3`. `> S` is the top line, then `ALBUM NUMBER? 3`, the header, the artist and `T1` to `T20`, all on screen with nothing scrolled off. This checks the design's screen-fit claim.
-  - **step 20:** the 30-character cuts
-  - **step 23:** fill to `ADDED ALBUM 20`
+  - **a new step 19:** `S` then `3`. `> S` is the top line, then `ALBUM NUMBER? 3`, the header, the artist and `T1` to `T20`, all on screen with nothing scrolled off. This checks the design's screen-fit claim.
+  - **step 21 (was 20):** the 30-character cuts
+  - **step 24 (was 23):** fill to `ADDED ALBUM 20`
 
   Verify: one step per scenario of the modified and added requirements.
 - [x] 2.3 Set `memprobe.pas`'s `MAXALBUMS` back to 20, and its expected `COLLECTION` size in `memprobe.md` to 13282, so the probe mirrors the catalogue again. Verify: the probe's limit `CONST`s, `TYPE` and `VAR` blocks match `catalogue.pas` exactly.
