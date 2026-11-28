@@ -9,7 +9,7 @@ Comparing these with the catalogue's compile `End Address` gives the free memory
 
 **Its limit `CONST`s (`MAXALBUMS`, `MAXTRACKS`, `TITLELENGTH`), `TYPE` block and `VAR` block must match `catalogue/catalogue.pas` exactly.** If you change the catalogue's limits, types or variables, copy them here too and re-run the probe. The manual says global variables are allocated from the top of memory downwards (Appendix A3.2). So their addresses should depend on RAM top and the variables' sizes, not on how much code a program has, and the probe should report the same addresses the catalogue gets. That the code size doesn't matter is **unverified** on the MZ-700: the catalogue's own addresses haven't been measured.
 
-For `raise-catalogue-limits`, the probe was first run with `MAXALBUMS` 40, so the RAM check covered `983E`–`FFFF`. Both passes were `RAM OK`, and task 3.1 of that change records it in the memory map in `pascal/CLAUDE.md`. It now mirrors the catalogue again.
+For `raise-catalogue-limits`, the probe was first run with `MAXALBUMS` 40, so the RAM check covered `983E`–`FFFF`. Both passes were `RAM OK`, as recorded in the memory map in `pascal/CLAUDE.md`. It now mirrors the catalogue again.
 
 Load 4T as usual, pressing ENTER at all three loader prompts (see `pascal/CLAUDE.md`). The figures are only valid for those defaults.
 
@@ -48,12 +48,12 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode) and get to the editor's `>` prom
    - **Expect:** the compile listing, no `*ERROR*`, `End Address: …`, then `Run?`
 2. Press `Y`.
    - **Expect:** `SCROLLING 1` to `SCROLLING 25` twice, one block per pass. Writing the data area a byte at a time takes a while, so there may be a pause before each block.
-   - **Expect** then: the heading `MEMORY PROBE: ADDR (HEX) SIZE`, then one line each for `COLLECTION`, `ENTRY`, `EMPTY` and `QUITTING`, then `PASS 1 …`, `PASS 2 …` and a `STACK` line, then `Run?` again.
+   - **Expect** then: the heading `MEMORY PROBE: ADDR (HEX) SIZE`, then one line each for `COLLECTION`, `ENTRY`, `EMPTY` and `QUITTING`, then `PASS 1 …`, `PASS 2 …` and a `STACK` line, then one empty line and the editor's `>`. There's no `Run?`: 4T skips it after this program (see `pascal/CLAUDE.md`).
    - **Expect** these sizes: `COLLECTION` 13282, `ENTRY` 30, `EMPTY` 1, `QUITTING` 1.
    - **Expect** these addresses: `COLLECTION` `CC1E`, `ENTRY` `CC00`, `EMPTY` `CBFF`, `QUITTING` `CBFE`, and `STACK` `CBF6`. Each run so far has put the stack local 8 bytes below the lowest global.
    - **Expect** `PASS 1 RAM OK` and `PASS 2 RAM OK`. The 40-album run already showed `983E`–`FFFF` holds data.
    - **Record** both `PASS` lines exactly. A `BAD AT xxxx` line gives the first address that didn't hold its value. Also record all five addresses, and anything odd on screen during the run: garbage characters, a hang, or noise.
-3. Press any key other than `Y` at `Run?`.
+3. If a `Run?` does appear instead, press any key other than `Y`.
    - **Expect:** back at the editor `>` prompt.
 
 If the screen fills with garbage or the program hangs, writing to `D000`–`EFFF` probably reached video RAM or I/O. That's a result in itself: reset the emulator and report what you saw.

@@ -50,30 +50,50 @@ Version: **Hisoft Pascal 4T 1.5, MZ-700 build** (from the compile banner).
 - **Reserved words inside string literals print exactly as written,** even though the editor stores them as tokens. This was confirmed with the catalogue strings `'H FOR HELP'` and `'UNKNOWN COMMAND - H FOR HELP'`, which contain `FOR`. The source now builds these as `HELPCOMMAND` followed by `' FOR HELP'`, and the `FOR` is still tokenised.
 - **Integers:** hand-parsing digits with a length check keeps input such as `99999` from triggering 4T's overflow check.
 - **Keys pressed while the program is printing are dropped.** They aren't shown, don't pause the run, and aren't kept for the next `READ`. Seen during a 4-line and then a 10-line `L` listing. This differs from the CPC manual, which says a key pauses the run (0.5), checked at the start of every loop, procedure and function under the default compiler option `C+` (3.2). So you can't type ahead: wait for the prompt before typing. Whether ESC can still abort a running program is **unverified**.
+- **After a run ends, 4T sometimes skips `Run?`.** The catalogue (ending at `Q`) and `memprobe` both return straight to the editor's `>` with no `Run?` on screen. In both, the program's last output is followed by one empty line, then `>`. The owner's screenshots show it for both programs. `hello` does show `Run?` again, as the CPC manual says (0.0.2). *Confirmed* when `hello.md`'s manual test was run, before the catalogue. The cause is **unknown**. Until it's understood, write manual tests to accept a bare `>` after a program ends.
 - **Memory:** see the memory map below.
 
 ### Memory map
 
-Measured with the loader defaults, from one run of `memprobe.pas` (at `2111243`) and the catalogue's compile `End Address`. Each entry says what it rests on.
+Measured with the loader defaults. Each entry gives its source:
+- **documented** (the Sharp owner's manual in `docs/`, or the Hisoft manual)
+- *Confirmed* (our emulator runs)
+- **unverified**
 
-| Range | What | Status |
+| Range | What | Source |
 |---|---|---|
-| below `62B0` | the monitor and 4T itself (editor, compiler, runtimes) | layout **unverified** |
+| below `62B0` | the monitor work area and 4T itself (editor, compiler, runtimes). The monitor ROM is at `0000`–`0FFF` and its work area at `1000`–`11FF` (owner's manual 4.2.1). | documented; 4T's own layout **unverified** |
 | `62B0` up to the End Address | the program's source text, then its compiled code | *Confirmed* (`62B0` from tape saves and `X`) |
 | End Address up to the stack | free | see below |
-| stack | a local in a procedure called from the main program sat at `F4C8`, 8 bytes below the lowest global. That it grows down from just below the globals is inferred from this one sample. | one sample |
-| globals up to `FFFF` | allocated from `FFFF` downwards in declaration order, with no gaps (manual A3.2). In the probe: `COLLECTION` (2842 bytes) at `F4E6`–`FFFF`, `ENTRY` at `F4D2`, `EMPTY` at `F4D1`, `QUITTING` at `F4D0`. | *Confirmed* in the probe; **unverified** for the catalogue |
+| stack | a local in a procedure called from the main program sits 8 bytes below the lowest global, in all three probe runs (`F4C8`, `9816`, `CBF6`). That it grows down from there is inferred. | *Confirmed* position; growth inferred |
+| globals up to `FFFF` | allocated from `FFFF` downwards in declaration order, with no gaps (Hisoft manual A3.2) | *Confirmed* in three probe runs |
 
-- **The default RAM top is effectively `FFFF`.** The probe's globals end exactly there. *Confirmed*
-- **The End Address is read as the first free byte,** so a program's source text plus code take End Address − `62B0` bytes. Whether it's the last used byte instead is **unverified**, which would make every figure here one byte off.
+**Probe runs** (each one's addresses and both RAM-check passes matched the prediction):
+
+| At | Limits (text/tracks/albums) | `COLLECTION` | RAM check |
+|---|---|---|---|
+| `2111243` | 20/12/10 | `F4E6`, 2842 bytes | (none yet) |
+| `8c231d1` | 30/20/40 | `983E`, 26562 bytes | both passes `RAM OK` over `983E`–`FFFF` |
+| `3265686` | 30/20/20, the catalogue's | `CC1E`, 13282 bytes | both passes `RAM OK` over `CC1E`–`FFFF` |
+
+- **`D000`–`FFFF` is ordinary RAM while a 4T program runs.** *Confirmed* (the effect), with the hardware mechanism *documented*.
+  - **The mechanism, documented:** that range holds either video RAM (`D000`–`DFFF`) plus the keyboard and timer ports (`E000`–`E008`), or 12 KB of plain D-RAM underneath. `OUT ($E1)` selects the RAM and `OUT ($E3)` selects video RAM and I/O (owner's manual 4.2.1, 4.2.5). Sharp's BASIC runs with the RAM selected and switches to video RAM only to display (4.2.3).
+  - **The effect, confirmed:** data written at `983E`–`FFFF` survives a full screen of scrolling and reads back intact, and the screen stays clean.
+  - **Inferred, not seen:** that 4T works the way BASIC does and issues the `OUT` instructions itself.
+  - So writing data at `D000`+ does *not* overwrite the screen.
+  - **The owner's manual's `FF00`–`FFFF` warning:** it says that range is the monitor's work area and can't be user area. That note is about BASIC's `LIMIT` (2.8.1). Under 4T, `COLLECTION` reaches `FFFF` and both RAM-check passes found no clash. It may matter later if a program calls monitor routines with that RAM selected, for example for tape. **Unverified**
+- **RAM top doesn't need lowering** for the catalogue, or for anything up to the 40-album layout: both RAM checks passed with the default answers. Answering `CFFF` at the loader would only be needed if a future layout failed the RAM check, and what that answer does on the MZ-700 is still **unverified**.
+- **The default RAM top is `FFFF`.** The globals end exactly there. *Confirmed*
+- **The End Address is read as the first free byte,** so source text plus code take End Address − `62B0` bytes. If it's actually the last used byte, every figure here is one byte off. **Unverified**
 - **Catalogue `End Address`:** *Confirmed*
+  - `8613` at `3265686`, after the limits rose to 30/20/20. Unchanged, because only constants changed and the data lives with the globals, not the code.
   - `8613` at `be60833`: 224 lines, 9059 bytes of source text plus code.
-  - `8591` at `6e67dce`, before the tidy-up. The help text built from the command constants and the `ALBUMNUMBERDIGITS` rename together added 130 bytes. The span includes source text, so this isn't a measure of code alone.
-- **The catalogue's globals are assumed to sit where the probe's did.** The two programs share their `CONST` limits, `TYPE` and `VAR` blocks, and the manual (A3.2) places globals from the top regardless of code size. But the catalogue's own addresses haven't been measured (the probe's End Address was `67D7`), so this is **unverified**. Both free-space figures below rest on it.
-- **Free space for the catalogue's data and stack:**
-  - **Plan against 18925 bytes,** `8613`–`CFFF`, the ordinary RAM below `D000`.
-  - **Possible upper bound: 28341 bytes,** `8613`–`F4C7`. **Unverified:** it counts `D000`–`EFFF`, which is video RAM and I/O on a stock MZ-700. The catalogue stores and reads back data up to `FFFF`, which suggests 4T switches at least `F000`–`FFFF` to RAM while a program runs. That is inferred, not observed.
-  - **Leave room for the stack.** How much it needs depends on call depth and locals, and hasn't been measured. **Unverified**.
+  - `8591` at `6e67dce`, before the tidy-up. The help text built from the command constants and the `ALBUMNUMBERDIGITS` rename together added 130 bytes, of source text and code combined.
+- **The catalogue's globals are assumed to sit where the probe's do,** since the two share their limit `CONST`s, `TYPE` and `VAR` blocks. Not measured directly, so **unverified**. The catalogue's full 20-album manual test, which reads every album back correctly, is consistent with it.
+- **Free space** between the End Address `8613` and RAM top `FFFF` is 31213 bytes, for globals plus stack.
+  - The catalogue's 13282 bytes of data leave about 17.9 KB, from `8613` up to its stack at `CBF6`.
+  - The 40-album layout would leave about 4.6 KB. That memory was RAM-checked, but more than about 23 albums would need a paged `L`.
+  - How much stack the catalogue needs hasn't been measured. **Unverified**
 
 ## Layout
 
