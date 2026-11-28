@@ -34,7 +34,6 @@ The converter rejects tabs, `{ }`, non-ASCII characters and lines over 80 charac
 Version: **Hisoft Pascal 4T 1.5, MZ-700 build** (from the compile banner).
 
 - **The loader asks three questions:** RAM top, RAM top for `T`, and the symbol table size. We press ENTER at all three to accept the defaults, and every measurement here assumes that. The default values themselves are **unverified**.
-
 - **PC SHIFT+ESC** in mz800emu leaves `I` mode and returns to `>`. Its other ESC uses (aborting an `L` listing or a run) are **unverified**, as is which MZ-700 key it maps to.
 - `D1,32767` deletes every line, giving an empty buffer (`L` then lists nothing).
 - `I n,m` auto-numbers from `n` in steps of `m`, as the manual describes.
