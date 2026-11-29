@@ -37,7 +37,7 @@ Counted from `ALBUMCOUNT`, the lowest of the five, the block holds:
 
 - File names are 8 characters on this build. A longer name is cut to 8, and a shorter one is padded with spaces, which 4T turns into the name's end. Names containing a space aren't supported.
 - **Only load files that `W` saved.** `TIN` takes the size from the tape and doesn't check it, so a big enough file of another kind would load past `FFFF` and probably crash the machine. After a load, the album count, the pool's used count and the album starts are checked, and a file that fails is rejected with `BAD TAPE - CATALOGUE EMPTIED`. But the check can't undo an overrun, and a foreign file shorter than 804 bytes can slip through.
-- **After changing `POOLSIZE` or `MAXALBUMS`,** old tapes need thought. See "Migration Plan" in the `add-tape-storage` change's `design.md`.
+- **After changing `POOLSIZE` or `MAXALBUMS`,** old tapes need thought. See "Migration Plan" in `openspec/changes/archive/2026-11-29-add-tape-storage/design.md`.
 
 ## Getting it into 4T
 

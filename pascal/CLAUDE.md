@@ -34,7 +34,7 @@ The converter rejects tabs, `{ }`, non-ASCII characters and lines over 80 charac
 Version: **Hisoft Pascal 4T 1.5, MZ-700 build** (from the compile banner).
 
 - **The loader asks three questions:** RAM top, RAM top for `T`, and the symbol table size. We press ENTER at the first two to accept the defaults, and every measurement here assumes that. The default RAM top is `FFFF` (see the memory map). The default for `T` is **unverified**.
-- **The symbol table size is in bytes, and the default is 2682** (*Confirmed*). The table sits just below the text buffer, so the text starts at `5836` + the table size. `X` showed `62B0` at the default, `61FA` with 2500 and `63EE` with 3000. A bigger table therefore moves the text start, the code and the End Address up by the same amount, and that comes out of the stack headroom.
+- **The symbol table size is in bytes, and the default is 2682** (*Confirmed*). The text starts at `5836` + the table size: `X` showed `62B0` at the default, `61FA` with 2500 and `63EE` with 3000 (*Confirmed*). That the table itself fills `5836` up to the text start is inferred from the text start moving by exactly the change in size; `X` doesn't show the table's bounds. A bigger table therefore moves the text start, the code and the End Address up by the same amount, and that comes out of the stack headroom.
   - **The catalogue needs 3000** since the tape commands (`5041a76`). With the default, the compile stopped with `No Table Space` at line 555, `PROCEDURE RUNCOMMAND`. The owner chose to answer 3000 at the loader rather than trim identifiers. That costs 318 bytes. The other programs still use ENTER at all three prompts.
   - **`A` doesn't alter the table size on this build.** The CPC manual's Alter command (4.2.5) just gives another `>` prompt. Only the loader's question sets the size.
 - **PC SHIFT+ESC** in mz800emu leaves `I` mode and returns to `>`. Its other ESC uses (aborting an `L` listing or a run) are **unverified**, as is which MZ-700 key it maps to.
@@ -82,6 +82,7 @@ From `tapeprobe`: a first run of #33 with the name fixed in the editor, a rerun 
   - **A named 8-character string `CONST` works as the name** (`TAPENAME='PROBEDAT'`, at `381b0b3`). It compiled, and the round trip gave `TAPE OK` again.
   - **So does a variable of type `ARRAY[1..8] OF CHAR`,** filled at run time. That's how the catalogue's `W` and `R` pass the typed name.
   - **A shorter name padded with spaces works.** `ROCK` saved with the name field `ROCK` followed by `0D` bytes, showed as `WRITING ROCK`, and `TIN` found it again as `Found ROCK`.
+  - **The save holds only the used pool.** `FULLCAT`, saved with 37 albums and `BYTES USED 14257`, had a header size of 15061 (804 + 14257) and load address `C438`, checked on the host (`5041a76`).
   - **`TIN` skips records whose name doesn't match.** Loading `COLLECTI` from a `.tmz` holding `MUSICCAT` and then `COLLECTI` loaded the second record.
 - **`TOUT`/`TIN` work across `D000`–`FFFF`.** All 18804 bytes from `B68C` to `FFFF` came back intact after a save and a load, `TAPE OK`. On the host, the saved `.tmz` body matched byte for byte too. So both the save and the load reach the RAM under the video/I/O bank. Loading into the monitor's work area at `FF00`–`FFFF` did no visible harm. **How 4T does this isn't understood.** What the binary shows seems to contradict the result. Its tape calls go through a trampoline: stubs at `1320`–`134F` lead to a shared body at `1354`, which sets `SP=10F0`, selects the video/I/O bank (`OUT (E3)`), calls the monitor's `WRDAT`/`RDDAT`, and switches back (`OUT (E1)`) afterwards. That should hide the RAM at `D000`–`FFFF` during the transfer. Don't build on a model of the mechanism until it's traced. The result itself is solid, and was seen again with the 15304-byte block from `C438`.
 - **The header `TOUT` writes:**
@@ -96,7 +97,7 @@ From `tapeprobe`: a first run of #33 with the name fixed in the editor, a rerun 
 - **On screen** (save): `↓ RECORD.PLAY`, then `WRITING PROBEDAT`.
 - **On screen** (load): `↓ PLAY`, then `Found PROBEDAT`, then `Loading`, the last two in lowercase.
 - mz800emu's CMT answers both prompts.
-- **mz800emu adds each save to the end of the mounted `.tmz`** rather than replacing what's there. A tape probe save made with the old `tabeprobe_data.tmz` mounted left it with three `PROBEDAT` records, the old ones first. Since `TIN` loads the first matching name, record each save to a new file, or the next load may pick up an older copy. Whether rewinding the CMT first makes it overwrite, as a real tape would, is **unverified**.
+- **mz800emu adds each save to the end of the mounted `.tmz`** rather than replacing what's there. A tape probe save made with the old `tabeprobe_data.tmz` mounted left it with three `PROBEDAT` records, the old ones first. If `TIN` loads the first matching name it reaches (inferred, not seen with duplicate names), the next load would pick up an older copy, so record each save to a new file. Whether rewinding the CMT first makes it overwrite, as a real tape would, is **unverified**.
 - **Unverified:**
   - what `TIN` does when no record on the tape has the name
   - what a SHIFT+BREAK abort does to a running program
@@ -111,7 +112,7 @@ Measured with the loader defaults, except the catalogue from `5041a76` on, which
 | Range | What | Source |
 |---|---|---|
 | below `5836` | the monitor work area and 4T itself (editor, compiler, runtimes). The monitor ROM is at `0000`–`0FFF` and its work area at `1000`–`11FF` (owner's manual 4.2.1). | documented; 4T's own layout **unverified** |
-| `5836` up to the text start | the compiler's symbol table, 2682 bytes by default | *Confirmed* (from `X` at three table sizes) |
+| `5836` up to the text start | the compiler's symbol table, 2682 bytes by default | inferred (the text start from `X` at three table sizes is *Confirmed*) |
 | text start (`62B0` by default) up to the End Address | the program's source text, then its compiled code | *Confirmed* (`62B0` from tape saves and `X`) |
 | End Address up to the stack | free | see below |
 | stack | a local in a procedure called from the main program sits 8 bytes below the lowest global, in all four probe runs (`F4C8`, `9816`, `CBF6`, `B65D`). That it grows down from there is inferred. | *Confirmed* position; growth inferred |
