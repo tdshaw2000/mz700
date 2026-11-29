@@ -1,0 +1,73 @@
+# Design
+
+## Context
+
+See proposal.md for the motivation. What the design relies on, all *Confirmed* in `pascal/CLAUDE.md` ("Tape data", "Memory map"):
+
+- Globals are allocated downwards from `FFFF` in declaration order, with no gaps. The catalogue's persistent data is therefore one contiguous block:
+
+  ```
+  FFFF +---------------------------+
+       | TEXTPOOL, unused part     |   not saved
+       +---------------------------+  ADDR(TEXTPOOL) + POOLUSED
+       | TEXTPOOL, used part       |
+  B9B0 +---------------------------+  ADDR(TEXTPOOL)
+       | POOLUSED      2           |
+       | ALBUMSTART  400           |
+       | ALBUMYEAR   400           |
+  B68C | ALBUMCOUNT    2           |  ADDR(ALBUMCOUNT)  <- save from here
+       +---------------------------+
+       | working globals (39)      |   ENTRY, RANDOMSTATE, ... not saved
+  B665 +---------------------------+
+  ```
+
+- `TOUT(NAME, START, SIZE)` and `TIN(NAME, START)` take an 8-character `ARRAY OF CHAR` name. A named string `CONST` works as the name. `TIN` takes the size from the tape. A round trip of `B68C`–`FFFF` came back byte for byte.
+- `TIN` loads straight into the live variables. There is no staging buffer, and only about 1406 bytes of stack sit between the End Address (`B0E7`) and the lowest global.
+
+## Goals / Non-Goals
+
+**Goals:**
+- One `TOUT` and one `TIN` per command, with no buffers.
+- As little new code as possible, given the stack headroom.
+- Keep the layout assumption in one place and explain it in `catalogue.md`.
+
+**Non-Goals:**
+- Protecting against a tape bigger than the block (see Risks).
+- A version or limits field on the tape. The range checks cover the cases that matter (see Decisions).
+
+## Decisions
+
+**1. Save from `ADDR(ALBUMCOUNT)`, of `ADDR(TEXTPOOL) - ADDR(ALBUMCOUNT) + POOLUSED` bytes.**
+- **Why:** this saves 804 bytes plus only the used part of the pool, so an empty catalogue makes a short tape. Both addresses are negative integers, but their difference is a small positive number, so nothing overflows.
+- **Where:** the two expressions live in two small functions (start and size). Those are the only places that know the layout.
+- **The rule:** a comment-free `VAR` block can't explain itself, so `catalogue.md` states it: these five variables must stay declared first, in this order.
+- **Alternative: wrap the data in one `RECORD`.** Clearer, but it means a refactor touching every access. The owner chose to keep the variables.
+- **Alternative: one `TOUT` per variable with `SIZE()`.** Needs no layout knowledge, but writes five tape files and always the whole 18000-byte pool.
+
+**2. The name is read with the existing `READTEXT` into the existing `ENTRY`, then copied into an 8-character array.** A `TYPE TAPENAME=ARRAY[1..8] OF CHAR` is padded with spaces. An empty line gives the `CONST` default `MUSICCAT`. This reuses input code that's already there, and the only new storage is the 8-character array, held as a local.
+
+**3. The check after a load:**
+- `ALBUMCOUNT` is in 0..`MAXALBUMS`
+- `POOLUSED` is in 0..`POOLSIZE`
+- if there are albums: `ALBUMSTART[1] = 1`, each start is greater than the one before, and the last start is no more than `POOLUSED`
+- with no albums, `POOLUSED = 0`
+
+On failure, `ALBUMCOUNT` and `POOLUSED` are set to 0. That's all it takes to empty the catalogue, as at start-up.
+
+- **Why this is enough:** it rejects any file that isn't a catalogue. The tape probe's `PROBEDAT` gives `ALBUMCOUNT = 8D8C`, which is negative. It also rejects a catalogue saved by a build with different limits, because the index would sit somewhere else and the starts wouldn't line up.
+- **What it doesn't catch:** a block that passes but holds corrupt field lengths inside the pool. Walking every field would cost much more code, for a case that needs a damaged tape.
+
+**4. The command letters, `W` and `R`, become `CONST`s,** like the existing command letters, and `SHOWHELP` builds its lines from them.
+
+**5. No confirmation before `R` replaces the albums** (owner's choice). The help and the spec say so.
+
+## Risks / Trade-offs
+
+- **A tape bigger than the block** (`TIN` trusts the size on the tape) → it would load past `FFFF` and wrap into low memory, which probably crashes the machine. *Mitigation:* none in code. `catalogue.md` warns that only `R` files made by `W` should be loaded. It isn't worth adding a format with its own header for this.
+- **Stack headroom** → the new code moves the End Address up from `B0E7` into the space of about 1406 bytes below the globals. If the program then stops with `Out of RAM`, or misbehaves, *mitigation:* lower `POOLSIZE`. That moves the whole block, so `memprobe.pas` and `tapeprobe.pas` must be updated to match, and tapes saved before the change fail the load check. That failure is the correct result: `BAD TAPE`, not garbage.
+- **A wrong name, or SHIFT+BREAK during `TIN`** → behaviour **unverified**. The probe saw neither. The manual test records what happens, and a follow-up change handles it if it's bad.
+- **A load emptied by the check loses the albums that were in memory** → that's accepted, because `R` replaces them anyway (decision 5).
+
+## Migration Plan
+
+There are no existing tapes, so nothing needs migrating. After a change to the limits or the declaration order, old tapes fail the load check with `BAD TAPE - CATALOGUE EMPTIED`. They don't load as garbage.
