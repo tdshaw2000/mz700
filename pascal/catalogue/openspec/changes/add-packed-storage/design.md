@@ -63,6 +63,8 @@ The new names must stay distinct within their first 10 characters. For example, 
 
 **Adding stays append-only.** `A` remembers `POOLUSED` before it starts. Before each byte is written, it checks for room. If the pool can't take the next field, `POOLUSED` goes back to the remembered value and the album is dropped. Cancelling (an empty name, artist or year) does the same. `ALBUMCOUNT` only increases once the album is complete.
 
+**When it's full** (judgment call on #24, taken as recommended): the catalogue is full when `ALBUMCOUNT` = `MAXALBUMS`, or when the pool has fewer than 5 bytes free, the smallest possible album: a 1-character name and artist, their two length bytes, and a track-count byte. Generated albums average about 386 bytes, so the generator fills the pool at around 51 albums, and the 200-album branch can't be reached in a hand test. It stays in the code, as a plain check, untested by hand.
+
 **Reading text back.** A procedure writes the field at a pool position, cut to a given width and optionally padded, and returns the position after it. `L` and `S` walk an album's bytes this way.
 
 **Paging.** A global line counter and a stop flag, both reset at the start of each command. After every line the output routines call a procedure that counts lines. At 22 it shows `-- SPACE FOR MORE --` and waits for `INCH` to return a key other than `CHR(0)`, then waits for `CHR(0)` (the key released) before going on. SPACE continues, and anything else sets the stop flag, which the loops in `L`, `S` and `M` check. If a held key turns out to repeat with `CHR(0)` gaps, the "one page per press" scenario will fail in the manual test. The fix would then be a short delay loop after the key is released.

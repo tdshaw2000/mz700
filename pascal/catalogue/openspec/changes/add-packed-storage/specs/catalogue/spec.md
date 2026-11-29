@@ -36,14 +36,14 @@ Album names, artists and track titles SHALL hold up to 32 characters. Longer inp
 - **THEN** its artist appears as `ORCHESTRAL MANOEUVRES IN THE DAR`
 
 ### Requirement: Catalogue limit
-The catalogue SHALL hold at most 200 albums, and only as much text as its text pool holds. When it can't take another album, `A` SHALL show `CATALOGUE FULL` and ask for nothing. If the pool fills while an album is being entered, that album SHALL be dropped whole, with `CATALOGUE FULL - ALBUM NOT ADDED`.
+The catalogue SHALL be full when it holds 200 albums, or when the pool has less room than the smallest possible album, 5 bytes. When it's full, `A` SHALL show `CATALOGUE FULL` and ask for nothing. If the pool fills while an album is being entered, that album SHALL be dropped whole, with `CATALOGUE FULL - ALBUM NOT ADDED`.
 
 #### Scenario: Adding to a full catalogue
-- **WHEN** the catalogue is full and the user types `A`
+- **WHEN** the pool has fewer than 5 bytes free, reached by running `M`'s generator repeatedly, and the user types `A`
 - **THEN** the screen shows `CATALOGUE FULL` and the `>` prompt, with no `NAME?` prompt
 
 #### Scenario: Pool fills during an add
-- **WHEN** the pool has too little room left for the album being entered
+- **WHEN** the generator has stopped with `CATALOGUE FULL`, and the user adds an album by hand with long track titles until the pool runs out
 - **THEN** the screen shows `CATALOGUE FULL - ALBUM NOT ADDED`, the album count is unchanged, and `L` doesn't show the album
 
 ### Requirement: Track count limit
