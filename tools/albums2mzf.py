@@ -1,4 +1,4 @@
-"""Build a catalogue tape, which the catalogue's R command loads, from an albums file.
+"""Build a catalogue tape for the catalogue's R command from an albums file. That R loads it is unverified.
 
 Usage: python3 -m tools.albums2mzf <file.albums> [--check] [--name NAME] [--copy-to DIRECTORY]
 
