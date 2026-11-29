@@ -1,6 +1,6 @@
 # Albums files
 
-An albums file is a plain-text list of albums, kept on the host. `tools.albums2mzf` turns it into a tape image for the catalogue's `R` command, so a collection doesn't have to be typed in on the MZ-700. **Whether `R` loads it is unverified** until the manual test in `catalogue.md` has been run (see below). The behaviour is specified in `openspec/changes/album-tape-builder/specs/album-tape-builder/spec.md`.
+An albums file is a plain-text list of albums, kept on the host. `tools.albums2mzf` turns it into a tape image that the catalogue's `R` command loads (*Confirmed*, see below), so a collection doesn't have to be typed in on the MZ-700. The behaviour is specified in `openspec/changes/album-tape-builder/specs/album-tape-builder/spec.md`.
 
 ## File format
 
@@ -80,14 +80,12 @@ python3 -m tools.albums2mzf pascal/catalogue/albums/sample.albums --copy-to <emu
 - **`--copy-to DIR`** also copies the file into `DIR`, which must already exist. It's checked before anything is written.
 - **`--check`** never writes or changes a file, even with `--name` or `--copy-to`.
 
-The tape is laid out as `W` saves a catalogue, and its body matches a `W` save byte for byte (apart from unused slots, which are zero). If `R` loads it, it replaces every album in memory, as with any saved catalogue.
+The tape is laid out as `W` saves a catalogue, and its body matches a `W` save byte for byte (apart from unused slots, which are zero). Loading it replaces every album in memory, as with any saved catalogue.
 
-**Unverified:** that `R` loads a built tape at all. Two things differ from a real `W` save and haven't been tried in the emulator:
+**`R` loads a built tape** (*Confirmed* at `1dd375e`, with the sample and the character set album). Two things differ from a real `W` save, and neither matters:
 
-- **The name field** is padded with `0D` bytes, where 4T's saves hold one or two `00` bytes among them. The monitor probably stops comparing at the first `0D`, but that hasn't been seen.
-- **The file format:** the builder writes an `.mzf`. mz800emu has only been seen serving an `.mzf` to 4T's `G`, not to a running program's `TIN`.
-
-If `Found` never appears, or the load hangs or ends in `BAD TAPE`, suspect one of these first (design risks in `openspec/changes/album-tape-builder/design.md`).
+- **The name field** is padded with `0D` bytes, where 4T's saves hold one or two `00` bytes among them. `TIN` still found the name.
+- **The file format:** the builder writes an `.mzf`, and mz800emu serves it to a running program's `TIN`, not only to 4T's `G`.
 
 ### Errors
 
@@ -139,7 +137,7 @@ For each album the owner names:
 5. **Run `--check`** on the file and pass on the four report lines.
 6. **If the check fails,** take the block back out at once, so the file always stays buildable. Tell the owner what failed and ask what to do: shorten something, drop tracks, or start a second file (and so a second tape) if the pool is full.
 
-**The safe characters** are the letters `A`–`Z`, the digits, the space and `' & - . , ( ) ! ? / :`. The builder accepts all of codes 32 to 95, but how the rest show on the MZ-700 is **unverified** until the character set album has been loaded (see "Loading a built tape" in `catalogue.md`). This list is updated from that result.
+**The safe characters** are codes 32 to 93: the space, the digits, the letters `A`–`Z` and the symbols ``!"#$%&'()*+,-./:;<=>?@[\]``. The builder accepts codes 94 and 95 as well, but they show differently on the MZ-700, so don't use them: `^` shows as `↑` and `_` as `←`. The apostrophe shows slanted, like `´`. That's the MZ-700's own apostrophe, so use it as normal. *(Confirmed with the character set album at `1dd375e`.)*
 
 ### 2. Confirm
 
@@ -165,4 +163,4 @@ Once the owner agrees the list:
    - in the catalogue, type `R`, then press ENTER at `FILE NAME (MUSICCAT)?`, or type the name
    - expect `Found <NAME>`, `Loading`, then `LOADED n ALBUMS`, with `n` the album count
    - `R` replaces every album in memory, so save anything unsaved with `W` first
-3. Until the first built tape has been seen to load (see "Unverified" above), say that the load is unverified, and ask the owner to report what the screen shows.
+3. Ask the owner to report what the screen shows, and check that `n` matches the album count.

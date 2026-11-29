@@ -88,7 +88,7 @@ Test changes and production changes go in separate commits. Existing tests are n
 
 ## 5. Record the results
 
-- [ ] 5.1 After the owner's run, record in `pascal/CLAUDE.md` (under "Tape data"):
+- [x] 5.1 After the owner's run, record in `pascal/CLAUDE.md` (under "Tape data"):
   - whether `TIN` accepted the `0D`-padded name and the `.mzf` format
   - any characters that show differently
 
