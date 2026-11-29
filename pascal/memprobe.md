@@ -9,7 +9,7 @@ Comparing these with the catalogue's compile `End Address` gives the free memory
 
 **Its limit `CONST`s (`MAXALBUMS`, `MAXTRACKS`, `TITLELENGTH`, `POOLSIZE`), `TYPE` block and `VAR` block must match `catalogue/catalogue.pas` exactly.** If you change the catalogue's limits, types or variables, copy them here too and re-run the probe. The manual says global variables are allocated from the top of memory downwards (Appendix A3.2). So their addresses should depend on RAM top and the variables' sizes, not on how much code a program has, and the probe should report the same addresses the catalogue gets. That the code size doesn't matter is **unverified** on the MZ-700. The catalogue's `M` now shows its own `POOL AT` and `INDEX AT` addresses (step 8 of `catalogue/catalogue.md`), and they should equal this probe's `TEXTPOOL` and `ALBUMSTART`.
 
-For `raise-catalogue-limits`, the probe was first run with `MAXALBUMS` 40, so the RAM check covered `983E`–`FFFF`. Both passes were `RAM OK`, as recorded in the memory map in `pascal/CLAUDE.md`. For `add-packed-storage`, it mirrors the packed layout: one 18000-byte `TEXTPOOL` (first 20000, lowered in #30 to clear the code), its counter, the index arrays, the album count, and the paging globals.
+For `raise-catalogue-limits`, the probe was first run with `MAXALBUMS` 40, so the RAM check covered `983E`–`FFFF`. Both passes were `RAM OK`, as recorded in the memory map in `pascal/CLAUDE.md`. For `add-packed-storage`, it mirrors the packed layout: one 18000-byte `TEXTPOOL` (first 20000, lowered in #30 to clear the code), its counter, the index arrays, the album count, and the paging globals. For `add-tape-storage`, the pool is 14500 bytes, lowered from 18000 to leave room for the tape code, which moves every global up 3500 bytes.
 
 Load 4T as usual, pressing ENTER at all three loader prompts (see `pascal/CLAUDE.md`). The figures are only valid for those defaults.
 
@@ -33,14 +33,14 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode) and get to the editor's `>` prom
 2. In mz800emu, mount `MEMPROBE.mzf` as the tape.
 3. In 4T: `D1,32767` to clear any existing text, then `G,,MEMPROBE`.
 4. `L1,32767`.
-   - **Expect:** 113 lines, numbered 1 to 113.
+   - **Expect:** 115 lines, numbered 1 to 115.
 
 ### Option B: paste
 
 1. In 4T: `D1,32767` to clear any existing text. `L1,32767` should then list nothing.
 2. `I10,10` + ENTER, paste `memprobe.pas`, then PC SHIFT+ESC to return to `>`.
 3. `L1,32767`.
-   - **Expect:** 113 lines, numbered 10 to 1130.
+   - **Expect:** 115 lines, numbered 10 to 1150.
 
 ## Manual test
 
@@ -53,22 +53,22 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode) and get to the editor's `>` prom
 
      | Line | Address | Size |
      |---|---|---|
-     | `TEXTPOOL` | `B9B0` | 18000 |
-     | `POOLUSED` | `B9AE` | 2 |
-     | `ALBUMSTART` | `B81E` | 400 |
-     | `ALBUMYEAR` | `B68E` | 400 |
-     | `ALBUMCOUNT` | `B68C` | 2 |
-     | `LINESSHOWN` | `B68A` | 2 |
-     | `STOPPED` | `B689` | 1 |
-     | `RANDOMSTAT` | `B687` | 2 |
-     | `ENTRY` | `B667` | 32 |
-     | `EMPTY` | `B666` | 1 |
-     | `QUITTING` | `B665` | 1 |
-     | `CHECKED` | `B665` | 18843 |
-     | `STACK` | `B65D` | |
+     | `TEXTPOOL` | `C75C` | 14500 |
+     | `POOLUSED` | `C75A` | 2 |
+     | `ALBUMSTART` | `C5CA` | 400 |
+     | `ALBUMYEAR` | `C43A` | 400 |
+     | `ALBUMCOUNT` | `C438` | 2 |
+     | `LINESSHOWN` | `C436` | 2 |
+     | `STOPPED` | `C435` | 1 |
+     | `RANDOMSTAT` | `C433` | 2 |
+     | `ENTRY` | `C413` | 32 |
+     | `EMPTY` | `C412` | 1 |
+     | `QUITTING` | `C411` | 1 |
+     | `CHECKED` | `C411` | 15343 |
+     | `STACK` | `C409` | |
 
      Each run so far has put the stack local 8 bytes below the lowest global.
-   - **Expect** `PASS 1 RAM OK` and `PASS 2 RAM OK`. The 40-album run already showed `983E`–`FFFF` holds data, and `B665`–`FFFF` lies inside that. The catalogue's code ends at `B0E7` inside 4T, so its lowest global must stay above that; `B665` leaves 1406 bytes for the stack.
+   - **Expect** `PASS 1 RAM OK` and `PASS 2 RAM OK`. The 40-album run already showed `983E`–`FFFF` holds data, and `C411`–`FFFF` lies inside that. The catalogue's lowest global must stay above its End Address inside 4T. That was `B0E7` before the tape commands, and with them it's estimated at about `BC18`, which would leave about 2041 bytes for the stack below `C411` (**unverified** until the catalogue is compiled).
    - **Record** both `PASS` lines exactly. A `BAD AT xxxx` line gives the first address that didn't hold its value. Also record every address, and anything odd on screen during the run: garbage characters, a hang, or noise.
 3. If a `Run?` does appear instead, press any key other than `Y`.
    - **Expect:** back at the editor `>` prompt.
