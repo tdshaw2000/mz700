@@ -41,9 +41,9 @@ Version: **Hisoft Pascal 4T 1.5, MZ-700 build** (from the compile banner).
 - `P1,32767,NAME` saves the whole text to tape as an MZF record. The type byte is `B0` and the load address is the text-buffer start (`62B0` here). The body is one record per line: line number (2 bytes, little-endian), leading-space count, text with reserved words as single-byte tokens, `0D`. The text ends with `00 00`. *(Confirmed from three reference saves. All 35 reserved-word tokens are known; see `tools/hisoft_text.py`.)*
 - The compile listing matches the manual's format, `addr line text`, and ends with `End Address: xxxx`.
 
-### From the key probe (`keyprobe.pas`)
+### Single-key input (`INCH`)
 
-*Confirmed* unless marked otherwise.
+From `keyprobe.pas`, and from the catalogue's paging where marked. *Confirmed* unless marked otherwise.
 
 - **Single-key input with `INCH` works:** it returns each key's code as soon as the key is pressed, without waiting for ENTER.
   - **The codes:** SPACE 32, `A` 65, `1` 49, `Q` 81, which is standard ASCII. **ENTER gives 102**, not 13 (why isn't known). Through `READLN`/`READ`, ENTER still ends the line and sets `EOLN`.
@@ -63,8 +63,9 @@ Version: **Hisoft Pascal 4T 1.5, MZ-700 build** (from the compile banner).
 - **`RANDOM(0)` doesn't compile on the MZ-700 build.** It gives error 2 ("Semi-colon expected", manual Appendix 1) just after `RANDOM`. That suggests this build's `RANDOM` takes no parameter, unlike the CPC manual's `RANDOM(X)` (2.3.6.1). What it returns is **unverified**. The catalogue now uses its own seeded generator instead (#29).
 - **`WRITE(I:2:H)` prints exactly 2 hex digits,** with a leading zero (`0A`), as manual 2.3.1 says. Seen in the catalogue's `M` dump at `d289583`.
 - **`WRITE(I:1)` adds no trailing space** when the number is wider than 1 column: `BYTES USED 48 FREE 17952 OF 18000` at `d289583`. A literal reading of manual 2.3.1 suggests a trailing space, but this build doesn't add one.
-- **Lines that `L` and `D` can't reach.** After an `I10,10` paste of the 498-line catalogue, `L1,32767` listed only the first 376 lines. The compiler still saw the rest, and reported an error at line 383. `D1,32767` didn't delete those lines either: a later `G` put the 122 leftover lines in front of the new text, renumbered from 1. Reloading 4T cleared them. The cause is **unknown**. One possibility is line numbers past 32767 from the paste. Until it's understood, reload 4T before loading a new version, and check that `L1,32767` shows the expected line count.
+- **Lines that `L` and `D` can't reach.** After an `I10,10` paste of the 498-line catalogue at `00b13ff`, `L1,32767` listed only the first 376 lines. The compiler still saw the rest, and reported an error at line 3830, the 383rd line. `D1,32767` didn't delete those lines either: a later `G` put the 122 leftover lines in front of the new text, renumbered from 1. Reloading 4T cleared them. The cause is **unknown**. Until it's understood, reload 4T before loading a new version, and check that `L1,32767` shows the expected line count.
 - **After a run ends, 4T sometimes skips `Run?`.** The catalogue (ending at `Q`) and `memprobe` both return straight to the editor's `>` with no `Run?` on screen. In both, the program's last output is followed by one empty line, then `>`. The owner's screenshots show it for both programs, and again for the catalogue after it gained its `GOODBYE` exit message. `hello` does show `Run?` again, as the CPC manual says (0.0.2). *Confirmed* when `hello.md`'s manual test was run, before the catalogue. The cause is **unknown**. Until it's understood, write manual tests to accept a bare `>` after a program ends.
+- **The default symbol table is enough for the 512-line catalogue** at `d289583`. It compiled with ENTER at all three loader prompts, with no `No Table Space`. The default size itself (1858 on the CPC, manual 4.2.5) is **unverified** on this build.
 - **Memory:** see the memory map below.
 
 ### Memory map
