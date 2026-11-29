@@ -101,7 +101,7 @@ The `R` command SHALL load the catalogue saved under the chosen name, replacing 
 - **THEN** `M`'s summary shows the same bytes used and album count as before the save, and the last line of `L` is the same as before the save
 
 ### Requirement: Loaded data check
-After a load, the album count SHALL be from 0 to 200, the pool's used count from 0 to the pool size, and the albums' start positions SHALL begin at 1 and increase, within the used pool. If any check fails, the catalogue SHALL be emptied and `BAD TAPE - CATALOGUE EMPTIED` shown instead of `LOADED n ALBUMS`.
+After a load, the album count SHALL be from 0 to 200, the pool's used count from 0 to the pool size, and the albums' start positions SHALL begin at 1 and increase, with the last one leaving room for the smallest album (5 bytes) within the used pool. With no albums, the used count SHALL be 0. If any check fails, the catalogue SHALL be emptied and `BAD TAPE - CATALOGUE EMPTIED` shown instead of `LOADED n ALBUMS`.
 
 #### Scenario: A file that isn't a catalogue
 - **WHEN** the user types `R`, enters `PROBEDAT` at the name prompt, and plays the tape probe's saved file
