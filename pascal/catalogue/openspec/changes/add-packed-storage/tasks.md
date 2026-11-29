@@ -30,7 +30,7 @@
 
 ## 4. Memory probe
 
-- [ ] 4.1 Make `memprobe.pas` mirror the new limit `CONST`s, `TYPE` and `VAR` blocks, and update `memprobe.md`'s expected sizes and addresses. Verify: the blocks match `catalogue.pas` exactly.
+- [x] 4.1 Make `memprobe.pas` mirror the new limit `CONST`s, `TYPE` and `VAR` blocks, and update `memprobe.md`'s expected sizes and addresses. Verify: the blocks match `catalogue.pas` exactly.
 
 ## 5. Record the results
 
