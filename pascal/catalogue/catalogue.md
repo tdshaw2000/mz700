@@ -1,6 +1,6 @@
 # catalogue
 
-A small music catalogue held in memory. Each album has a name, an artist, a year and up to 40 tracks, and the catalogue holds up to 200 albums. The text is packed into one 18000-byte pool, each field stored as a length byte followed by only the characters typed, so how many albums fit depends on how much text they hold. You drive it with single-letter commands at a `>` prompt:
+A small music catalogue held in memory. Each album has a name, an artist, a year and up to 40 tracks, and the catalogue holds up to 200 albums. The text is packed into one 14500-byte pool, each field stored as a length byte followed by only the characters typed, so how many albums fit depends on how much text they hold. You drive it with single-letter commands at a `>` prompt:
 
 | Cmd | Does |
 |---|---|
@@ -33,7 +33,7 @@ Counted from `ALBUMCOUNT`, the lowest of the five, the block holds:
 | 802 | 2 | `POOLUSED` |
 | 804 | `POOLUSED` | the used part of `TEXTPOOL` |
 
-`BLOCKSTART` and `BLOCKSIZE` are the only code that knows this. An empty catalogue saves 804 bytes, and a full one 804 + 18000.
+`BLOCKSTART` and `BLOCKSIZE` are the only code that knows this. An empty catalogue saves 804 bytes, and a full one 804 + 14500, so the block runs from `C438` to `FFFF`.
 
 - File names are 8 characters on this build. A longer name is cut to 8, and a shorter one is padded with spaces, which 4T turns into the name's end. Names containing a space aren't supported.
 - **Only load files that `W` saved.** `TIN` takes the size from the tape and doesn't check it, so a big enough file of another kind would load past `FFFF` and probably crash the machine. After a load, the album count, the pool's used count and the album starts are checked, and a file that fails is rejected with `BAD TAPE - CATALOGUE EMPTIED`. But the check can't undo an overrun, and a foreign file shorter than 804 bytes can slip through.
@@ -86,6 +86,7 @@ Run the steps in order: later steps rely on the albums added earlier. Each step 
 1. `C` + ENTER to compile.
    - **Expect:** the compile listing, no `*ERROR*`, `End Address: …`, then `Run?`
    - **Record** the `End Address`. It goes into the memory map in `pascal/CLAUDE.md`, which tracks how much room is left.
+   - If `Y` at `Run?` then gives `Out of RAM at PC=…`, the code has grown into the globals. **Record** the message and the End Address, and stop: nothing else can be run.
 2. Press `Y`. *(Start-up)*
    - **Expect:** `MUSIC CATALOGUE`, then `H FOR HELP`, then `> `.
 
@@ -117,13 +118,13 @@ Run the steps in order: later steps rely on the albums added earlier. Each step 
     - **Expect:** these lines, then `DUMP FROM BYTE?`:
       ```
       POOL AT pppp  INDEX AT iiii
-      BYTES USED 48 FREE 17952 OF 18000
+      BYTES USED 48 FREE 14452 OF 14500
       ALBUMS 1 OF 200
        ALBUM START  YEAR BYTES
            1     1  1969    48
       ```
     - **Record** the `POOL AT` and `INDEX AT` addresses for the memory map in `pascal/CLAUDE.md`.
-    - **Record** whether the numbers in the `BYTES USED` and `ALBUMS` lines are followed by one space or two. The CPC manual (2.3.1) suggests `WRITE(n:1)` adds a trailing space when the number needs more than one column, which would give `48  FREE 17952  OF 18000`. That's **unverified** on the MZ-700, and either is acceptable.
+    - **Record** whether the numbers in the `BYTES USED` and `ALBUMS` lines are followed by one space or two. The CPC manual (2.3.1) suggests `WRITE(n:1)` adds a trailing space when the number needs more than one column, which would give `48  FREE 14452  OF 14500`. That's **unverified** on the MZ-700, and either is acceptable.
 10. Answer `1` at `DUMP FROM BYTE?`. *(Dump of the pool)*
     - **Expect:** six lines, then `GENERATE HOW MANY?`:
       ```
@@ -249,37 +250,36 @@ In these steps and step 31, if a listing stops at its first `-- SPACE FOR MORE -
 39. Type `L`. *(Next page on SPACE)*
     - **Expect:** 22 lines, `  1` to ` 22`, then `-- SPACE FOR MORE --`.
     - Press SPACE once. **Expect:** ` 23` to ` 30`, then `> `.
-40. *(Setup for Held SPACE turns one page)* Type `M`, press `Q` at the index's pause, skip the dump, and answer `15`.
-    - **Expect:** `GENERATED 15`, then `> `. There are now 45 albums.
-41. Type `L`. At the first `-- SPACE FOR MORE --`, hold SPACE down for about a second, then let go. *(Held SPACE turns one page)*
-    - **Expect:** only the next page, ` 23` to ` 44`, then `-- SPACE FOR MORE --` again.
+40. Type `L`, and at the `-- SPACE FOR MORE --` press `Q`. *(Stop on another key)*
+    - **Expect:** the listing stops and `> ` appears, with no ` 23` line.
+41. Type `M`, press `Q` at the index's pause, and answer `1` at `DUMP FROM BYTE?`. The pool now holds 11354 bytes, so the dump runs to many pages. At its first `-- SPACE FOR MORE --`, hold SPACE down for about a second, then let go. *(Held SPACE turns one page)*
+    - **Expect:** the first page is 22 dump lines, from the `POOL AT` address to that address plus `A8`. Holding SPACE shows only the next page, from the `POOL AT` address plus `B0` to plus `158`, then `-- SPACE FOR MORE --` again.
     - A held key reads continuously, so the page turns only when SPACE is released (*Confirmed*, see `pascal/CLAUDE.md`). If more than one page goes by, record it as a failure.
-42. At that second pause, press `Q`. *(Stop on another key)*
-    - **Expect:** the listing stops and `> ` appears, with no ` 45` line.
+42. At that second pause, press `Q`. *(Paging: another key ends only the current section in `M`)*
+    - **Expect:** the dump stops, and `GENERATE HOW MANY?` appears straight away. Press ENTER alone.
 
 ### Catalogue limit
 
 An album takes name length + artist length + 3 bytes (two length bytes and the track-count byte), plus each track's length + 1.
 
 43. Type `M`, press `Q` at the index's pause, skip the dump, then answer `200` at `GENERATE HOW MANY?`. *(Generate until full; setup for Pool fills during an add)*
-    - **Expect:** `CATALOGUE FULL`, then `GENERATED 5`, then `> `. There are now 50 albums.
+    - **Expect:** `CATALOGUE FULL`, then `GENERATED 10`, then `> `. There are now 40 albums.
     - *(extra check: the album that didn't fit left nothing behind)* Type `S` and the last album's number, which is the album count in `M`'s summary. Note its last track title, press SPACE at each pause, and count the title's letters, `k`. Then type `M`, press `Q` at the index's pause, and answer `BYTES USED` − 39 at `DUMP FROM BYTE?`, to dump the pool's last 40 bytes.
       - **Expect:** five lines. The last `k` bytes are that title's letters, and the byte just before them is `k` in hex (for example `0D` for 13). Press ENTER alone at `GENERATE HOW MANY?`.
       - If the last album shows `NO TRACKS`, the pool instead ends with its artist's letters, then `00`, the track count.
       - If the dump ends with other letters, a partial album was left in the pool: record it as a failure.
-    - Type `M` and read the summary. **Expect:** `BYTES USED 17983 FREE 17 OF 18000` and `ALBUMS 50 OF 200`. Press `Q` at the index's pause, then ENTER alone at both prompts.
-44. Type `A`, `A` at `NAME?`, `B` at `ARTIST?`, `2000` at `YEAR?`, `ABCDEFGHIJK` (11 characters) at `TRACK 1?`, then a 32-character title at `TRACK 2?`. *(Pool fills during an add)*
-    - With 17 bytes free, the name and artist take 4 and the track count 1, leaving 12. Track 1 takes exactly those 12, so it's stored. Track 2 needs 33 and doesn't fit, so the whole album, including track 1, has to be dropped.
-    - **Expect:** `TRACK 2?` appears, and straight after track 2, `CATALOGUE FULL - ALBUM NOT ADDED`, then `> `.
-    - Type `M`. **Expect:** still `BYTES USED 17983 FREE 17 OF 18000` and `ALBUMS 50 OF 200`: the dropped album left nothing behind.
+    - Type `M` and read the summary. **Expect:** `BYTES USED 14070 FREE 430 OF 14500` and `ALBUMS 40 OF 200`. Press `Q` at the index's pause, then ENTER alone at both prompts.
+44. Type `A`, `A` at `NAME?`, `B` at `ARTIST?`, `2000` at `YEAR?`, then the 32-character title `ABCDEFGHIJKLMNOPQRSTUVWXYZABCDEF` at each of `TRACK 1?` to `TRACK 13?`. Pasting the title saves typing it. *(Pool fills during an add)*
+    - With 430 bytes free, the name and artist take 4 and the track count 1, leaving 425. Tracks 1 to 12 take 33 each, 396 in all, leaving 29. Track 13 needs 33 and doesn't fit, so the whole album, including tracks 1 to 12, has to be dropped.
+    - **Expect:** `TRACK 13?` appears, and straight after track 13, `CATALOGUE FULL - ALBUM NOT ADDED`, then `> `.
+    - Type `M`. **Expect:** still `BYTES USED 14070 FREE 430 OF 14500` and `ALBUMS 40 OF 200`: the dropped album left nothing behind.
     - Type `L`, pressing SPACE at each `-- SPACE FOR MORE --`. **Expect:** the last line's number is `M`'s album count, and the dropped album isn't listed.
 45. *(Setup for Adding to a full catalogue)* Using the free byte count `F` from `M`'s summary, add one album that uses between `F` − 4 and `F` bytes, so fewer than 5 are left:
     - Tracks: `k` = (`F` − 5) `DIV` 33, but at most 40, each a 32-character title.
     - The name and artist lengths add up to `F` − 3 − 33 × `k`. Split that between them, each from 1 to 32 characters.
     - Any `F` from 5 to 1387 can be filled exactly this way.
-    - **Here `F` is 17:** `k` = 12 `DIV` 33 = 0 tracks, and 17 − 3 = 14 characters for the name and artist, say `ABCDEFG` and `ABCDEFG`, then ENTER alone at `TRACK 1?`. The album takes 7 + 7 + 3 = 17 bytes, leaving 0.
-    - **Worked example for a larger `F`**, such as 1000: `k` = 995 `DIV` 33 = 30 tracks (990 bytes), and 1000 − 3 − 990 = 7 characters for the name and artist.
-    - **Expect:** `ADDED ALBUM 51`, then `> `. `M`'s summary then shows `BYTES USED 18000 FREE 0 OF 18000`.
+    - **Here `F` is 430:** `k` = 425 `DIV` 33 = 12 tracks (396 bytes), and 430 − 3 − 396 = 31 characters for the name and artist. Say `ABCDEFGHIJKLMNOP` (16) at `NAME?`, `ABCDEFGHIJKLMNO` (15) at `ARTIST?`, `2000` at `YEAR?`, step 44's 32-character title at `TRACK 1?` to `TRACK 12?`, then ENTER alone at `TRACK 13?`. The album takes 16 + 15 + 3 + 396 = 430 bytes, leaving 0.
+    - **Expect:** `ADDED ALBUM 41`, then `> `. `M`'s summary then shows `BYTES USED 14500 FREE 0 OF 14500`.
 46. Type `A`. *(Adding to a full catalogue)*
     - **Expect:** `CATALOGUE FULL`, then `> `, with no `NAME?` prompt.
 47. Type `S`, then `1`. *(extra check: album 1 unchanged after the generator filled the pool)*
@@ -294,7 +294,7 @@ An album takes name length + artist length + 3 bytes (two length bytes and the t
 ### Generating into an empty catalogue
 
 49. Compile and run again: `C`, then `Y`. Type `M`.
-    - **Expect:** `BYTES USED 0 FREE 18000 OF 18000` and `ALBUMS 0 OF 200`, no index lines, then `DUMP FROM BYTE?`. Press ENTER alone.
+    - **Expect:** `BYTES USED 0 FREE 14500 OF 14500` and `ALBUMS 0 OF 200`, no index lines, then `DUMP FROM BYTE?`. Press ENTER alone.
 50. Answer `5` at `GENERATE HOW MANY?`. *(Generate albums)*
     - **Expect:** `GENERATED 5`, then `> `.
 51. Type `L`. *(Generate albums)*
@@ -324,7 +324,7 @@ These steps load the tapes saved in steps 7, 28 and 29, and the tape probe's `PR
     - Type `M`. *(extra check: the index and pool came back too)* **Expect:** these lines, then `DUMP FROM BYTE?`. Answer `1`, and check the first six lines match step 10's dump. Then press ENTER alone at `GENERATE HOW MANY?`.
       ```
       POOL AT pppp  INDEX AT iiii
-      BYTES USED 86 FREE 17914 OF 18000
+      BYTES USED 86 FREE 14414 OF 14500
       ALBUMS 2 OF 200
        ALBUM START  YEAR BYTES
            1     1  1969    48
@@ -338,10 +338,11 @@ These steps load the tapes saved in steps 7, 28 and 29, and the tape probe's `PR
 57. Type `R`, then `COLLECTION`, with step 29's `COLLECTI` tape mounted. *(Load replaces the albums in memory)*
     - **Expect:** `Found COLLECTI`, `Loading`, then `LOADED 2 ALBUMS`, then `> `. The typed name is cut to 8 characters, so it matches the name it was saved under.
     - Type `L`. **Expect:** exactly step 22's two lines, with no `REVOLVER`.
-58. Type `R`, then `PROBEDAT`, with the tape probe's saved `.tmz` mounted (see `../tapeprobe.md`). *(A file that isn't a catalogue)*
+58. Type `R`, then `PROBEDAT`, with the tape probe's saved `.tmz` mounted. *(A file that isn't a catalogue)*
+    - **Use a `PROBEDAT` saved by the current `tapeprobe.pas`,** whose block is 15304 bytes from `C438`. Before this run, run the tape probe again (see `../tapeprobe.md`) to make one. The older `PROBEDAT`, saved when the pool was 18000 bytes, is 18804 bytes long. Loaded at `C438` it would run 3500 bytes past `FFFF`, which is the overrun "Tape layout" warns about.
     - **Expect:** `Found PROBEDAT`, `Loading`, then `BAD TAPE - CATALOGUE EMPTIED`, then `> `.
     - Type `L`. **Expect:** `NO ALBUMS`.
-    - The probe's file is 18804 bytes, exactly the block from `B68C` to `FFFF`, so it fills the block without overrunning it. Its first bytes give an album count of `8D8C`, which is negative.
+    - The probe's file fills the block from `C438` to `FFFF` exactly, without overrunning it. Its first bytes give an album count of `3938` (14648), more than 200.
 59. *(Setup for Full catalogue round trip)* Type `M`, skip the dump, and answer `200` at `GENERATE HOW MANY?`.
     - **Expect:** `CATALOGUE FULL`, then `GENERATED n`, then `> `.
     - Type `M`. **Record** the `BYTES USED` and `ALBUMS` lines, then press `Q` at the index's pause and ENTER alone at both prompts.
@@ -356,7 +357,7 @@ These steps load the tapes saved in steps 7, 28 and 29, and the tape probe's `PR
 61. Type `Q`.
     - **Expect:** `GOODBYE`, then 4T's editor `>`.
 62. Tell Claude the name of step 59's `FULLCAT` `.tmz`, and the `BYTES USED` figure. *(extra check: the save holds only the used pool)*
-    - A one-off host check reads its header. **Expect:** the size is 804 + `BYTES USED`, and the load address is `B68C`. The file stays in the emulator folder, not the repo.
+    - A one-off host check reads its header. **Expect:** the size is 804 + `BYTES USED`, and the load address is `C438`. The file stays in the emulator folder, not the repo.
 
 ### If it goes wrong
 

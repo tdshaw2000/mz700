@@ -13,13 +13,13 @@ Checks whether Hisoft Pascal 4T's `TOUT` and `TIN` (manual 2.3.5.8–9) can save
 
 ## Why
 
-The block runs from `B68C` to `FFFF`, so most of it is in `D000`–`FFFF`. That range is either plain RAM or video RAM plus the I/O ports, depending on the bank selected (owner's manual 4.2.1, 4.2.5). The cassette is driven through the 8255 at `E000`–`E003` (owner's manual 4.3.1), so the I/O bank has to be selected while the monitor's tape routines run. The question was whether 4T's `TOUT` and `TIN` still read and write the RAM underneath, and whether loading into `FF00`–`FFFF`, which the owner's manual calls the monitor's work area (2.8.1), is safe. The first run answered both: yes. The results are in `pascal/CLAUDE.md`.
+The block ran from `B68C` to `FFFF` in the first runs, with an 18000-byte pool. With the 14500-byte pool of `add-tape-storage` it runs from `C438`, so all of it is in `D000`–`FFFF`. That range is either plain RAM or video RAM plus the I/O ports, depending on the bank selected (owner's manual 4.2.1, 4.2.5). The cassette is driven through the 8255 at `E000`–`E003` (owner's manual 4.3.1), so the I/O bank has to be selected while the monitor's tape routines run. The question was whether 4T's `TOUT` and `TIN` still read and write the RAM underneath, and whether loading into `FF00`–`FFFF`, which the owner's manual calls the monitor's work area (2.8.1), is safe. The first run answered both: yes. The results are in `pascal/CLAUDE.md`.
 
 The catalogue can only save to tape the simple way if both work.
 
 ## The pattern
 
-Each byte holds the low byte of its own address: `B68C` holds `8C`, `B68D` holds `8D`, and so on. Before the load, every byte is set to 255 minus that value. So a `TIN` that loads nothing gives 18804 bad bytes. A range that went wrong shows up as its first and last bad addresses. A first bad address of `D000` or `FF00` points at the bank or the monitor work area.
+Each byte holds the low byte of its own address: `C438` holds `38`, `C439` holds `39`, and so on. Before the load, every byte is set to 255 minus that value. So a `TIN` that loads nothing gives 15304 bad bytes. A range that went wrong shows up as its first and last bad addresses. A first bad address of `D000` or `FF00` points at the bank or the monitor work area.
 
 The saved `.tmz` can also be checked against the same pattern on the host. That separates a bad save from a bad load. There's no committed tool for this: it's a one-off script that unwraps the `.tmz` the way `tools/tests/tape_fixture.py` does. A host-side tool would come later, test first, if the catalogue needs one.
 
@@ -37,14 +37,14 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode), pressing ENTER at all three loa
 2. In mz800emu, mount `TAPEPROBE.mzf` as the tape.
 3. In 4T: `D1,32767` to clear any existing text, then `G,,TAPEPROBE`.
 4. `L1,32767`.
-   - **Expect:** 102 lines, numbered 1 to 102.
+   - **Expect:** 104 lines, numbered 1 to 104.
 
 ### Option B: paste
 
 1. In 4T: `D1,32767` to clear any existing text. `L1,32767` should then list nothing.
 2. `I10,10` + ENTER, paste `tapeprobe.pas`, then PC SHIFT+ESC to return to `>`.
 3. `L1,32767`.
-   - **Expect:** 102 lines, numbered 10 to 1020.
+   - **Expect:** 104 lines, numbered 10 to 1040.
 
 ## Manual test
 
@@ -52,7 +52,7 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode), pressing ENTER at all three loa
    - **Expect:** the compile listing, no `*ERROR*`, `End Address: …`, then `Run?`
    - **Record** any `*ERROR*`. The first run compiled with the literal `'PROBEDAT'` typed into both calls. This version passes the named constant `TAPENAME` instead, which hasn't been tried yet. If it gives error 10 on the `TOUT` or `TIN` line, 4T doesn't accept a string constant there.
 2. Press `Y`.
-   - **Expect:** `TAPE PROBE: ADDR (HEX) SIZE`, then `BLOCK B68C 18804`. There's a pause while the block is filled, a byte at a time. Then `READY TO SAVE PROBEDAT` and `PRESS A KEY`.
+   - **Expect:** `TAPE PROBE: ADDR (HEX) SIZE`, then `BLOCK C438 15304`. There's a pause while the block is filled, a byte at a time. Then `READY TO SAVE PROBEDAT` and `PRESS A KEY`.
    - **Record** the `BLOCK` line if it differs.
 3. Get the emulator's tape (CMT) ready to record, then press a key.
    - **Expect:** `↓ RECORD.PLAY`, which the CMT answers, then `WRITING PROBEDAT`. Then `SAVED`, another pause while the block is overwritten, `MOUNT THE SAVED TAPE` and `PRESS A KEY`.
