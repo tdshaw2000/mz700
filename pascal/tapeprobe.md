@@ -2,16 +2,18 @@
 
 Checks whether Hisoft Pascal 4T's `TOUT` and `TIN` (manual 2.3.5.8–9) can save and reload the catalogue's whole data block on the MZ-700. It:
 - fills the block from `ALBUMCOUNT` up to the end of `TEXTPOOL` at `FFFF` with a known pattern
-- saves it to tape with `TOUT` as `PROBEDATA`
+- saves it to tape with `TOUT` as `PROBEDAT`
 - overwrites the block with the pattern's complement
 - loads it back with `TIN`
 - checks every byte against the pattern
+
+**On the MZ-700 build, `TOUT` and `TIN` take an 8-character name** (`ARRAY[1..8] OF CHAR`), not the CPC manual's 12. Longer names give error 10, "Wrong type". *Confirmed*: see `pascal/CLAUDE.md`.
 
 **Its limit `CONST`s, `TYPE` block and `VAR` block must match `catalogue/catalogue.pas` exactly,** as in `memprobe`, so the block sits where the catalogue's does.
 
 ## Why
 
-The block runs from `B68C` to `FFFF`, so most of it is in `D000`–`FFFF`. That range is either plain RAM or video RAM plus the I/O ports, depending on the bank selected (owner's manual 4.2.1, 4.2.5). The cassette is driven through the 8255 at `E000`–`E003` (owner's manual 4.3.1), so the I/O bank has to be selected while the monitor's tape routines run. Whether 4T's `TOUT` and `TIN` still read and write the RAM underneath is **unverified**. So is whether loading into `FF00`–`FFFF`, which the owner's manual calls the monitor's work area (2.8.1), is safe.
+The block runs from `B68C` to `FFFF`, so most of it is in `D000`–`FFFF`. That range is either plain RAM or video RAM plus the I/O ports, depending on the bank selected (owner's manual 4.2.1, 4.2.5). The cassette is driven through the 8255 at `E000`–`E003` (owner's manual 4.3.1), so the I/O bank has to be selected while the monitor's tape routines run. The question was whether 4T's `TOUT` and `TIN` still read and write the RAM underneath, and whether loading into `FF00`–`FFFF`, which the owner's manual calls the monitor's work area (2.8.1), is safe. The first run answered both: yes. The results are in `pascal/CLAUDE.md`.
 
 The catalogue can only save to tape the simple way if both work.
 
@@ -48,15 +50,15 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode), pressing ENTER at all three loa
 
 1. `C` + ENTER to compile.
    - **Expect:** the compile listing, no `*ERROR*`, `End Address: …`, then `Run?`
-   - **Record** any `*ERROR*`. A compile error on the `TOUT` or `TIN` line would mean this build's versions differ from the CPC manual's, as with `RANDOM`.
+   - **Record** any `*ERROR*`. The first run compiled with the literal `'PROBEDAT'` typed into both calls. This version passes the named constant `TAPENAME` instead, which hasn't been tried yet. If it gives error 10 on the `TOUT` or `TIN` line, 4T doesn't accept a string constant there.
 2. Press `Y`.
-   - **Expect:** `TAPE PROBE: ADDR (HEX) SIZE`, then `BLOCK B68C 18804`. There's a pause while the block is filled, a byte at a time. Then `READY TO SAVE PROBEDATA` and `PRESS A KEY`.
+   - **Expect:** `TAPE PROBE: ADDR (HEX) SIZE`, then `BLOCK B68C 18804`. There's a pause while the block is filled, a byte at a time. Then `READY TO SAVE PROBEDAT` and `PRESS A KEY`.
    - **Record** the `BLOCK` line if it differs.
 3. Get the emulator's tape (CMT) ready to record, then press a key.
-   - **Expect:** the save runs. The monitor's tape routines may show `↓ RECORD.PLAY` and wait for the deck, as they do for the monitor's `S` command (owner's manual 5.2.5). Whether 4T adds a message such as `WRITING` is up to 4T. Both are **unverified**, so record what appears. Then `SAVED`, another pause while the block is overwritten, `MOUNT THE SAVED TAPE` and `PRESS A KEY`.
+   - **Expect:** `↓ RECORD.PLAY`, which the CMT answers, then `WRITING PROBEDAT`. Then `SAVED`, another pause while the block is overwritten, `MOUNT THE SAVED TAPE` and `PRESS A KEY`.
    - **Record** the name of the `.tmz` the save created.
 4. Mount that `.tmz` for playback, then press a key.
-   - **Expect:** `LOADING`, then possibly the monitor's `↓ PLAY` prompt (**unverified**, record it), the load, then `LOADED`, then a pause while every byte is checked.
+   - **Expect:** `LOADING`, `↓ PLAY`, `Found PROBEDAT` and `Loading`, the last two in lowercase. Then `LOADED`, then a pause while every byte is checked.
 5. Read the result.
    - **Expect:** `TAPE OK`, then one empty line and the editor's `>`, or `Run?`. If `Run?` appears, press any key other than `Y`.
    - Otherwise, **record** the three lines exactly: `FIRST BAD xxxx`, `LAST BAD xxxx` and `BAD BYTES n`.
@@ -68,4 +70,4 @@ Any of these is a result in itself. Record what you saw, reset the emulator, and
 
 - **A hang or crash during the save or load.** Note whether `SAVED` or `LOADED` appeared. A crash during the load would suggest it overwrote the monitor's work area at `FF00`–`FFFF`.
 - **Garbage on screen during the load.** That suggests `TIN` wrote into video RAM at `D000`+.
-- **The load never finds the file.** Note what is on screen. How `TIN` behaves when the name doesn't match is **unverified**. The monitor's tape routines are aborted with SHIFT+BREAK (owner's manual 5.2.5). Try that before resetting, and record whether the program carries on, ends, or hangs.
+- **The load never finds the file.** Note what is on screen. How `TIN` behaves when the name doesn't match is **unverified**. The owner's manual gives SHIFT+BREAK for stopping a save (5.2.5). That it also stops a load is assumed, and **unverified**. Try it before resetting, and record whether the program carries on, ends, or hangs.
