@@ -386,7 +386,7 @@ Both steps passed at `1dd375e` (*Confirmed*). The only glyphs that differ from t
        2 1973 THE DARK SIDE OF PINK FLOYD
      ```
    - Type `S`, then `1`. **Expect:** `ABBEY ROAD (1969)`, `THE BEATLES`, ` 1 COME TOGETHER`, ` 2 SOMETHING`, then `> `.
-   - **Record** whether it loaded. That settles both open questions in the note above.
+   - **Record** whether it loaded. A failure would point at the name padding or the `.mzf` format (see "If the load fails" below).
 3. With `CHARSET.mzf` mounted, type `R`, then `CHARSET`. *(Character set album)*
    - **Expect:** `Found CHARSET`, `Loading`, then `LOADED 1 ALBUMS`, then `> `.
    - Type `S`, then `1`. **Expect:** `CHARSET TEST (2026)`, `MZ700`, then the two tracks:

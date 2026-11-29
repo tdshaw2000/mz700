@@ -103,7 +103,7 @@ From `tapeprobe`: a first run of #33 with the name fixed in the editor, a rerun 
 - mz800emu's CMT answers both prompts.
 - **A tape built on the host loads with `TIN`.** At `1dd375e`, the catalogue's `R` loaded `MUSICCAT.mzf` and `CHARSET.mzf`, both written by `tools.albums2mzf` (see `catalogue/albums.md`), with the expected albums.
   - **mz800emu serves a plain `.mzf` to a running program's `TIN`,** not only to the editor's `G`.
-  - **`TIN` matches a name padded with `0D` bytes only.** 4T's own saves hold one or two stray `00` bytes in the padding, so `TIN` doesn't need them.
+  - **`TIN` matches a name padded only with `0D` bytes.** 4T's own saves hold one or two stray `00` bytes in the padding, so `TIN` doesn't need them.
 - **Characters 32–95 on screen,** from the character set album at `1dd375e`: everything shows as the host's ASCII, except `^` (94) as `↑`, `_` (95) as `←`, and the apostrophe (39), which shows slanted. The slanted form is what the MZ-700 uses for its apostrophe; the owner has used it in program listings with no issue.
 - **mz800emu adds each save to the end of the mounted `.tmz`** rather than replacing what's there. A tape probe save made with the old `tabeprobe_data.tmz` mounted left it with three `PROBEDAT` records, the old ones first. If `TIN` loads the first matching name it reaches (inferred, not seen with duplicate names), the next load would pick up an older copy, so record each save to a new file. Whether rewinding the CMT first makes it overwrite, as a real tape would, is **unverified**.
 - **Unverified:**
