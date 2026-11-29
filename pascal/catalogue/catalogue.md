@@ -41,7 +41,7 @@ Counted from `ALBUMCOUNT`, the lowest of the five, the block holds:
 
 ## Getting it into 4T
 
-Load Hisoft Pascal 4T in mz800emu (MZ-700 mode) and get to the editor's `>` prompt. Then use **either** route.
+Load Hisoft Pascal 4T in mz800emu (MZ-700 mode). Press ENTER at the loader's first two questions, and **answer `3000` at the third, the symbol table size.** With the default size (2682 bytes) the compile stops with `No Table Space` at line 555. The bigger table moves the text start from `62B0` to `63EE` (see `pascal/CLAUDE.md`). Then get to the editor's `>` prompt and use **either** route.
 
 ### Option A: load the `.mzf` (recommended)
 
@@ -100,10 +100,10 @@ Run the steps in order: later steps rely on the albums added earlier. Each step 
    - **Expect:** eight lines, `A  ADD AN ALBUM`, `L  LIST ALBUMS`, `S  SHOW ONE ALBUM`, `M  MEMORY DUMP`, `W  SAVE TO TAPE`, `R  LOAD FROM TAPE`, `H  HELP`, `Q  QUIT (UNSAVED ALBUMS ARE LOST)`, then `> `.
 6. Type `L`. *(List when empty)*
    - **Expect:** `NO ALBUMS`, then `> `.
-7. Type `W`, then `ROCK` at `FILE NAME (MUSICCAT)?`. Before pressing ENTER, get the emulator's tape (CMT) ready to record. *(Name typed; Save an empty catalogue)*
+7. Type `W`, then `ROCK` at `FILE NAME (MUSICCAT)?`. Before pressing ENTER, get the emulator's tape (CMT) ready to record to a **new** file. mz800emu adds a save to the end of a `.tmz` that's already mounted, and a later load would find any older copy first. *(Name typed; Save an empty catalogue)*
    - **Expect:** `↓ RECORD.PLAY`, which the CMT answers, then `WRITING ROCK`, then `SAVED 0 ALBUMS`, then `> `.
    - **Record** the name of the `.tmz` the save created. A later step loads it.
-   - That a name shorter than 8 characters shows as `WRITING ROCK`, with nothing after it, is **unverified**. If anything else appears after `ROCK`, record it exactly.
+   - A name shorter than 8 characters shows as `WRITING ROCK`, with nothing after it (*Confirmed*, `5041a76`). If anything else appears after `ROCK`, record it as a failure.
 
 ### Adding albums
 
@@ -194,7 +194,7 @@ There are now exactly two albums.
 
 ### Saving to tape
 
-There are still exactly two albums. For each save, get the CMT ready to record before pressing ENTER at the name prompt, as in step 7, and **record** the name of the `.tmz` it creates.
+There are still exactly two albums. For each save, get the CMT ready to record before pressing ENTER at the name prompt, as in step 7, and **record** the name of the `.tmz` it creates. Steps 28 and 29 can share one file, because their names differ: `TIN` skips a record whose name doesn't match (*Confirmed*).
 
 28. Type `W`, then press ENTER alone at `FILE NAME (MUSICCAT)?`. *(Default name; Save a catalogue)*
     - **Expect:** `↓ RECORD.PLAY`, then `WRITING MUSICCAT`, then `SAVED 2 ALBUMS`, then `> `.
@@ -332,14 +332,14 @@ These steps load the tapes saved in steps 7, 28 and 29, and the tape probe's `PR
       ```
 55. Type `R`, then `ROCK`, with step 7's `ROCK` tape mounted. *(extra check: a short name is found again, and an empty catalogue loads)*
     - **Expect:** `Found ROCK`, `Loading`, then `LOADED 0 ALBUMS`, then `> `. Type `L`. **Expect:** `NO ALBUMS`.
-    - That `TIN` finds a name shorter than 8 characters is **unverified**. If the load never finds it, see "If it goes wrong" below.
+    - `TIN` finds a name shorter than 8 characters (*Confirmed*, `5041a76`).
 56. Type `Q`, then compile and run again: `C`, then `Y`. Type `A`, then `REVOLVER` at `NAME?`, `THE BEATLES` at `ARTIST?`, `1966` at `YEAR?`, and ENTER alone at `TRACK 1?`.
     - **Expect:** `ADDED ALBUM 1`, then `> `.
 57. Type `R`, then `COLLECTION`, with step 29's `COLLECTI` tape mounted. *(Load replaces the albums in memory)*
     - **Expect:** `Found COLLECTI`, `Loading`, then `LOADED 2 ALBUMS`, then `> `. The typed name is cut to 8 characters, so it matches the name it was saved under.
     - Type `L`. **Expect:** exactly step 22's two lines, with no `REVOLVER`.
 58. Type `R`, then `PROBEDAT`, with the tape probe's saved `.tmz` mounted. *(A file that isn't a catalogue)*
-    - **Use a `PROBEDAT` saved by the current `tapeprobe.pas`,** whose block is 15304 bytes from `C438`. Before this run, run the tape probe again (see `../tapeprobe.md`) to make one. The older `PROBEDAT`, saved when the pool was 18000 bytes, is 18804 bytes long. Loaded at `C438` it would run 3500 bytes past `FFFF`, which is the overrun "Tape layout" warns about.
+    - **Use a `PROBEDAT` saved by the current `tapeprobe.pas`,** whose block is 15304 bytes from `C438`. Before this run, run the tape probe again (see `../tapeprobe.md`) to make one, recording to a new file so that the `.tmz` holds only that record. The older `PROBEDAT`, saved when the pool was 18000 bytes, is 18804 bytes long. Loaded at `C438` it would run 3500 bytes past `FFFF`, which is the overrun "Tape layout" warns about.
     - **Expect:** `Found PROBEDAT`, `Loading`, then `BAD TAPE - CATALOGUE EMPTIED`, then `> `.
     - Type `L`. **Expect:** `NO ALBUMS`.
     - The probe's file fills the block from `C438` to `FFFF` exactly, without overrunning it. Its first bytes give an album count of `3938` (14648), more than 200.
@@ -363,6 +363,5 @@ These steps load the tapes saved in steps 7, 28 and 29, and the tape probe's `PR
 
 Any of these is a result in itself. Record what you saw, reset the emulator if needed, and report it:
 
-- **The load never finds the file.** Note what is on screen. How `TIN` behaves when the name doesn't match is **unverified**. Try SHIFT+BREAK before resetting, and record whether the program carries on, ends, or hangs. What SHIFT+BREAK does to a running program is also **unverified**.
-- **A name shows with extra characters after it,** such as `WRITING ROCK` followed by other characters. Record it exactly: it means the padding isn't turned into the name's end as expected.
+- **The load never finds the file.** Note what is on screen. How `TIN` behaves when no record has the name is **unverified**. Try SHIFT+BREAK before resetting, and record whether the program carries on, ends, or hangs. What SHIFT+BREAK does to a running program is also **unverified**.
 - **A hang or crash during a load.** Note which file it was. Only files saved by `W`, and the probe's `PROBEDAT`, should ever be loaded (see "Tape layout" above).

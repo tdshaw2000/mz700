@@ -13,7 +13,7 @@ Checks whether Hisoft Pascal 4T's `TOUT` and `TIN` (manual 2.3.5.8–9) can save
 
 ## Why
 
-The block ran from `B68C` to `FFFF` in the first runs, with an 18000-byte pool. With the 14500-byte pool of `add-tape-storage` it runs from `C438`, so all of it is in `D000`–`FFFF`. That range is either plain RAM or video RAM plus the I/O ports, depending on the bank selected (owner's manual 4.2.1, 4.2.5). The cassette is driven through the 8255 at `E000`–`E003` (owner's manual 4.3.1), so the I/O bank has to be selected while the monitor's tape routines run. The question was whether 4T's `TOUT` and `TIN` still read and write the RAM underneath, and whether loading into `FF00`–`FFFF`, which the owner's manual calls the monitor's work area (2.8.1), is safe. The first run answered both: yes. The results are in `pascal/CLAUDE.md`.
+The block ran from `B68C` to `FFFF` in the first runs, with an 18000-byte pool. With the 14500-byte pool of `add-tape-storage` it runs from `C438`, so most of it, about 80%, is in `D000`–`FFFF`. That range is either plain RAM or video RAM plus the I/O ports, depending on the bank selected (owner's manual 4.2.1, 4.2.5). The cassette is driven through the 8255 at `E000`–`E003` (owner's manual 4.3.1), so the I/O bank has to be selected while the monitor's tape routines run. The question was whether 4T's `TOUT` and `TIN` still read and write the RAM underneath, and whether loading into `FF00`–`FFFF`, which the owner's manual calls the monitor's work area (2.8.1), is safe. The first run answered both: yes. The results are in `pascal/CLAUDE.md`.
 
 The catalogue can only save to tape the simple way if both work.
 
@@ -50,11 +50,11 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode), pressing ENTER at all three loa
 
 1. `C` + ENTER to compile.
    - **Expect:** the compile listing, no `*ERROR*`, `End Address: …`, then `Run?`
-   - **Record** any `*ERROR*`. The first run compiled with the literal `'PROBEDAT'` typed into both calls. This version passes the named constant `TAPENAME` instead, which hasn't been tried yet. If it gives error 10 on the `TOUT` or `TIN` line, 4T doesn't accept a string constant there.
+   - **Record** any `*ERROR*`. The first run compiled with the literal `'PROBEDAT'` typed into both calls. This version passes the named constant `TAPENAME` instead, which compiles and works (*Confirmed*, see `pascal/CLAUDE.md`).
 2. Press `Y`.
    - **Expect:** `TAPE PROBE: ADDR (HEX) SIZE`, then `BLOCK C438 15304`. There's a pause while the block is filled, a byte at a time. Then `READY TO SAVE PROBEDAT` and `PRESS A KEY`.
    - **Record** the `BLOCK` line if it differs.
-3. Get the emulator's tape (CMT) ready to record, then press a key.
+3. Get the emulator's tape (CMT) ready to record to a **new** file, then press a key. mz800emu adds a save to the end of a `.tmz` that's already mounted, and `TIN` loads the first `PROBEDAT` it finds, so an old copy in the same file would be loaded instead. The catalogue's bad-tape step needs a file holding only this save.
    - **Expect:** `↓ RECORD.PLAY`, which the CMT answers, then `WRITING PROBEDAT`. Then `SAVED`, another pause while the block is overwritten, `MOUNT THE SAVED TAPE` and `PRESS A KEY`.
    - **Record** the name of the `.tmz` the save created.
 4. Mount that `.tmz` for playback, then press a key.

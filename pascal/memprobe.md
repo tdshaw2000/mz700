@@ -68,7 +68,7 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode) and get to the editor's `>` prom
      | `STACK` | `C409` | |
 
      Each run so far has put the stack local 8 bytes below the lowest global.
-   - **Expect** `PASS 1 RAM OK` and `PASS 2 RAM OK`. The 40-album run already showed `983E`–`FFFF` holds data, and `C411`–`FFFF` lies inside that. The catalogue's lowest global must stay above its End Address inside 4T. That was `B0E7` before the tape commands, and with them it's estimated at about `BC18`, which would leave about 2041 bytes for the stack below `C411` (**unverified** until the catalogue is compiled).
+   - **Expect** `PASS 1 RAM OK` and `PASS 2 RAM OK`. The 40-album run already showed `983E`–`FFFF` holds data, and `C411`–`FFFF` lies inside that. The catalogue's lowest global must stay above its End Address inside 4T. That was `B0E7` before the tape commands. With them it's `BE10`, compiled with a 3000-byte symbol table, which leaves 1537 bytes for the stack below `C411` (*Confirmed*, `5041a76`, see `pascal/CLAUDE.md`).
    - **Record** both `PASS` lines exactly. A `BAD AT xxxx` line gives the first address that didn't hold its value. Also record every address, and anything odd on screen during the run: garbage characters, a hang, or noise.
 3. If a `Run?` does appear instead, press any key other than `Y`.
    - **Expect:** back at the editor `>` prompt.
