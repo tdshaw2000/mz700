@@ -18,7 +18,7 @@ The owner runs `catalogue.md` in the emulator after the PR merges.
 
   Don't reorder or add to the persistent `VAR`s. Verify: the host-side checks pass, and `ALBUMCOUNT`, `ALBUMYEAR`, `ALBUMSTART`, `POOLUSED` and `TEXTPOOL` are still declared in the same order, with nothing declared between them.
 - [x] 1.2 In `SHOWHELP` and `RUNCOMMAND`, add the `W` and `R` lines and change the `Q` line to `QUIT (UNSAVED ALBUMS ARE LOST)`. Verify: help gives eight lines, each 39 columns or fewer.
-- [ ] 1.3 In `catalogue.md`:
+- [x] 1.3 In `catalogue.md`:
   - add a "Tape layout" note: the save depends on the five persistent variables being declared first and in this order, and only files saved by `W` should be loaded with `R`
   - update the Help and Command prompt steps
   - add steps for the Tape file name scenarios (default, typed, cut) and the Save to tape scenarios, including the save of an empty catalogue, with what to do at `↓ RECORD.PLAY`
