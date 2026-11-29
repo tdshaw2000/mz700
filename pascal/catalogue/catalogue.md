@@ -1,6 +1,6 @@
 # catalogue
 
-A small music catalogue held in memory. Each album has a name, an artist, a year and up to 40 tracks, and the catalogue holds up to 200 albums. The text is packed into one 20000-byte pool, each field stored as a length byte followed by only the characters typed, so how many albums fit depends on how much text they hold. You drive it with single-letter commands at a `>` prompt:
+A small music catalogue held in memory. Each album has a name, an artist, a year and up to 40 tracks, and the catalogue holds up to 200 albums. The text is packed into one 18000-byte pool, each field stored as a length byte followed by only the characters typed, so how many albums fit depends on how much text they hold. You drive it with single-letter commands at a `>` prompt:
 
 | Cmd | Does |
 |---|---|
@@ -91,7 +91,7 @@ Run the steps in order: later steps rely on the albums added earlier. Each step 
     - **Expect:** these lines, then `DUMP FROM BYTE?`:
       ```
       POOL AT pppp  INDEX AT iiii
-      BYTES USED 48 FREE 19952 OF 20000
+      BYTES USED 48 FREE 17952 OF 18000
       ALBUMS 1 OF 200
        ALBUM START  YEAR BYTES
            1     1  1969    48
@@ -226,22 +226,24 @@ In these steps and step 28, if a listing stops at its first `-- SPACE FOR MORE -
 An album takes name length + artist length + 3 bytes (two length bytes and the track-count byte), plus each track's length + 1.
 
 40. Type `M`, press `Q` at the index's pause, skip the dump, then answer `200` at `GENERATE HOW MANY?`. *(Generate until full; setup for Pool fills during an add)*
-    - **Expect:** `CATALOGUE FULL`, then `GENERATED 10`, then `> `. There are now 55 albums.
+    - **Expect:** `CATALOGUE FULL`, then `GENERATED 5`, then `> `. There are now 50 albums.
     - *(extra check: the album that didn't fit left nothing behind)* Type `S` and the last album's number, which is the album count in `M`'s summary. Note its last track title, press SPACE at each pause, and count the title's letters, `k`. Then type `M`, press `Q` at the index's pause, and answer `BYTES USED` − 39 at `DUMP FROM BYTE?`, to dump the pool's last 40 bytes.
       - **Expect:** five lines. The last `k` bytes are that title's letters, and the byte just before them is `k` in hex (for example `0D` for 13). Press ENTER alone at `GENERATE HOW MANY?`.
       - If the last album shows `NO TRACKS`, the pool instead ends with its artist's letters, then `00`, the track count.
       - If the dump ends with other letters, a partial album was left in the pool: record it as a failure.
-    - Type `M` and read the summary. **Expect:** `BYTES USED 19850 FREE 150 OF 20000` and `ALBUMS 55 OF 200`. Press `Q` at the index's pause, then ENTER alone at both prompts.
-41. Type `A`, a 32-character name, a 32-character artist, `2000` at `YEAR?`, then 32-character track titles until the add stops. Text longer than the screen line wraps as you type; that's expected. At 40 tracks this album would take 1387 bytes, the largest possible album. With 150 bytes free, the name and artist take 66, the track count 1, and two tracks 66, leaving 17: too few for a third 32-character track. *(Pool fills during an add)*
-    - **Expect:** after you enter the third track, `CATALOGUE FULL - ALBUM NOT ADDED`, then `> `.
-    - Type `M`. **Expect:** still `BYTES USED 19850 FREE 150 OF 20000` and `ALBUMS 55 OF 200`: the dropped album left nothing behind.
+    - Type `M` and read the summary. **Expect:** `BYTES USED 17983 FREE 17 OF 18000` and `ALBUMS 50 OF 200`. Press `Q` at the index's pause, then ENTER alone at both prompts.
+41. Type `A`, `A` at `NAME?`, `B` at `ARTIST?`, `2000` at `YEAR?`, then a 32-character track title at `TRACK 1?`. *(Pool fills during an add)*
+    - With 17 bytes free, the name and artist take 4 and the track count 1, leaving 12: too few for a 32-character track, which needs 33.
+    - **Expect:** straight after the track, `CATALOGUE FULL - ALBUM NOT ADDED`, then `> `.
+    - Type `M`. **Expect:** still `BYTES USED 17983 FREE 17 OF 18000` and `ALBUMS 50 OF 200`: the dropped album left nothing behind.
     - Type `L`, pressing SPACE at each `-- SPACE FOR MORE --`. **Expect:** the last line's number is `M`'s album count, and the dropped album isn't listed.
 42. *(Setup for Adding to a full catalogue)* Using the free byte count `F` from `M`'s summary, add one album that uses between `F` − 4 and `F` bytes, so fewer than 5 are left:
     - Tracks: `k` = (`F` − 5) `DIV` 33, but at most 40, each a 32-character title.
     - The name and artist lengths add up to `F` − 3 − 33 × `k`. Split that between them, each from 1 to 32 characters.
     - Any `F` from 5 to 1387 can be filled exactly this way.
-    - **Here `F` is 150:** `k` = 145 `DIV` 33 = 4 tracks of 32 characters (132 bytes), and 150 − 3 − 132 = 15 characters for the name and artist, say `ABCDEFGH` and `ABCDEFG`. The album takes 8 + 7 + 3 + 132 = 150 bytes, leaving 0.
-    - **Expect:** `ADDED ALBUM 56`, then `> `. `M`'s summary then shows `BYTES USED 20000 FREE 0 OF 20000`.
+    - **Here `F` is 17:** `k` = 12 `DIV` 33 = 0 tracks, and 17 − 3 = 14 characters for the name and artist, say `ABCDEFG` and `ABCDEFG`, then ENTER alone at `TRACK 1?`. The album takes 7 + 7 + 3 = 17 bytes, leaving 0.
+    - **Worked example for a larger `F`**, such as 1000: `k` = 995 `DIV` 33 = 30 tracks (990 bytes), and 1000 − 3 − 990 = 7 characters for the name and artist.
+    - **Expect:** `ADDED ALBUM 51`, then `> `. `M`'s summary then shows `BYTES USED 18000 FREE 0 OF 18000`.
 43. Type `A`. *(Adding to a full catalogue)*
     - **Expect:** `CATALOGUE FULL`, then `> `, with no `NAME?` prompt.
 44. Type `S`, then `1`. *(extra check: album 1 unchanged after the generator filled the pool)*
@@ -256,7 +258,7 @@ An album takes name length + artist length + 3 bytes (two length bytes and the t
 ### Generating into an empty catalogue
 
 46. Compile and run again: `C`, then `Y`. Type `M`.
-    - **Expect:** `BYTES USED 0 FREE 20000 OF 20000` and `ALBUMS 0 OF 200`, no index lines, then `DUMP FROM BYTE?`. Press ENTER alone.
+    - **Expect:** `BYTES USED 0 FREE 18000 OF 18000` and `ALBUMS 0 OF 200`, no index lines, then `DUMP FROM BYTE?`. Press ENTER alone.
 47. Answer `5` at `GENERATE HOW MANY?`. *(Generate albums)*
     - **Expect:** `GENERATED 5`, then `> `.
 48. Type `L`. *(Generate albums)*
