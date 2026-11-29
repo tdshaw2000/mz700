@@ -33,14 +33,14 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode) and get to the editor's `>` prom
 2. In mz800emu, mount `MEMPROBE.mzf` as the tape.
 3. In 4T: `D1,32767` to clear any existing text, then `G,,MEMPROBE`.
 4. `L1,32767`.
-   - **Expect:** 110 lines, numbered 1 to 110.
+   - **Expect:** 113 lines, numbered 1 to 113.
 
 ### Option B: paste
 
 1. In 4T: `D1,32767` to clear any existing text. `L1,32767` should then list nothing.
 2. `I10,10` + ENTER, paste `memprobe.pas`, then PC SHIFT+ESC to return to `>`.
 3. `L1,32767`.
-   - **Expect:** 110 lines, numbered 10 to 1100.
+   - **Expect:** 113 lines, numbered 10 to 1130.
 
 ## Manual test
 
@@ -48,7 +48,7 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode) and get to the editor's `>` prom
    - **Expect:** the compile listing, no `*ERROR*`, `End Address: …`, then `Run?`
 2. Press `Y`.
    - **Expect:** `SCROLLING 1` to `SCROLLING 25` twice, one block per pass. Writing the data area a byte at a time takes a while, so there may be a pause before each block.
-   - **Expect** then: the heading `MEMORY PROBE: ADDR (HEX) SIZE`, then one line each for `TEXTPOOL`, `POOLUSED`, `ALBUMSTART`, `ALBUMYEAR`, `ALBUMCOUNT`, `LINESSHOWN`, `STOPPED`, `ENTRY`, `EMPTY` and `QUITTING`, then a `CHECKED` line giving the start and size of the area checked, then `PASS 1 …`, `PASS 2 …` and a `STACK` line, then one empty line and the editor's `>`. There's no `Run?`: 4T skips it after this program (see `pascal/CLAUDE.md`).
+   - **Expect** then: the heading `MEMORY PROBE: ADDR (HEX) SIZE`, then one line each for `TEXTPOOL`, `POOLUSED`, `ALBUMSTART`, `ALBUMYEAR`, `ALBUMCOUNT`, `LINESSHOWN`, `STOPPED`, `RANDOMSTAT` (`RANDOMSTATE`), `ENTRY`, `EMPTY` and `QUITTING`, then a `CHECKED` line giving the start and size of the area checked, then `PASS 1 …`, `PASS 2 …` and a `STACK` line, then one empty line and the editor's `>`. There's no `Run?`: 4T skips it after this program (see `pascal/CLAUDE.md`).
    - **Expect** these addresses and sizes, predicted from the allocation rule above (globals from `FFFF` down, in declaration order, with no gaps):
 
      | Line | Address | Size |
@@ -60,14 +60,15 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode) and get to the editor's `>` prom
      | `ALBUMCOUNT` | `AEBC` | 2 |
      | `LINESSHOWN` | `AEBA` | 2 |
      | `STOPPED` | `AEB9` | 1 |
-     | `ENTRY` | `AE99` | 32 |
-     | `EMPTY` | `AE98` | 1 |
-     | `QUITTING` | `AE97` | 1 |
-     | `CHECKED` | `AE97` | 20841 |
-     | `STACK` | `AE8F` | |
+     | `RANDOMSTAT` | `AEB7` | 2 |
+     | `ENTRY` | `AE97` | 32 |
+     | `EMPTY` | `AE96` | 1 |
+     | `QUITTING` | `AE95` | 1 |
+     | `CHECKED` | `AE95` | 20843 |
+     | `STACK` | `AE8D` | |
 
      Each run so far has put the stack local 8 bytes below the lowest global.
-   - **Expect** `PASS 1 RAM OK` and `PASS 2 RAM OK`. The 40-album run already showed `983E`–`FFFF` holds data, and `AE97`–`FFFF` lies inside that.
+   - **Expect** `PASS 1 RAM OK` and `PASS 2 RAM OK`. The 40-album run already showed `983E`–`FFFF` holds data, and `AE95`–`FFFF` lies inside that.
    - **Record** both `PASS` lines exactly. A `BAD AT xxxx` line gives the first address that didn't hold its value. Also record every address, and anything odd on screen during the run: garbage characters, a hang, or noise.
 3. If a `Run?` does appear instead, press any key other than `Y`.
    - **Expect:** back at the editor `>` prompt.
