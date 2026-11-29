@@ -11,7 +11,7 @@
   - the `L` line format
   - the 40-track step
   - the pool-full steps, set up with the generator (group 3):
-    1. Generate until `CATALOGUE FULL`.
+    1. Generate until `CATALOGUE FULL`. If `M` then shows fewer than 5 bytes free, step 2 can't run, because `A` answers `CATALOGUE FULL` straight away. In that case go straight to step 4 and run step 2 on another attempt: quit, rerun the program, and generate fewer albums so more room is left. Whether `RANDOM` repeats the same sequence is unverified, so the same count may give the same result.
     2. Add an album by hand with long track titles until `CATALOGUE FULL - ALBUM NOT ADDED`.
     3. Read the free byte count `F` from `M`'s summary. Add one album sized to leave fewer than 5 bytes free. An album takes name length + artist length + 3 bytes, plus 33 for each 32-character track. Any `F` from 5 to 1387 can be filled exactly, with 0–40 tracks and names of 1–32 characters. Give the formula, with a worked example.
     4. `A` then gives `CATALOGUE FULL`.
