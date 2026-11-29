@@ -92,6 +92,10 @@ Output that would run past 22 lines SHALL pause after each 22 lines with `-- SPA
 - **WHEN** there are 30 albums and the user types `L`
 - **THEN** 22 lines appear, then `-- SPACE FOR MORE --`. After pressing SPACE once, the remaining 8 lines appear, then the `>` prompt.
 
+#### Scenario: Exactly one page has no pause
+- **WHEN** there are exactly 22 albums and the user types `L`
+- **THEN** 22 lines appear, then the `>` prompt, with no `-- SPACE FOR MORE --`
+
 #### Scenario: Held SPACE turns one page
 - **WHEN** there are at least 45 albums, the user types `L`, and holds SPACE for about a second at the first pause
 - **THEN** only the next page appears, and the listing pauses again with `-- SPACE FOR MORE --`
