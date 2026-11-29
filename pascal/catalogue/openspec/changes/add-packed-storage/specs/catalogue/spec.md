@@ -82,7 +82,7 @@ The `S` command SHALL ask `ALBUM NUMBER?` and show that album's name and year on
 ## ADDED Requirements
 
 ### Requirement: Paging
-Output that would run past 22 lines SHALL pause after each 22 lines with `-- SPACE FOR MORE --`. SPACE SHALL show the next page, without ENTER. Any other key SHALL stop the output and return to the `>` prompt. A single press of SPACE, even held for a moment, SHALL turn one page.
+Output that would run past 22 lines SHALL pause after each 22 lines with `-- SPACE FOR MORE --`. SPACE SHALL show the next page, without ENTER. Any other key SHALL stop the output and return to the `>` prompt, except within `M`, where it SHALL end only the current section and `M` SHALL go on to its next prompt. A single press of SPACE, even held for a moment, SHALL turn one page.
 
 #### Scenario: Next page on SPACE
 - **WHEN** there are 30 albums and the user types `L`
@@ -100,7 +100,7 @@ The `M` command SHALL first show where the text pool and index sit in memory (in
 - **THEN** the summary shows 48 pool bytes used and 1 album, and the index shows album 1 starting at 1, year 1969, 48 bytes
 
 ### Requirement: Pool dump
-After the index, `M` SHALL ask `DUMP FROM BYTE?`. A pool position SHALL show the pool from there, paged, 8 bytes per line: the memory address and the 8 bytes in hex, then the same bytes as characters, with non-printing bytes shown as `.`. An empty line SHALL skip the dump.
+After the index, `M` SHALL ask `DUMP FROM BYTE?`. A position from 1 to the last byte used SHALL show the pool from there to the last byte used, paged, 8 bytes per line: the memory address and the bytes in hex, then the same bytes as characters, with non-printing bytes shown as `.`. An empty line SHALL skip the dump. Any other answer SHALL show `NO SUCH BYTE` and skip the dump.
 
 #### Scenario: Dump of the pool
 - **WHEN** the user answers `DUMP FROM BYTE?` with `1`
@@ -110,8 +110,16 @@ After the index, `M` SHALL ask `DUMP FROM BYTE?`. A pool position SHALL show the
 - **WHEN** the user presses ENTER alone at `DUMP FROM BYTE?`
 - **THEN** no dump appears, and `M` goes on to its next prompt
 
+#### Scenario: Position that isn't in the pool
+- **WHEN** the user answers `DUMP FROM BYTE?` with `0`, a position past the last byte used, `A`, or `99999`
+- **THEN** the screen shows `NO SUCH BYTE`, no dump appears, and `M` goes on to its next prompt
+
 ### Requirement: Test data generator
-After the dump, `M` SHALL ask `GENERATE HOW MANY?`. A number SHALL add that many albums. Each has a name and an artist of random length from 1 to 32 letters, a random year from 1950 to 2025, and a random number of tracks from 0 to 40, each with a random-length title. The letters needn't be readable. Generation SHALL stop early when the catalogue is full, and SHALL report how many albums were added. An empty line SHALL skip generating.
+After the dump, `M` SHALL ask `GENERATE HOW MANY?`. A number from 1 to 200 SHALL add that many albums of random content. Generation SHALL stop early when the catalogue is full, and SHALL report how many albums were added. An empty line SHALL skip generating. Any other answer SHALL show `BAD NUMBER`.
+
+#### Scenario: Random content
+- **WHEN** albums are generated
+- **THEN** each has a name and an artist of random length from 1 to 32 letters (not necessarily readable), a random year from 1950 to 2025, and from 0 to 40 tracks with random-length titles, as `S` and the dump show
 
 #### Scenario: Generate albums
 - **WHEN** the catalogue is empty and the user answers `GENERATE HOW MANY?` with `5`
@@ -120,3 +128,11 @@ After the dump, `M` SHALL ask `GENERATE HOW MANY?`. A number SHALL add that many
 #### Scenario: Generate until full
 - **WHEN** the user asks to generate more albums than fit
 - **THEN** generation stops at the first album that doesn't fit, the screen shows `CATALOGUE FULL` and the number actually generated, and no partial album is kept
+
+#### Scenario: Bad generate count
+- **WHEN** the user answers `GENERATE HOW MANY?` with `0`, `A`, or `99999`
+- **THEN** the screen shows `BAD NUMBER`, nothing is generated, and the `>` prompt appears
+
+#### Scenario: Skip a long index
+- **WHEN** the index pauses with `-- SPACE FOR MORE --` and the user presses `Q`
+- **THEN** the index stops and `M` goes on to `DUMP FROM BYTE?`

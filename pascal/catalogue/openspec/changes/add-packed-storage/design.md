@@ -74,6 +74,12 @@ The new names must stay distinct within their first 10 characters. For example, 
 - **Index:** a paged line per album: number, start, year, and bytes (the next album's start minus this one's).
 - **Dump:** a paged line per 8 bytes: the address in hex, each byte as 2 hex digits, then the characters. Bytes from 32 to 95 print as themselves, and anything else as `.`. Whether `:2:H` prints exactly 2 hex digits is **unverified**; if it doesn't, the byte gets split into two nibbles by hand.
 
+**Answers in `M`** (judgment calls on #24, taken as recommended):
+- **Parsing:** `DUMP FROM BYTE?` and `GENERATE HOW MANY?` are parsed by hand, like the album number in `S`: digits only, with the digit count checked first. A byte position can have 5 digits (the pool is 20000), and 5 digits can exceed `MAXINT`. So before each digit is added, the parser checks that `VALUE` ≤ (`MAXINT` − digit) `DIV` 10, and rejects the answer if not.
+- **Bad answers:** anything out of range shows `NO SUCH BYTE` or `BAD NUMBER` and skips that step.
+- **The dump's end:** the dump stops at `POOLUSED`, not `POOLSIZE`.
+- **Paging inside `M`:** a key other than SPACE ends only the current section (index or dump), so the generator can be reached without paging through a long index.
+
 **The generator.** It uses `RANDOM` (manual 2.3.6.1, which returns 0..`MAXINT`) with `MOD` for each range: lengths 1–32, years 1950–2025, tracks 0–40, and letters `A`–`Z`. Each album goes through the same append-and-roll-back code as `A`, so a full pool stops it cleanly. Whether the sequence is the same every run is **unverified**, and it doesn't matter here.
 
 **Memory budget, an estimate checked afterwards with `memprobe`:**
