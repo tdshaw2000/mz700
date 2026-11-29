@@ -13,7 +13,7 @@ A small music catalogue held in memory. Each album has a name, an artist, a year
 
 Type commands and text in **uppercase**. Names, artists and track titles hold up to 32 characters, and longer text is cut. `L` cuts them further to fit one line, a 16-character name and a 13-character artist; `S` shows all 32. An empty line at `NAME?`, `ARTIST?` or `YEAR?` cancels the add.
 
-The behaviour is specified in `openspec/specs/catalogue/spec.md`. Until the `add-packed-storage` change is archived, its new and changed scenarios are in `openspec/changes/add-packed-storage/specs/catalogue/spec.md`, which takes precedence. Each step in the manual test below checks one of its scenarios.
+The behaviour is specified in `openspec/specs/catalogue/spec.md`. Each step in the manual test below checks one of its scenarios.
 
 **If you change the limits, types or global variables,** copy the new limit `CONST`s (`MAXALBUMS`, `MAXTRACKS`, `TITLELENGTH`, `POOLSIZE`), `TYPE` block and `VAR` block into `../memprobe.pas` and re-run it (see `../memprobe.md`), so the memory figures stay current.
 
@@ -217,7 +217,7 @@ In these steps and step 28, if a listing stops at its first `-- SPACE FOR MORE -
     - **Expect:** `GENERATED 15`, then `> `. There are now 45 albums.
 38. Type `L`. At the first `-- SPACE FOR MORE --`, hold SPACE down for about a second, then let go. *(Held SPACE turns one page)*
     - **Expect:** only the next page, ` 23` to ` 44`, then `-- SPACE FOR MORE --` again.
-    - If more than one page goes by, the held key repeats with `CHR(0)` gaps between repeats, which is **unverified** (see the Paging decision in the change's `design.md`). Record it as a finding.
+    - A held key reads continuously, so the page turns only when SPACE is released (*Confirmed*, see `pascal/CLAUDE.md`). If more than one page goes by, record it as a failure.
 39. At that second pause, press `Q`. *(Stop on another key)*
     - **Expect:** the listing stops and `> ` appears, with no ` 45` line.
 
