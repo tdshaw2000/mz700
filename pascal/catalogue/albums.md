@@ -1,6 +1,6 @@
 # Albums files
 
-An albums file is a plain-text list of albums, kept on the host. `tools.albums2mzf` turns it into a tape image that the catalogue's `R` command loads (*Confirmed*, see below), so a collection doesn't have to be typed in on the MZ-700. The behaviour is specified in `openspec/changes/album-tape-builder/specs/album-tape-builder/spec.md`.
+An albums file is a plain-text list of albums, kept on the host. `tools.albums2mzf` turns it into a tape image that the catalogue's `R` command loads (*Confirmed*, see below), so a collection doesn't have to be typed in on the MZ-700. The behaviour is specified in `openspec/specs/album-tape-builder/spec.md`, and its design in `openspec/changes/archive/2026-11-29-album-tape-builder/design.md`.
 
 ## File format
 
@@ -137,7 +137,7 @@ For each album the owner names:
 5. **Run `--check`** on the file and pass on the four report lines.
 6. **If the check fails,** take the block back out at once, so the file always stays buildable. Tell the owner what failed and ask what to do: shorten something, drop tracks, or start a second file (and so a second tape) if the pool is full.
 
-**The safe characters** are codes 32 to 93: the space, the digits, the letters `A`–`Z` and the symbols ``!"#$%&'()*+,-./:;<=>?@[\]``. The builder accepts codes 94 and 95 as well, but they show differently on the MZ-700, so don't use them: `^` shows as `↑` and `_` as `←`. The apostrophe shows slanted, like `´`. That's the MZ-700's own apostrophe, so use it as normal. *(Confirmed with the character set album at `1dd375e`.)*
+**The safe characters** are codes 32 to 93: the space, the digits, the letters `A`–`Z` and the symbols ``!"#$%&'()*+,-./:;<=>?@[\]``. The builder accepts codes 94 and 95 as well, but they show differently on the MZ-700, so don't use them: `^` shows as `↑` and `_` as `←`. The apostrophe shows slanted, like `´`. The owner has used it in program listings with no issue, so treat it as the MZ-700's apostrophe and use it as normal. *(Confirmed with the character set album at `1dd375e`.)*
 
 ### 2. Confirm
 
