@@ -97,6 +97,7 @@ Run the steps in order: later steps rely on the albums added earlier. Each step 
            1     1  1969    48
       ```
     - **Record** the `POOL AT` and `INDEX AT` addresses for the memory map in `pascal/CLAUDE.md`.
+    - **Record** whether the numbers in the `BYTES USED` and `ALBUMS` lines are followed by one space or two. The CPC manual (2.3.1) suggests `WRITE(n:1)` adds a trailing space when the number needs more than one column, which would give `48  FREE 19952  OF 20000`. That's **unverified** on the MZ-700, and either is acceptable.
 9. Answer `1` at `DUMP FROM BYTE?`. *(Dump of the pool)*
     - **Expect:** six lines, then `GENERATE HOW MANY?`:
       ```
@@ -207,7 +208,7 @@ In these steps and step 28, if a listing stops at its first `-- SPACE FOR MORE -
     - Press SPACE once. **Expect:** ` 23` to ` 30`, then `> `.
 37. *(Setup for Held SPACE turns one page)* Type `M`, press `Q` at the index's pause, skip the dump, and answer `15`.
     - **Expect:** `GENERATED 15`, then `> `. There are now 45 albums.
-    - About 3% of runs don't fit 45 albums, and show `CATALOGUE FULL` with a smaller count instead. Then steps 38 and 39 can't run this time: skip to step 40, and check them on another attempt. Quit, compile and run again (`C`, then `Y`), use `M` to generate `45` into the empty catalogue, check for `GENERATED 45`, then run steps 38 and 39.
+    - Rarely, about 1 run in 500 by a simulation, 45 albums don't fit, and show `CATALOGUE FULL` with a smaller count instead. Then steps 38 and 39 can't run this time: skip to step 40, and check them on another attempt. Quit, compile and run again (`C`, then `Y`), use `M` to generate `45` into the empty catalogue, check for `GENERATED 45`, then run steps 38 and 39.
 38. Type `L`. At the first `-- SPACE FOR MORE --`, hold SPACE down for about a second, then let go. *(Held SPACE turns one page)*
     - **Expect:** only the next page, ` 23` to ` 44`, then `-- SPACE FOR MORE --` again.
     - If more than one page goes by, the held key repeats with `CHR(0)` gaps between repeats, which is **unverified** (see the Paging decision in the change's `design.md`). Record it as a finding.
@@ -220,7 +221,10 @@ An album takes name length + artist length + 3 bytes (two length bytes and the t
 
 40. Type `M`, press `Q` at the index's pause, skip the dump, then answer `200` at `GENERATE HOW MANY?`. *(Generate until full; setup for Pool fills during an add)*
     - **Expect:** `CATALOGUE FULL`, then `GENERATED n`, then `> `. `n` is however many more fit, often only a few: the pool holds around 50 generated albums.
-    - Type `M` and page through the index with SPACE. **Expect:** the last album's `START` + `BYTES` − 1 equals `BYTES USED`, so the album that didn't fit left nothing behind.
+    - *(extra check: the album that didn't fit left nothing behind)* Type `S` and the last album's number, which is the album count in `M`'s summary. Note its last track title, press SPACE at each pause, and count the title's letters, `k`. Then type `M`, press `Q` at the index's pause, and answer `BYTES USED` − 39 at `DUMP FROM BYTE?`, to dump the pool's last 40 bytes.
+      - **Expect:** five lines. The last `k` bytes are that title's letters, and the byte just before them is `k` in hex (for example `0D` for 13). Press ENTER alone at `GENERATE HOW MANY?`.
+      - If the last album shows `NO TRACKS`, the pool instead ends with its artist's letters, then `00`, the track count.
+      - If the dump ends with other letters, a partial album was left in the pool: record it as a failure.
     - Type `M` again and read the free byte count from the summary. If it's **fewer than 5**, `A` will answer `CATALOGUE FULL` straight away, so step 41 can't run this time. Carry on from step 43 for now. Afterwards, make another attempt: quit, compile and run again (`C`, then `Y`), add album 1 as in step 7, then run steps 40 to 44. The generated albums are random, so the room left over will almost certainly differ. Whether `RANDOM` repeats the same sequence each run is **unverified**. If the free count is again fewer than 5, answer step 40 with a number smaller than `200`, such as the album count `M` showed minus 5.
 41. Type `A`, a 32-character name, a 32-character artist, `2000` at `YEAR?`, then 32-character track titles until the add stops. Text longer than the screen line wraps as you type; that's expected. At 40 tracks this album would take 1387 bytes, the largest possible album. The generator stopped because an album no bigger than that didn't fit, so this one is certain to run out of room before `ALBUM FULL`. *(Pool fills during an add)*
     - **Expect:** `CATALOGUE FULL - ALBUM NOT ADDED`, then `> `, straight after the first field that doesn't fit. That's usually a track, but if `F` is small it can come after `NAME?` (`F` below 33), `ARTIST?` (`F` from 33 to 65) or `YEAR?` (`F` = 66, no room for the track-count byte).
@@ -255,6 +259,7 @@ An album takes name length + artist length + 3 bytes (two length bytes and the t
 49. Type `S` and each number from 1 to 5 in turn. *(Random content)*
     - **Expect:** each name and artist is 1 to 32 letters from `A` to `Z`, not meant to be readable. Each album has from 0 to 40 tracks, each 1 to 32 letters, or shows `NO TRACKS`. An album with more than 20 tracks pages, as in step 28.
 50. Type `M`, then answer `1` at `DUMP FROM BYTE?`, and page through with SPACE. *(Random content)*
-    - **Expect:** the first byte is album 1's name length, followed by that many letters, then the artist's length and letters, then the track count. Lengths from 32 show as characters, as step 9 describes. Press `Q` to end the dump early if you like, then ENTER alone at `GENERATE HOW MANY?`.
+    - **Expect:** the first byte is album 1's name length, followed by that many letters, then the artist's length and letters, then the track count. Lengths from 32 show as characters, as step 9 describes. At the dump's first `-- SPACE FOR MORE --`, press `Q`. *(Paging: another key ends only the current section in `M`)*
+    - **Expect:** the dump stops, and `GENERATE HOW MANY?` appears straight away. Press ENTER alone.
 51. Type `Q`.
     - **Expect:** `GOODBYE`, then 4T's editor `>`.
