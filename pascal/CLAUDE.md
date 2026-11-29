@@ -68,6 +68,32 @@ From `keyprobe.pas`, and from the catalogue's paging where marked. *Confirmed* u
 - **The default symbol table is enough for the 512-line catalogue** at `d289583`. It compiled with ENTER at all three loader prompts, with no `No Table Space`. The default size itself (1858 on the CPC, manual 4.2.5) is **unverified** on this build.
 - **Memory:** see the memory map below.
 
+### Tape data (`TOUT`/`TIN`)
+
+From `tapeprobe` (#33, with the name fixed in the editor). *Confirmed* unless marked otherwise.
+
+- **`TOUT` and `TIN` take an 8-character name, not 12.**
+  - **12 or 16 characters:** error 10, "Wrong type", with the `↑` just after the name. That happened with `'PROBEDATA   '` and `'PROBEDATA       '`.
+  - **8 characters:** compiled, with the literal `'PROBEDAT'`.
+  - **The binary agrees.** 4T builds every tape header, for `P` and for the runtime alike, in one routine at `1212`→`1412`, which copies exactly 8 name characters (`LD B,08`). It turns spaces into `0D` and adds a `0D` terminator. Our `P` saves have the same name field.
+  - **A named 8-character string `CONST` as the name is unverified.** Only a literal has compiled so far.
+- **`TOUT`/`TIN` work across `D000`–`FFFF`.** All 18804 bytes from `B68C` to `FFFF` came back intact after a save and a load, `TAPE OK`. On the host, the saved `.tmz` body matched byte for byte too. So both the save and the load reach the RAM under the video/I/O bank. Loading into the monitor's work area at `FF00`–`FFFF` did no visible harm. How 4T does this hasn't been traced: its tape calls go through a trampoline at `1350` that selects the I/O bank (`OUT (E3)`) around the monitor call.
+- **The header `TOUT` writes:**
+  - type `B0`, the same as a `P` text save, so only the name tells data and program text apart
+  - the name, then `0D`
+  - size = `SIZE`
+  - load address = `START`
+  - exec `1200`
+  - a zeroed comment area
+
+  What `G` does with a data file, or `TIN` with a text file, is **unverified**.
+- **On screen** (save): `↓ RECORD.PLAY`, then `WRITING PROBEDAT`.
+- **On screen** (load): `↓ PLAY`, then `Found PROBEDAT`, then `Loading`, the last two in lowercase.
+- mz800emu's CMT answers both prompts.
+- **Unverified:**
+  - what `TIN` does when the name doesn't match
+  - what a SHIFT+BREAK abort does to a running program
+
 ### Memory map
 
 Measured with the loader defaults. Each entry gives its source:
@@ -97,7 +123,7 @@ Measured with the loader defaults. Each entry gives its source:
   - **The effect, confirmed:** data written at `983E`–`FFFF` survives a full screen of scrolling and reads back intact, and the screen stays clean.
   - **Inferred, not seen:** that 4T works the way BASIC does and issues the `OUT` instructions itself.
   - So writing data at `D000`+ does *not* overwrite the screen.
-  - **The owner's manual's `FF00`–`FFFF` warning:** it says that range is the monitor's work area and can't be user area. That note is about BASIC's `LIMIT` (2.8.1). Under 4T, `COLLECTION` reaches `FFFF` and both RAM-check passes found no clash. It may matter later if a program calls monitor routines with that RAM selected, for example for tape. **Unverified**
+  - **The owner's manual's `FF00`–`FFFF` warning:** it says that range is the monitor's work area and can't be user area. That note is about BASIC's `LIMIT` (2.8.1). Under 4T, `COLLECTION` reaches `FFFF` and both RAM-check passes found no clash. A `TIN` that loads up to `FFFF` didn't clash either (see "Tape data" above). *Confirmed*
 - **RAM top doesn't need lowering** for the catalogue, or for anything up to the 40-album layout: both RAM checks passed with the default answers. Answering `CFFF` at the loader would only be needed if a future layout failed the RAM check, and what that answer does on the MZ-700 is still **unverified**.
 - **The default RAM top is `FFFF`.** The globals end exactly there. *Confirmed*
 - **The End Address is read as the first free byte,** so source text plus code take End Address − `62B0` bytes. If it's actually the last used byte, every figure here is one byte off. **Unverified**
