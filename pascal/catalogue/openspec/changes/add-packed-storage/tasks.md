@@ -4,15 +4,15 @@
 
 ## 1. Packed storage with add, list and show
 
-- [ ] 1.1 In `catalogue.pas`, replace the fixed `ALBUMS` record array with the pool, its counter, the index arrays and the album count, declared in that order, with the new constants (design.md). Rewrite `A` to append with roll-back, and `L` and `S` to read from the pool. `L` uses the 3-digit number and the 13-character artist. Verify: a model of `L` and `S` reproduces every spec example, all lines are ≤ 39 columns, and the 48-byte layout of the Abbey Road example matches.
-- [ ] 1.2 Update `catalogue.md`:
+- [x] 1.1 In `catalogue.pas`, replace the fixed `ALBUMS` record array with the pool, its counter, the index arrays and the album count, declared in that order, with the new constants (design.md). Rewrite `A` to append with roll-back, and `L` and `S` to read from the pool. `L` uses the 3-digit number and the 13-character artist. Verify: a model of `L` and `S` reproduces every spec example, all lines are ≤ 39 columns, and the 48-byte layout of the Abbey Road example matches.
+- [x] 1.2 Update `catalogue.md`:
   - the intro and limits
   - the new cut text (32 characters)
   - the `L` line format
   - the 40-track step
   - the pool-full steps, set up with the generator (group 3):
     1. Generate until `CATALOGUE FULL`. If `M` then shows fewer than 5 bytes free, step 2 can't run, because `A` answers `CATALOGUE FULL` straight away. In that case go straight to step 4 and run step 2 on another attempt: quit, rerun the program, and generate fewer albums so more room is left. Whether `RANDOM` repeats the same sequence is unverified, so the same count may give the same result.
-    2. Add an album by hand with long track titles until `CATALOGUE FULL - ALBUM NOT ADDED`.
+    2. Add an album by hand with a 32-character name, artist and track titles until `CATALOGUE FULL - ALBUM NOT ADDED`. At 40 tracks that album would take 1387 bytes, the largest possible album. The generator stopped because an album no bigger than that didn't fit, so this one is certain to overflow before `ALBUM FULL`.
     3. Read the free byte count `F` from `M`'s summary. Add one album sized to leave fewer than 5 bytes free. An album takes name length + artist length + 3 bytes, plus 33 for each 32-character track. Any `F` from 5 to 1387 can be filled exactly, with 0–40 tracks and names of 1–32 characters. Give the formula, with a worked example.
     4. `A` then gives `CATALOGUE FULL`.
 
@@ -21,7 +21,7 @@
 ## 2. Paging
 
 - [ ] 2.1 Add the line counter, the stop flag and the page-wait procedure (`INCH`, then wait for release). Use them in `L` and `S`. Verify: a model shows the page break after line 22.
-- [ ] 2.2 Add `catalogue.md` steps for the Paging scenarios, and for `S` paging a generated album with more than 20 tracks. Use at least 45 generated albums, so a second pause is reached for the held-SPACE step, and a stop with `Q`. Verify: one step per scenario.
+- [ ] 2.2 Add `catalogue.md` steps for the Paging scenarios, and for `S` paging a generated album with more than 20 tracks. Use at least 45 generated albums, so a second pause is reached for the held-SPACE step, and a stop with `Q`. The tester checks for `GENERATED 45` (or `L` showing at least 45 albums) and reruns if not, since about 3% of runs don't fit 45. Verify: one step per scenario.
 
 ## 3. Memory dump and generator
 
