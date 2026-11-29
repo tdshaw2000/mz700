@@ -19,7 +19,7 @@ Every album is lost when the program ends, so a catalogue has to be typed in aga
 
 **Out of scope:**
 - **A host-side tool that generates catalogue tapes.** That comes later, with a reference save as its fixture.
-- **Tapes with more data than the block can hold.** `TIN` takes the size from the tape and doesn't check it, so a big enough file of another kind could load past `FFFF`. The check above runs after the load and can't prevent that.
+- **Tapes with more data than the block can hold.** `TIN` takes the size from the tape and doesn't check it, so a big enough file of another kind could load past `FFFF`. The check above runs after the load and can't prevent that. Nor does the check reliably catch a foreign file shorter than 804 bytes: it overwrites only part of the index, so the mix of tape and memory can pass.
 - What happens when `TIN` can't find the name, or the user aborts with SHIFT+BREAK. Both are **unverified**, and the manual test records them instead.
 - **Tape names containing a space.** 4T's header routine turns spaces into `0D`, so a space probably ends the name. That's **unverified**, and the manual test doesn't use such names.
 - **Tapes saved by a build with different limits.** A `POOLSIZE` change alone keeps the layout from `ALBUMCOUNT` up, so an old tape that still fits loads correctly, and one that doesn't overruns as above. A `MAXALBUMS` change is usually rejected by the check, but not always (see design.md).
