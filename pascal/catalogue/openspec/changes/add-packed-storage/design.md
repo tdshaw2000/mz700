@@ -75,7 +75,7 @@ The new names must stay distinct within their first 10 characters. For example, 
 - **Dump:** a paged line per 8 bytes: the address in hex, each byte as 2 hex digits, then the characters. Bytes from 32 to 95 print as themselves, and anything else as `.`. So a length or count byte that happens to fall in that range shows as a character: a 32-character field's length byte shows as a space, and a 40-track count shows as `(`. That's intended, because it's what's stored, and `catalogue.md` says so for the tester. Whether `:2:H` prints exactly 2 hex digits is **unverified**; if it doesn't, the byte gets split into two nibbles by hand.
 
 **Answers in `M`** (judgment calls on #24, taken as recommended):
-- **Parsing:** `DUMP FROM BYTE?` and `GENERATE HOW MANY?` are parsed by hand, like the album number in `S`: digits only, with the digit count checked first. A byte position can have 5 digits (the pool is 20000), and 5 digits can exceed `MAXINT`. So before each digit is added, the parser checks that `VALUE` ≤ (`MAXINT` − digit) `DIV` 10, and rejects the answer if not.
+- **Parsing:** `DUMP FROM BYTE?` and `GENERATE HOW MANY?` are parsed by hand, like the album number in `S`: digits only, with the digit count checked first. A byte position can have 5 digits (the pool is 18000), and 5 digits can exceed `MAXINT`. So before each digit is added, the parser checks that `VALUE` ≤ (`MAXINT` − digit) `DIV` 10, and rejects the answer if not.
 - **Bad answers:** anything out of range shows `NO SUCH BYTE` or `BAD NUMBER` and skips that step.
 - **The dump's end:** the dump stops at `POOLUSED`, not `POOLSIZE`.
 - **Paging inside `M`:** a key other than SPACE ends only the current section (index or dump), so the generator can be reached without paging through a long index.
@@ -84,7 +84,7 @@ The new names must stay distinct within their first 10 characters. For example, 
 
 **Memory budget, an estimate checked afterwards with `memprobe`:**
 - **Measured (#30):** the catalogue compiled to End Address `B0E7`, far above the estimate below. A 20000-byte pool would have put the globals at `AE95`, over the code, so `POOLSIZE` came down to 18000. The globals then start at `B665`, leaving 1406 bytes for the stack.
-- **The data:** 20000 pool bytes + 2 × 200 × 2 index bytes + 4 = about 20.8 KB.
+- **The data (original estimate):** 20000 pool bytes + 2 × 200 × 2 index bytes + 4 = about 20.8 KB.
 - **The code:** the new code and source text are expected to grow the End Address by 3–5 KB, to around `9900`.
 - **What's left:** about 25 KB from there up to `FFFF`, so roughly 4–5 KB for the stack and margin.
 - **If it's too tight:** lower `POOLSIZE`, a constant change.

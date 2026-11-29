@@ -9,7 +9,7 @@ Comparing these with the catalogue's compile `End Address` gives the free memory
 
 **Its limit `CONST`s (`MAXALBUMS`, `MAXTRACKS`, `TITLELENGTH`, `POOLSIZE`), `TYPE` block and `VAR` block must match `catalogue/catalogue.pas` exactly.** If you change the catalogue's limits, types or variables, copy them here too and re-run the probe. The manual says global variables are allocated from the top of memory downwards (Appendix A3.2). So their addresses should depend on RAM top and the variables' sizes, not on how much code a program has, and the probe should report the same addresses the catalogue gets. That the code size doesn't matter is **unverified** on the MZ-700. The catalogue's `M` now shows its own `POOL AT` and `INDEX AT` addresses (step 8 of `catalogue/catalogue.md`), and they should equal this probe's `TEXTPOOL` and `ALBUMSTART`.
 
-For `raise-catalogue-limits`, the probe was first run with `MAXALBUMS` 40, so the RAM check covered `983E`–`FFFF`. Both passes were `RAM OK`, as recorded in the memory map in `pascal/CLAUDE.md`. For `add-packed-storage`, it mirrors the packed layout: one 20000-byte `TEXTPOOL`, its counter, the index arrays, the album count, and the paging globals.
+For `raise-catalogue-limits`, the probe was first run with `MAXALBUMS` 40, so the RAM check covered `983E`–`FFFF`. Both passes were `RAM OK`, as recorded in the memory map in `pascal/CLAUDE.md`. For `add-packed-storage`, it mirrors the packed layout: one 18000-byte `TEXTPOOL` (first 20000, lowered in #30 to clear the code), its counter, the index arrays, the album count, and the paging globals.
 
 Load 4T as usual, pressing ENTER at all three loader prompts (see `pascal/CLAUDE.md`). The figures are only valid for those defaults.
 

@@ -97,7 +97,7 @@ Run the steps in order: later steps rely on the albums added earlier. Each step 
            1     1  1969    48
       ```
     - **Record** the `POOL AT` and `INDEX AT` addresses for the memory map in `pascal/CLAUDE.md`.
-    - **Record** whether the numbers in the `BYTES USED` and `ALBUMS` lines are followed by one space or two. The CPC manual (2.3.1) suggests `WRITE(n:1)` adds a trailing space when the number needs more than one column, which would give `48  FREE 19952  OF 20000`. That's **unverified** on the MZ-700, and either is acceptable.
+    - **Record** whether the numbers in the `BYTES USED` and `ALBUMS` lines are followed by one space or two. The CPC manual (2.3.1) suggests `WRITE(n:1)` adds a trailing space when the number needs more than one column, which would give `48  FREE 17952  OF 18000`. That's **unverified** on the MZ-700, and either is acceptable.
 9. Answer `1` at `DUMP FROM BYTE?`. *(Dump of the pool)*
     - **Expect:** six lines, then `GENERATE HOW MANY?`:
       ```
@@ -232,9 +232,9 @@ An album takes name length + artist length + 3 bytes (two length bytes and the t
       - If the last album shows `NO TRACKS`, the pool instead ends with its artist's letters, then `00`, the track count.
       - If the dump ends with other letters, a partial album was left in the pool: record it as a failure.
     - Type `M` and read the summary. **Expect:** `BYTES USED 17983 FREE 17 OF 18000` and `ALBUMS 50 OF 200`. Press `Q` at the index's pause, then ENTER alone at both prompts.
-41. Type `A`, `A` at `NAME?`, `B` at `ARTIST?`, `2000` at `YEAR?`, then a 32-character track title at `TRACK 1?`. *(Pool fills during an add)*
-    - With 17 bytes free, the name and artist take 4 and the track count 1, leaving 12: too few for a 32-character track, which needs 33.
-    - **Expect:** straight after the track, `CATALOGUE FULL - ALBUM NOT ADDED`, then `> `.
+41. Type `A`, `A` at `NAME?`, `B` at `ARTIST?`, `2000` at `YEAR?`, `ABCDEFGHIJK` (11 characters) at `TRACK 1?`, then a 32-character title at `TRACK 2?`. *(Pool fills during an add)*
+    - With 17 bytes free, the name and artist take 4 and the track count 1, leaving 12. Track 1 takes exactly those 12, so it's stored. Track 2 needs 33 and doesn't fit, so the whole album, including track 1, has to be dropped.
+    - **Expect:** `TRACK 2?` appears, and straight after track 2, `CATALOGUE FULL - ALBUM NOT ADDED`, then `> `.
     - Type `M`. **Expect:** still `BYTES USED 17983 FREE 17 OF 18000` and `ALBUMS 50 OF 200`: the dropped album left nothing behind.
     - Type `L`, pressing SPACE at each `-- SPACE FOR MORE --`. **Expect:** the last line's number is `M`'s album count, and the dropped album isn't listed.
 42. *(Setup for Adding to a full catalogue)* Using the free byte count `F` from `M`'s summary, add one album that uses between `F` − 4 and `F` bytes, so fewer than 5 are left:
