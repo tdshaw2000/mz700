@@ -365,3 +365,39 @@ Any of these is a result in itself. Record what you saw, reset the emulator if n
 
 - **The load never finds the file.** Note what is on screen. How `TIN` behaves when no record has the name is **unverified**. Try SHIFT+BREAK before resetting, and record whether the program carries on, ends, or hangs. What SHIFT+BREAK does to a running program is also **unverified**.
 - **A hang or crash during a load.** Note which file it was. Only files saved by `W`, and the probe's `PROBEDAT`, should ever be loaded (see "Tape layout" above).
+
+## Loading a built tape
+
+These steps check that a tape built on the host by `tools.albums2mzf` (see `albums.md`) loads with `R`. Each step names the scenario of the `album-tape-builder` spec's "Built tape loads in the catalogue" requirement that it checks. They can run on their own, with the catalogue compiled and started as in steps 1 and 2.
+
+**Whether `R` loads a built tape at all is unverified.** The tape is laid out as `W` saves it, but its name field is padded differently from 4T's, and mz800emu hasn't been seen serving an `.mzf` to a running program's `TIN` (see "Unverified" in `albums.md`).
+
+1. On the host, from the repo root, build the sample and the character set album, and copy both to the emulator folder:
+   ```
+   python3 -m tools.albums2mzf pascal/catalogue/albums/sample.albums --copy-to <emulator folder>
+   python3 -m tools.albums2mzf pascal/catalogue/albums/charset.albums --name CHARSET --copy-to <emulator folder>
+   ```
+   - **Expect:** each prints its four-line report, then `wrote …/MUSICCAT.mzf` and `wrote …/CHARSET.mzf`.
+2. In the catalogue, with `MUSICCAT.mzf` mounted as the tape for playback, type `R`, then press ENTER alone at `FILE NAME (MUSICCAT)?`. *(Load the sample)*
+   - **Expect:** `↓ PLAY`, `Found MUSICCAT`, `Loading`, then `LOADED 2 ALBUMS`, then `> `.
+   - Type `L`. **Expect:** exactly step 22's two lines:
+     ```
+       1 1969 ABBEY ROAD       THE BEATLES
+       2 1973 THE DARK SIDE OF PINK FLOYD
+     ```
+   - Type `S`, then `1`. **Expect:** `ABBEY ROAD (1969)`, `THE BEATLES`, ` 1 COME TOGETHER`, ` 2 SOMETHING`, then `> `.
+   - **Record** whether it loaded. That settles both open questions in the note above.
+3. With `CHARSET.mzf` mounted, type `R`, then `CHARSET`. *(Character set album)*
+   - **Expect:** `Found CHARSET`, `Loading`, then `LOADED 1 ALBUMS`, then `> `.
+   - Type `S`, then `1`. **Expect:** `CHARSET TEST (2026)`, `MZ700`, then the two tracks:
+     ```
+      1 !"#$%&'()*+,-./0123456789:;<=>?
+      2 @ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_
+     ```
+   - **Record** every character that shows as a different glyph from the one above, with its position. Take a screenshot if that's easier. The safe set in `albums.md` is updated from it.
+
+**If the load fails,** record what you saw:
+
+- **`Found` never appears.** The name padding is the first suspect: `TIN` may not match a name padded with `0D` where 4T writes `00` bytes. Try SHIFT+BREAK before resetting, as in "If it goes wrong" above.
+- **A hang, with nothing after `↓ PLAY`.** mz800emu may not serve an `.mzf` to `TIN`. Note what the CMT shows.
+- **`BAD TAPE - CATALOGUE EMPTIED`.** The file loaded but failed the catalogue's checks, which points at the builder's body layout. Keep the `.mzf` for a host-side comparison.

@@ -29,6 +29,10 @@ The converter rejects tabs, `{ }`, non-ASCII characters and lines over 80 charac
 2. `I10,10` + ENTER, paste the unnumbered `.pas` file, then PC SHIFT+ESC to return to `>`. The editor numbers lines 10, 20, …
 3. `C` + ENTER compiles, as above.
 
+### Catalogue tapes from an album list
+
+To build a catalogue tape from albums the owner names, follow the session procedure in `catalogue/albums.md`. It covers the albums file, `python3 -m tools.albums2mzf`, and the gather, confirm and build stages.
+
 ## Confirmed MZ-700 behaviour
 
 Version: **Hisoft Pascal 4T 1.5, MZ-700 build** (from the compile banner).

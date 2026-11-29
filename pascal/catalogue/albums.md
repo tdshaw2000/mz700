@@ -108,3 +108,61 @@ Every error exits with status 1 and writes nothing.
   - a missing `--copy-to` folder
   - an albums file that can't be read, or isn't UTF-8 text
   - a `catalogue.pas` that can't be read, or that lacks one of the limits
+
+## Session procedure
+
+How a Claude session builds a catalogue tape with the owner, one album at a time. Follow it as written.
+
+### Where the working file lives
+
+The owner's real albums file is a working file, kept **outside the repo**, next to their tape saves in the emulator folder (Claude's memory holds the path). Only `sample.albums` and `charset.albums` are committed. Start a new file with a `#` comment line naming the collection. If the owner names an existing file, carry on from its last album.
+
+### 1. Gather
+
+For each album the owner names:
+
+1. **Research it,** through MusicBrainz first (its release group, then the release with the standard track list).
+   - **The year** is the original release year, not a reissue's.
+   - **The track list** is the standard edition's: the original release's, without bonus tracks or a deluxe edition's extras.
+   - **`SOURCE`** holds the MusicBrainz release-group link. Look it up; never make up an ID.
+2. **Ask the owner only when the choice changes what goes on tape:**
+   - the editions' track lists differ in a way that matters (for example, UK and US versions)
+   - two artists share the name
+   - the original year is unclear
+   
+   Otherwise take the defaults above, without asking.
+3. **Fit the text to the MZ-700,** with judgment, not by cutting blindly:
+   - Uppercase everything. Fold accents (`Ö` to `O`, `É` to `E`). Spell out or drop anything outside the safe characters below.
+   - Keep each `NAME`, `ARTIST` and `TRACK` to 32 characters or fewer. Shorten by dropping a leading `THE`, a subtitle or a parenthesised part, or by abbreviating, so that the title stays recognisable. Don't just cut at 32.
+   - For **every** value that differs from the real title in more than case, put a `# was: <real title>` comment line straight **above** the changed line. The comment is UTF-8, so it keeps the accents.
+4. **Show the owner the fitted block,** with its `# was:` lines, and append it to the file only once they agree.
+5. **Run `--check`** on the file and pass on the four report lines.
+6. **If the check fails,** take the block back out at once, so the file always stays buildable. Tell the owner what failed and ask what to do: shorten something, drop tracks, or start a second file (and so a second tape) if the pool is full.
+
+**The safe characters** are the letters `A`–`Z`, the digits, the space and `' & - . , ( ) ! ? / :`. The builder accepts all of codes 32 to 95, but how the rest show on the MZ-700 is **unverified** until the character set album has been loaded (see "Loading a built tape" in `catalogue.md`). This list is updated from that result.
+
+### 2. Confirm
+
+When the owner says the list is complete, show:
+
+- **The whole list,** in `L`'s layout: the album number right-aligned in 3 columns, the year, the name cut or padded to 16 characters, then the artist cut to 13. For example:
+  ```
+    1 1969 ABBEY ROAD       THE BEATLES
+    2 1973 THE DARK SIDE OF PINK FLOYD
+  ```
+- **Every change** the fitting made: each `# was:` line, with the value it stands above.
+- **The final space report** from `--check`.
+
+Wait for the owner to agree the list, or fix it and show it again.
+
+### 3. Build
+
+Once the owner agrees the list:
+
+1. Build with `--copy-to` the emulator folder, and `--name` if the owner wants a name other than `MUSICCAT` (see "Building a tape" above).
+2. Hand over the load steps:
+   - in mz800emu, mount `<NAME>.mzf` as the tape for playback
+   - in the catalogue, type `R`, then press ENTER at `FILE NAME (MUSICCAT)?`, or type the name
+   - expect `Found <NAME>`, `Loading`, then `LOADED n ALBUMS`, with `n` the album count
+   - `R` replaces every album in memory, so save anything unsaved with `W` first
+3. Until the first built tape has been seen to load (see "Unverified" above), say that the load is unverified, and ask the owner to report what the screen shows.
