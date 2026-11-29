@@ -9,7 +9,7 @@ The owner runs `catalogue.md` in the emulator after the PR merges.
 
 ## 1. Tape name and save
 
-- [ ] 1.1 In `catalogue.pas`, add:
+- [x] 1.1 In `catalogue.pas`, add:
   - the `CONST`s: `SAVECOMMAND='W'`, `LOADCOMMAND='R'`, `TAPENAMELENGTH=8`, `DEFAULTTAPENAME='MUSICCAT'`
   - a `TYPE` for the name, `ARRAY[1..TAPENAMELENGTH] OF CHAR`
   - a procedure that asks `FILE NAME (MUSICCAT)?`, with the prompt built from `DEFAULTTAPENAME`, and builds the name, defaulting, cutting or padding it (design decision 2)
@@ -17,7 +17,7 @@ The owner runs `catalogue.md` in the emulator after the PR merges.
   - `W`, which saves with one `TOUT` and shows `SAVED n ALBUMS`
 
   Don't reorder or add to the persistent `VAR`s. Verify: the host-side checks pass, and `ALBUMCOUNT`, `ALBUMYEAR`, `ALBUMSTART`, `POOLUSED` and `TEXTPOOL` are still declared in the same order, with nothing declared between them.
-- [ ] 1.2 In `SHOWHELP` and `RUNCOMMAND`, add the `W` and `R` lines and change the `Q` line to `QUIT (UNSAVED ALBUMS ARE LOST)`. Verify: help gives eight lines, each 39 columns or fewer.
+- [x] 1.2 In `SHOWHELP` and `RUNCOMMAND`, add the `W` and `R` lines and change the `Q` line to `QUIT (UNSAVED ALBUMS ARE LOST)`. Verify: help gives eight lines, each 39 columns or fewer.
 - [ ] 1.3 In `catalogue.md`:
   - add a "Tape layout" note: the save depends on the five persistent variables being declared first and in this order, and only files saved by `W` should be loaded with `R`
   - update the Help and Command prompt steps
