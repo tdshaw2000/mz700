@@ -119,7 +119,7 @@ After the index, `M` SHALL ask `DUMP FROM BYTE?`. A position from 1 to the last 
 - **THEN** the screen shows `NO SUCH BYTE`, no dump appears, and `M` goes on to its next prompt
 
 ### Requirement: Test data generator
-After the dump, `M` SHALL ask `GENERATE HOW MANY?`. A number from 1 to 200 SHALL add that many albums of random content. Generation SHALL stop early when the catalogue is full, and SHALL report how many albums were added. An empty line SHALL skip generating. Any other answer SHALL show `BAD NUMBER`.
+After the dump, `M` SHALL ask `GENERATE HOW MANY?`. A number from 1 to 200 SHALL add that many albums of random content. Generation SHALL stop early at the first album that doesn't fit, or when the catalogue is full, showing `CATALOGUE FULL`, and SHALL report how many albums were added. An empty line SHALL skip generating. Any other answer SHALL show `BAD NUMBER`.
 
 #### Scenario: Random content
 - **WHEN** albums are generated
