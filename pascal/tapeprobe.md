@@ -1,0 +1,71 @@
+# tapeprobe
+
+Checks whether Hisoft Pascal 4T's `TOUT` and `TIN` (manual 2.3.5.8–9) can save and reload the catalogue's whole data block on the MZ-700. It:
+- fills the block from `ALBUMCOUNT` up to the end of `TEXTPOOL` at `FFFF` with a known pattern
+- saves it to tape with `TOUT` as `PROBEDATA`
+- overwrites the block with the pattern's complement
+- loads it back with `TIN`
+- checks every byte against the pattern
+
+**Its limit `CONST`s, `TYPE` block and `VAR` block must match `catalogue/catalogue.pas` exactly,** as in `memprobe`, so the block sits where the catalogue's does.
+
+## Why
+
+The block runs from `B68C` to `FFFF`, so most of it is in `D000`–`FFFF`. That range is either plain RAM or video RAM plus the I/O ports, depending on the bank selected (owner's manual 4.2.1, 4.2.5). The cassette is driven through the 8255 at `E000`–`E003` (owner's manual 4.3.1), so the I/O bank has to be selected while the monitor's tape routines run. Whether 4T's `TOUT` and `TIN` still read and write the RAM underneath is **unverified**. So is whether loading into `FF00`–`FFFF`, which the owner's manual calls the monitor's work area (2.8.1), is safe.
+
+The catalogue can only save to tape the simple way if both work.
+
+## The pattern
+
+Each byte holds the low byte of its own address: `B68C` holds `8C`, `B68D` holds `8D`, and so on. Before the load, every byte is set to 255 minus that value. So a `TIN` that loads nothing gives 18804 bad bytes. A range that went wrong shows up as its first and last bad addresses. A first bad address of `D000` or `FF00` points at the bank or the monitor work area.
+
+The saved `.tmz` can also be checked against the same pattern on the host. That separates a bad save from a bad load. There's no committed tool for this: it's a one-off script that unwraps the `.tmz` the way `tools/tests/tape_fixture.py` does. A host-side tool would come later, test first, if the catalogue needs one.
+
+## Getting it into 4T
+
+Load Hisoft Pascal 4T in mz800emu (MZ-700 mode), pressing ENTER at all three loader prompts (see `pascal/CLAUDE.md`), and get to the editor's `>` prompt. Then use **either** route.
+
+### Option A: load the `.mzf` (recommended)
+
+1. On the host, from the repo root, build the tape file and copy it to the emulator folder:
+   ```
+   python3 -m tools.pas2mzf pascal/tapeprobe.pas --copy-to <emulator folder>
+   ```
+   This writes `pascal/build/TAPEPROBE.mzf` and copies it into `<emulator folder>`.
+2. In mz800emu, mount `TAPEPROBE.mzf` as the tape.
+3. In 4T: `D1,32767` to clear any existing text, then `G,,TAPEPROBE`.
+4. `L1,32767`.
+   - **Expect:** 102 lines, numbered 1 to 102.
+
+### Option B: paste
+
+1. In 4T: `D1,32767` to clear any existing text. `L1,32767` should then list nothing.
+2. `I10,10` + ENTER, paste `tapeprobe.pas`, then PC SHIFT+ESC to return to `>`.
+3. `L1,32767`.
+   - **Expect:** 102 lines, numbered 10 to 1020.
+
+## Manual test
+
+1. `C` + ENTER to compile.
+   - **Expect:** the compile listing, no `*ERROR*`, `End Address: …`, then `Run?`
+   - **Record** any `*ERROR*`. A compile error on the `TOUT` or `TIN` line would mean this build's versions differ from the CPC manual's, as with `RANDOM`.
+2. Press `Y`.
+   - **Expect:** `TAPE PROBE: ADDR (HEX) SIZE`, then `BLOCK B68C 18804`. There's a pause while the block is filled, a byte at a time. Then `READY TO SAVE PROBEDATA` and `PRESS A KEY`.
+   - **Record** the `BLOCK` line if it differs.
+3. Get the emulator's tape (CMT) ready to record, then press a key.
+   - **Expect:** the save runs. The monitor's tape routines may show `↓ RECORD.PLAY` and wait for the deck, as they do for the monitor's `S` command (owner's manual 5.2.5). Whether 4T adds a message such as `WRITING` is up to 4T. Both are **unverified**, so record what appears. Then `SAVED`, another pause while the block is overwritten, `MOUNT THE SAVED TAPE` and `PRESS A KEY`.
+   - **Record** the name of the `.tmz` the save created.
+4. Mount that `.tmz` for playback, then press a key.
+   - **Expect:** `LOADING`, then possibly the monitor's `↓ PLAY` prompt (**unverified**, record it), the load, then `LOADED`, then a pause while every byte is checked.
+5. Read the result.
+   - **Expect:** `TAPE OK`, then one empty line and the editor's `>`, or `Run?`. If `Run?` appears, press any key other than `Y`.
+   - Otherwise, **record** the three lines exactly: `FIRST BAD xxxx`, `LAST BAD xxxx` and `BAD BYTES n`.
+6. Tell Claude the `.tmz` file name, so the saved bytes can be checked against the pattern on the host. The file stays in the emulator folder, not the repo.
+
+### If it goes wrong
+
+Any of these is a result in itself. Record what you saw, reset the emulator, and report it:
+
+- **A hang or crash during the save or load.** Note whether `SAVED` or `LOADED` appeared. A crash during the load would suggest it overwrote the monitor's work area at `FF00`–`FFFF`.
+- **Garbage on screen during the load.** That suggests `TIN` wrote into video RAM at `D000`+.
+- **The load never finds the file.** Note what is on screen. How `TIN` behaves when the name doesn't match is **unverified**. The monitor's tape routines are aborted with SHIFT+BREAK (owner's manual 5.2.5). Try that before resetting, and record whether the program carries on, ends, or hangs.
