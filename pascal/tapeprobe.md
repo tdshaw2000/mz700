@@ -19,7 +19,7 @@ The catalogue can only save to tape the simple way if both work.
 
 Each byte holds the low byte of its own address: `B68C` holds `8C`, `B68D` holds `8D`, and so on. Before the load, every byte is set to 255 minus that value. So a `TIN` that loads nothing gives 18804 bad bytes. A range that went wrong shows up as its first and last bad addresses. A first bad address of `D000` or `FF00` points at the bank or the monitor work area.
 
-The host can also check the saved `.tmz` against the same pattern. That separates a bad save from a bad load.
+The saved `.tmz` can also be checked against the same pattern on the host. That separates a bad save from a bad load. There's no committed tool for this: it's a one-off script that unwraps the `.tmz` the way `tools/tests/tape_fixture.py` does. A host-side tool would come later, test first, if the catalogue needs one.
 
 ## Getting it into 4T
 
@@ -53,10 +53,10 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode), pressing ENTER at all three loa
    - **Expect:** `TAPE PROBE: ADDR (HEX) SIZE`, then `BLOCK B68C 18804`. There's a pause while the block is filled, a byte at a time. Then `READY TO SAVE PROBEDATA` and `PRESS A KEY`.
    - **Record** the `BLOCK` line if it differs.
 3. Get the emulator's tape (CMT) ready to record, then press a key.
-   - **Expect:** the save runs. Any message 4T or the monitor shows during it is **unverified**, so record it. Then `SAVED`, another pause while the block is overwritten, `MOUNT THE SAVED TAPE` and `PRESS A KEY`.
+   - **Expect:** the save runs. The monitor's tape routines may show `↓ RECORD.PLAY` and wait for the deck, as they do for the monitor's `S` command (owner's manual 5.2.5). Whether 4T adds a message such as `WRITING` is up to 4T. Both are **unverified**, so record what appears. Then `SAVED`, another pause while the block is overwritten, `MOUNT THE SAVED TAPE` and `PRESS A KEY`.
    - **Record** the name of the `.tmz` the save created.
 4. Mount that `.tmz` for playback, then press a key.
-   - **Expect:** `LOADING`, the load, then `LOADED`, then a pause while every byte is checked.
+   - **Expect:** `LOADING`, then possibly the monitor's `↓ PLAY` prompt (**unverified**, record it), the load, then `LOADED`, then a pause while every byte is checked.
 5. Read the result.
    - **Expect:** `TAPE OK`, then one empty line and the editor's `>`, or `Run?`. If `Run?` appears, press any key other than `Y`.
    - Otherwise, **record** the three lines exactly: `FIRST BAD xxxx`, `LAST BAD xxxx` and `BAD BYTES n`.
@@ -68,4 +68,4 @@ Any of these is a result in itself. Record what you saw, reset the emulator, and
 
 - **A hang or crash during the save or load.** Note whether `SAVED` or `LOADED` appeared. A crash during the load would suggest it overwrote the monitor's work area at `FF00`–`FFFF`.
 - **Garbage on screen during the load.** That suggests `TIN` wrote into video RAM at `D000`+.
-- **The load never finds the file.** Note what is on screen. How `TIN` behaves when the name doesn't match is **unverified**.
+- **The load never finds the file.** Note what is on screen. How `TIN` behaves when the name doesn't match is **unverified**. The monitor's tape routines are aborted with SHIFT+BREAK (owner's manual 5.2.5). Try that before resetting, and record whether the program carries on, ends, or hangs.
