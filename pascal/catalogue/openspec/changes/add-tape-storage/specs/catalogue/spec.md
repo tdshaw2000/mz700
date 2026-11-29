@@ -31,6 +31,32 @@ The `Q` command SHALL print `GOODBYE` on its own line and then end the program. 
 - **WHEN** the user types `Q` and ENTER
 - **THEN** the screen shows `GOODBYE`, then 4T returns to its editor `>`, possibly via `Run?`
 
+### Requirement: Paging
+Output that would run past 22 lines SHALL pause after each 22 lines with `-- SPACE FOR MORE --`. SPACE SHALL show the next page, without ENTER. Any other key SHALL stop the output and return to the `>` prompt, except within `M`, where it SHALL end only the current section and `M` SHALL go on to its next prompt. A single press of SPACE, even held for a moment, SHALL turn one page.
+
+#### Scenario: Next page on SPACE
+- **WHEN** there are 30 albums and the user types `L`
+- **THEN** 22 lines appear, then `-- SPACE FOR MORE --`. After pressing SPACE once, the remaining 8 lines appear, then the `>` prompt.
+
+#### Scenario: Exactly one page has no pause
+- **WHEN** there are exactly 22 albums and the user types `L`
+- **THEN** 22 lines appear, then the `>` prompt, with no `-- SPACE FOR MORE --`
+
+#### Scenario: Held SPACE turns one page
+- **WHEN** the pool holds more than 352 bytes, so its dump runs past two pages, the user types `M`, answers `DUMP FROM BYTE?` with `1`, and holds SPACE for about a second at the dump's first pause
+- **THEN** only the next page appears, and the dump pauses again with `-- SPACE FOR MORE --`
+
+#### Scenario: Stop on another key
+- **WHEN** the listing shows `-- SPACE FOR MORE --` and the user presses `Q`
+- **THEN** the listing stops and the `>` prompt appears
+
+### Requirement: Memory summary
+The `M` command SHALL first show where the text pool and index sit in memory (in hex), how many pool bytes are used and free out of the total, and how many albums there are out of the maximum. It SHALL then show the index, paged: one line per album with its number, its start position in the pool, its year and its byte count.
+
+#### Scenario: Summary and index
+- **WHEN** album 1 is `ABBEY ROAD` by `THE BEATLES` (1969) with tracks `COME TOGETHER` and `SOMETHING`, and the user types `M`
+- **THEN** the summary shows 48 pool bytes used, 14452 free, and 1 album, and the index shows album 1 starting at 1, year 1969, 48 bytes
+
 ## ADDED Requirements
 
 ### Requirement: Tape file name

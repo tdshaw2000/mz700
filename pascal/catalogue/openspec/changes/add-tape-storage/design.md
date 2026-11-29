@@ -63,6 +63,15 @@ On failure, `ALBUMCOUNT` and `POOLUSED` are set to 0. That's all it takes to emp
 
 **5. No confirmation before `R` replaces the albums** (owner's choice). The help and the spec say so.
 
+**6. `POOLSIZE` drops from 18000 to 14500, in the same change.** Review of the first implementation found that the stack-headroom risk below was certain, not just possible:
+- Inside 4T the source text sits in memory below the code. The tape commands add 1685 bytes of tokenised text (measured with `pas2mzf`), plus about 1180 bytes of code. That's estimated from earlier builds, which have 0.70 bytes of code per byte of text.
+- That puts the End Address near `BC18`, past the lowest global at `B665`.
+- A 14500-byte pool moves every global up 3500 bytes: `ALBUMCOUNT` to `C438`, `TEXTPOOL` to `C75C`, and the lowest global to `C411`. That leaves an estimated 2041 bytes of stack, against the 1406 known to work.
+- The figures in "Context" above are the 18000-byte ones. The block offsets don't change.
+- **The manual test changes with it.** At 14500 the generator fills the pool at 40 albums, so `L` can't reach a second pause. The Held SPACE scenario moves to `M`'s pool dump, and Stop on another key uses `L`'s first pause. The Memory summary figure becomes 14452 free.
+- **`PROBEDAT` must be saved again** by the updated tape probe (15304 bytes from `C438`) before the bad-tape step. The old 18804-byte file would overrun `FFFF`.
+- **Reversible:** once the real End Address is measured, `POOLSIZE` can rise again as far as the headroom allows. That needs only the `CONST`, the two probes and the figures in the docs. No catalogue tapes exist yet.
+
 ## Risks / Trade-offs
 
 - **A tape bigger than the block** (`TIN` trusts the size on the tape) → it would load past `FFFF` and wrap into low memory, which probably crashes the machine. *Mitigation:* none in code. `catalogue.md` warns that only `R` files made by `W` should be loaded. It isn't worth adding a format with its own header for this.

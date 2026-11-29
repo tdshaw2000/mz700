@@ -42,7 +42,7 @@ The owner runs `catalogue.md` in the emulator after the PR merges.
   - the trampoline detail in `pascal/CLAUDE.md` should say: stubs at `1320`–`134F`, a shared body at `1354`, which sets `SP=10F0` before `OUT (E3)`
 
   Verify: every figure names its commit.
-- [ ] 3.2 Do this only if `POOLSIZE` had to be lowered: make `memprobe.pas` and `tapeprobe.pas` mirror the new `CONST`, and update their `.md` files' expected addresses and sizes. Verify: the declaration blocks match `catalogue.pas` exactly.
+- [x] 3.2 Do this only if `POOLSIZE` had to be lowered: make `memprobe.pas` and `tapeprobe.pas` mirror the new `CONST`, and update their `.md` files' expected addresses and sizes. Verify: the declaration blocks match `catalogue.pas` exactly.
 
 ## Workflow follow-up
 
