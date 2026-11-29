@@ -34,7 +34,7 @@
 
 ## 5. Record the results
 
-- [ ] 5.1 After the owner's runs, update `pascal/CLAUDE.md`'s memory map with the new End Address and probe figures, and record any findings: `:2:H`, the held-key repeat, `RANDOM(0)` failing with error 2 on the MZ-700 build (#29), the symbol table. Fold in the carry-overs from #23 round 3:
+- [x] 5.1 After the owner's runs, update `pascal/CLAUDE.md`'s memory map with the new End Address and probe figures, and record any findings: `:2:H`, the held-key repeat, `RANDOM(0)` failing with error 2 on the MZ-700 build (#29), the symbol table. Fold in the carry-overs from #23 round 3:
   - narrow the `C-` finding to what was tested
   - give `INCH` its own "From the key probe" subsection
   - add the missing full stop after *Confirmed*

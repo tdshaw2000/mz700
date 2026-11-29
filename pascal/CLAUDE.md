@@ -35,11 +35,20 @@ Version: **Hisoft Pascal 4T 1.5, MZ-700 build** (from the compile banner).
 
 - **The loader asks three questions:** RAM top, RAM top for `T`, and the symbol table size. We press ENTER at all three to accept the defaults, and every measurement here assumes that. The default values themselves are **unverified**.
 - **PC SHIFT+ESC** in mz800emu leaves `I` mode and returns to `>`. Its other ESC uses (aborting an `L` listing or a run) are **unverified**, as is which MZ-700 key it maps to.
-- `D1,32767` deletes every line, giving an empty buffer (`L` then lists nothing).
+- `D1,32767` deletes every line, giving an empty buffer (`L` then lists nothing). Once, it left lines it couldn't reach: see "Lines that `L` and `D` can't reach" below.
 - `I n,m` auto-numbers from `n` in steps of `m`, as the manual describes.
 - **Commands reuse the last arguments given to any command** (manual section 4.1). Always write arguments out in full. For example, bare `I` after `D1,32767` starts at line 1 with step 32767, then leaves insert mode after one line. Bare `P` silently does nothing. *(Confirmed.)*
 - `P1,32767,NAME` saves the whole text to tape as an MZF record. The type byte is `B0` and the load address is the text-buffer start (`62B0` here). The body is one record per line: line number (2 bytes, little-endian), leading-space count, text with reserved words as single-byte tokens, `0D`. The text ends with `00 00`. *(Confirmed from three reference saves. All 35 reserved-word tokens are known; see `tools/hisoft_text.py`.)*
 - The compile listing matches the manual's format, `addr line text`, and ends with `End Address: xxxx`.
+
+### From the key probe (`keyprobe.pas`)
+
+*Confirmed* unless marked otherwise.
+
+- **Single-key input with `INCH` works:** it returns each key's code as soon as the key is pressed, without waiting for ENTER.
+  - **The codes:** SPACE 32, `A` 65, `1` 49, `Q` 81, which is standard ASCII. **ENTER gives 102**, not 13 (why isn't known). Through `READLN`/`READ`, ENTER still ends the line and sets `EOLN`.
+  - **No key gives `CHR(0)`, and a held key reads continuously.** This was seen in the catalogue's paging at `d289583`. The page wait reads a key, then waits for `INCH` to return `CHR(0)`. With SPACE held down, nothing happened until it was released, then exactly one page turned. So `INCH` returns `CHR(0)` once no key is down (manual 2.3.2.2). It returns the key on every call while the key is held, with no `CHR(0)` gaps, so waiting for `CHR(0)` reliably detects the release. The key probe alone couldn't show this, because it prints nothing for `CHR(0)`.
+  - **`C-` made no difference in the key probe.** In its tight `REPEAT` loop of `INCH` calls, no presses were missed with or without `(*$C-*)`. The manual pairs `INCH` with `C-` (3.2). Whether the default `C+` takes keypresses away in other kinds of program, such as one doing long computation between `INCH` calls, is **unverified**. The catalogue's paging uses `INCH` under `C+` and works.
 
 ### From the catalogue program (`catalogue/`)
 
@@ -50,10 +59,11 @@ Version: **Hisoft Pascal 4T 1.5, MZ-700 build** (from the compile banner).
 - **Reserved words inside string literals print exactly as written,** even though the editor stores them as tokens. This was confirmed with the catalogue strings `'H FOR HELP'` and `'UNKNOWN COMMAND - H FOR HELP'`, which contain `FOR`. The source now builds these as `HELPCOMMAND` followed by `' FOR HELP'`, and the `FOR` is still tokenised.
 - **Integers:** hand-parsing digits with a length check keeps input such as `99999` from triggering 4T's overflow check.
 - **Keys pressed while the program is printing are dropped.** They aren't shown, don't pause the run, and aren't kept for the next `READ`. Seen during a 4-line and then a 10-line `L` listing. This differs from the CPC manual, which says a key pauses the run (0.5), checked at the start of every loop, procedure and function under the default compiler option `C+` (3.2). So you can't type ahead: wait for the prompt before typing. Whether ESC can still abort a running program is **unverified**.
-- **Single-key input with `INCH` works,** from `keyprobe.pas`: it returns each key's code as soon as the key is pressed, without waiting for ENTER. *Confirmed* That it returns `CHR(0)` when no key is down comes from the manual (2.3.2.2); the probe prints nothing for `CHR(0)`, so it can't show it.
-  - **The codes:** SPACE 32, `A` 65, `1` 49, `Q` 81, which is standard ASCII. **ENTER gives 102**, not 13 (why isn't known). Through `READLN`/`READ`, ENTER still ends the line and sets `EOLN`.
-  - **A held key repeats:** holding a key gives repeated codes. Code that waits for one key should then wait for `CHR(0)` (key released) before going on. Whether `INCH` returns the key continuously while it's held, or repeats with `CHR(0)` gaps like typing auto-repeat, is **unverified**. With gaps, waiting for `CHR(0)` wouldn't reliably detect the release. The catalogue's paging will test it.
-  - **`C-` isn't needed:** the probe behaved the same with and without `(*$C-*)`. The manual pairs `INCH` with `C-` (3.2), but on the MZ-700 the default `C+` doesn't take keypresses away from it.
+- **4T checks for room when a program starts.** With the globals reaching below the End Address, the run stops at once with `Out of RAM at PC=90CF` and returns cleanly to the editor, with nothing overwritten. Seen with the catalogue at `8d8e90f`, End Address `B0E7`, when a 20000-byte pool put the globals down to `AE95`. What exactly 4T compares, and how much stack headroom it insists on, are **unverified**.
+- **`RANDOM(0)` doesn't compile on the MZ-700 build.** It gives error 2 ("Semi-colon expected", manual Appendix 1) just after `RANDOM`. That suggests this build's `RANDOM` takes no parameter, unlike the CPC manual's `RANDOM(X)` (2.3.6.1). What it returns is **unverified**. The catalogue now uses its own seeded generator instead (#29).
+- **`WRITE(I:2:H)` prints exactly 2 hex digits,** with a leading zero (`0A`), as manual 2.3.1 says. Seen in the catalogue's `M` dump at `d289583`.
+- **`WRITE(I:1)` adds no trailing space** when the number is wider than 1 column: `BYTES USED 48 FREE 17952 OF 18000` at `d289583`. A literal reading of manual 2.3.1 suggests a trailing space, but this build doesn't add one.
+- **Lines that `L` and `D` can't reach.** After an `I10,10` paste of the 498-line catalogue, `L1,32767` listed only the first 376 lines. The compiler still saw the rest, and reported an error at line 383. `D1,32767` didn't delete those lines either: a later `G` put the 122 leftover lines in front of the new text, renumbered from 1. Reloading 4T cleared them. The cause is **unknown**. One possibility is line numbers past 32767 from the paste. Until it's understood, reload 4T before loading a new version, and check that `L1,32767` shows the expected line count.
 - **After a run ends, 4T sometimes skips `Run?`.** The catalogue (ending at `Q`) and `memprobe` both return straight to the editor's `>` with no `Run?` on screen. In both, the program's last output is followed by one empty line, then `>`. The owner's screenshots show it for both programs, and again for the catalogue after it gained its `GOODBYE` exit message. `hello` does show `Run?` again, as the CPC manual says (0.0.2). *Confirmed* when `hello.md`'s manual test was run, before the catalogue. The cause is **unknown**. Until it's understood, write manual tests to accept a bare `>` after a program ends.
 - **Memory:** see the memory map below.
 
@@ -69,16 +79,17 @@ Measured with the loader defaults. Each entry gives its source:
 | below `62B0` | the monitor work area and 4T itself (editor, compiler, runtimes). The monitor ROM is at `0000`–`0FFF` and its work area at `1000`–`11FF` (owner's manual 4.2.1). | documented; 4T's own layout **unverified** |
 | `62B0` up to the End Address | the program's source text, then its compiled code | *Confirmed* (`62B0` from tape saves and `X`) |
 | End Address up to the stack | free | see below |
-| stack | a local in a procedure called from the main program sits 8 bytes below the lowest global, in all three probe runs (`F4C8`, `9816`, `CBF6`). That it grows down from there is inferred. | *Confirmed* position; growth inferred |
-| globals up to `FFFF` | allocated from `FFFF` downwards in declaration order, with no gaps (Hisoft manual A3.2) | *Confirmed* in three probe runs |
+| stack | a local in a procedure called from the main program sits 8 bytes below the lowest global, in all four probe runs (`F4C8`, `9816`, `CBF6`, `B65D`). That it grows down from there is inferred. | *Confirmed* position; growth inferred |
+| globals up to `FFFF` | allocated from `FFFF` downwards in declaration order, with no gaps (Hisoft manual A3.2) | *Confirmed* in four probe runs |
 
-**Probe runs.** Every run's addresses matched the prediction. The later two also passed both RAM-check passes.
+**Probe runs.** Every run's addresses matched the prediction. The later three also passed both RAM-check passes. Until the packed layout, the data was one `COLLECTION` record. Since then it's the pool, index and other globals, from the lowest global `QUITTING` up to `FFFF`.
 
-| At | Limits (text/tracks/albums) | `COLLECTION` | RAM check |
+| At | Limits (text/tracks/albums) | Data area | RAM check |
 |---|---|---|---|
 | `2111243` | 20/12/10 | `F4E6`, 2842 bytes | (none yet) |
 | `8c231d1` | 30/20/40 | `983E`, 26562 bytes | both passes `RAM OK` over `983E`–`FFFF` |
 | `3265686` | 30/20/20, the catalogue's | `CC1E`, 13282 bytes | both passes `RAM OK` over `CC1E`–`FFFF` |
+| `d289583` | packed: 32/40/200, 18000-byte pool | `B665`, 18843 bytes (`TEXTPOOL` `B9B0`, `ALBUMSTART` `B81E`) | both passes `RAM OK` over `B665`–`FFFF`. `memprobe`'s own End Address is `767F`. |
 
 - **`D000`–`FFFF` is ordinary RAM while a 4T program runs.** *Confirmed* (the effect), with the hardware mechanism *documented*.
   - **The mechanism, documented:** that range holds either video RAM (`D000`–`DFFF`) plus the keyboard and timer ports (`E000`–`E008`), or 12 KB of plain D-RAM underneath. `OUT ($E1)` selects the RAM and `OUT ($E3)` selects video RAM and I/O (owner's manual 4.2.1, 4.2.5). Sharp's BASIC runs with the RAM selected and switches to video RAM only to display (4.2.3).
@@ -90,15 +101,17 @@ Measured with the loader defaults. Each entry gives its source:
 - **The default RAM top is `FFFF`.** The globals end exactly there. *Confirmed*
 - **The End Address is read as the first free byte,** so source text plus code take End Address − `62B0` bytes. If it's actually the last used byte, every figure here is one byte off. **Unverified**
 - **Catalogue `End Address`:** *Confirmed*
+  - `B0E7` at `8d8e90f` (packed storage, paging and `M`, 512 lines): 20023 bytes of source text plus code. The design had estimated about `9900`. The same at `d289583`, where only `POOLSIZE` changed.
   - `8661` at `6700b1f`: 226 lines, after the `GOODBYE` exit message. That's 78 bytes more than `8613`, for two source lines, the string and a `WRITELN`.
   - `8613` at `3265686`, after the limits rose to 30/20/20. Unchanged, because only constants changed and the data lives with the globals, not the code.
   - `8613` at `be60833`: 224 lines, 9059 bytes of source text plus code.
   - `8591` at `6e67dce`, before the tidy-up. The help text built from the command constants and the `ALBUMNUMBERDIGITS` rename together added 130 bytes, of source text and code combined.
-- **The catalogue's globals are assumed to sit where the probe's do,** since the two share their limit `CONST`s, `TYPE` and `VAR` blocks. Not measured directly, so **unverified**. The catalogue's full 20-album manual test, which reads every album back correctly, is consistent with it.
-- **Free space inside 4T,** between the catalogue's End Address `8661` and RAM top `FFFF`, is 31135 bytes, for globals plus stack.
-  - The catalogue's 13282 bytes of data leave 17813 bytes, from `8661` up to its stack at `CBF6`.
-  - The 40-album layout would leave about 4.4 KB. That memory was RAM-checked. More than about 23 albums would need a paged `L`. That limit is inferred from the 25-row screen, not seen.
+- **The catalogue's globals sit where the probe's do.** The two share their limit `CONST`s, `TYPE` and `VAR` blocks. At `d289583` the catalogue's own `M` showed `POOL AT B9B0  INDEX AT B81E`, the same as the probe's `TEXTPOOL` and `ALBUMSTART`, although its code ends at `B0E7` and the probe's at `767F`. So the code size doesn't move the globals. *Confirmed*
+- **Free space inside 4T,** between the catalogue's End Address `B0E7` and RAM top `FFFF`, is 20249 bytes, for globals plus stack (at `d289583`).
+  - The packed layout's 18843 bytes of data (an 18000-byte pool) leave 1406 bytes, from `B0E7` up to the lowest global at `B665`. The full manual test, including filling the pool and every `M` section, ran without `Out of RAM`.
+  - The pool was planned at 20000 bytes and lowered to 18000 once `B0E7` was measured (#30). A bigger pool needs smaller code, or the standalone build.
   - How much stack the catalogue needs hasn't been measured. **Unverified**
+  - Before packed storage, at `6700b1f`, the End Address was `8661`, leaving 31135 bytes.
 - **Standalone (compiled with `T`):** the catalogue at `6700b1f` translates to a tape file of 9029 bytes, runtimes plus code, loading and executing at `1200`. It ends at `3545`. *Confirmed* from the file's header. 4T and the source text are gone. Assuming the globals still start at `FFFF` (see below), that leaves 51899 bytes up to `FFFF` for globals plus stack, 20764 more than inside 4T. With the catalogue's 13282 bytes of data in place, 38577 bytes are left, from `3545` up to its stack at `CBF6`.
   - The globals are assumed to start at `FFFF` as inside 4T: the manual (4.2.5) says the Translate stack defaults to the RAM top answered at load, which on this build is probably the loader's separate "RAM top for `T`" question. Its default value is **unverified**, though the standalone catalogue added, listed and showed albums correctly. A translated `memprobe` would settle it.
   - When the standalone catalogue ends (the only translated program tried so far), the machine resets to the monitor's `*` prompt by itself. The program's final output (the catalogue's `GOODBYE`) is readable before the reset. *Confirmed*
