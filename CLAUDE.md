@@ -24,7 +24,7 @@ Within a language dir:
 - Programs: single-file programs sit flat in the language dir. Multi-file programs get their own subdir. The language's `CLAUDE.md` says which applies.
 - Each program has a sibling `<name>.md` with its description and manual test steps.
 
-Machine-wide reference material lives in a top-level `docs/` (committed). For example, `docs/Sharp_MZ-700_Owners_Manual_OCR.pdf` is the Sharp owner's manual: its Section 4 covers the memory map, bank switching and memory-mapped I/O. It has a text layer, so it can be searched (`pdftotext`). `docs/mz700-keyboard.gif` is the MZ-700 keyboard layout, showing each key's normal, shifted and GRAPH characters.
+Machine-wide reference material lives in a top-level `docs/` (committed). For example, `docs/Sharp_MZ-700_Owners_Manual_OCR.pdf` is the Sharp owner's manual: its Section 4 covers the memory map, bank switching and memory-mapped I/O. It has a text layer, so it can be searched (`pdftotext`). `docs/mz700-keyboard.gif` is the MZ-700 keyboard layout, showing each key's normal, shifted and GRAPH characters. It comes from <https://www.sharpmz.net/mz-700/usekbd.htm>.
 
 Third-party binaries (e.g. the Hisoft Pascal 4T `.mzf`) are kept outside the repo.
 
