@@ -189,7 +189,7 @@ There are now exactly two albums.
 
 ### Using `M` to add test albums
 
-The paging and pool-full steps add albums with the test-data generator under `M`. `M` shows its summary and the index, then asks `DUMP FROM BYTE?` and `GENERATE HOW MANY?`. Once the catalogue holds more than a page of albums, the index pauses with `-- SPACE FOR MORE --`: press `Q` to skip the rest of it. Press ENTER alone at `DUMP FROM BYTE?` to skip the dump, and at `GENERATE HOW MANY?` to skip generating. Generated names are random letters and aren't meant to be readable. The generator starts from the same seed every time the program runs, so the generated albums, and the counts below, are the same on every run. They were worked out on the host with a model of the generator.
+The paging and pool-full steps add albums with the test-data generator under `M`. `M` shows its summary and the index, then asks `DUMP FROM BYTE?` and `GENERATE HOW MANY?`. Once the catalogue holds more than a page of albums, the index pauses with `-- SPACE FOR MORE --`: press `Q` to skip the rest of it. Press ENTER alone at `DUMP FROM BYTE?` to skip the dump, and at `GENERATE HOW MANY?` to skip generating. Generated names are random letters and aren't meant to be readable. The generator starts from the same seed every time the program runs, so the generated albums, and the counts below, are the same on every run. They were worked out on the host with a model of the generator, so any change to `NEXTRANDOM`, `RANDOMSEED`, the generator's ranges or the order it draws numbers in means working them out again.
 
 ### Paging
 
