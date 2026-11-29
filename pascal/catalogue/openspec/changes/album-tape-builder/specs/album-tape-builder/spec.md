@@ -146,6 +146,13 @@ The tape image SHALL be one MZF record, laid out as the catalogue's `W` saves.
 - **WHEN** the sample file is built
 - **THEN** its header has the same type, size, load address and exec address as the owner's `W` save of the same two albums (`cat_test_002.tmz`), and its body matches that save byte for byte, except in the unused year and start slots
 
+### Requirement: Pool layout
+The pool SHALL hold the albums in file order, with no gaps. Each album SHALL be laid out as its name, its artist, one byte holding its track count, then its tracks. Each text field SHALL be one length byte followed by its characters. Each album's start position SHALL be the position of its name's length byte, counting from 1.
+
+#### Scenario: Sample pool
+- **WHEN** the sample file is built
+- **THEN** the start positions are 1 and 49, and the pool begins with byte 10 (the length of `ABBEY ROAD`), then `ABBEY ROAD`
+
 ### Requirement: Output file
 Without `--check`, the builder SHALL write the tape image to `pascal/catalogue/build/<NAME>.mzf`, whatever folder the albums file is in, and only once the whole file has passed its checks. With `--copy-to DIR`, it SHALL also copy the file into `DIR`, which must already exist.
 

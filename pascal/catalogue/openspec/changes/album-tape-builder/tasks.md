@@ -60,8 +60,10 @@ Test changes and production changes go in separate commits. Existing tests are n
   - `SOURCE` lines removed: the output is identical
   - `pascal/catalogue/albums/charset.albums` builds
 
-  Tests that write files use a temporary build folder, so they never touch the real `build/`.
-- [ ] 3.2 Add `pascal/catalogue/albums/charset.albums` (design decision 9). Verify: every code from 32 to 95 appears in it exactly once, checked with a `python3 -c` count.
+  Tests that write files pass a temporary build folder to `main()`, so they never touch the real `build/` (design decision 8).
+- [ ] 3.2 Add `pascal/catalogue/albums/charset.albums` (design decision 9). Verify, with a `python3 -c` check on the parsed album:
+  - the two `TRACK` values, joined, are exactly the characters for codes 33 to 95, in order
+  - the `NAME` holds the space (code 32)
 - [ ] 3.3 Implement `main()` (design decision 8). Verify: the full test run is green, and `python3 -m tools.albums2mzf pascal/catalogue/albums/sample.albums --check` prints the spec's four lines.
 - [ ] 3.4 Add a "Building a tape" section to `albums.md`: the command, `--check`, `--name`, `--copy-to`, where the output goes, and what each error means. Verify: every command in it runs as written.
 
