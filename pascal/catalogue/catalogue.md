@@ -144,6 +144,8 @@ The paging and pool-full steps add albums with the test-data generator under `M`
 
 ### Paging
 
+In these steps and step 19, if a listing stops at its first `-- SPACE FOR MORE --` without a key being pressed, record it as a finding. It would mean the ENTER that started the command was still held when the pause came, and was read as "stop". The fix is for the pause to wait for every key to be released before reading one.
+
 24. *(Setup for Exactly one page has no pause)* Type `M`, skip the dump, and answer `18` at `GENERATE HOW MANY?`.
     - **Expect:** `GENERATED 18`, then `> `. There are now 22 albums.
 25. Type `L`. *(Exactly one page has no pause)*
