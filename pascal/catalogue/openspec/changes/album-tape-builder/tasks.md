@@ -28,8 +28,8 @@ Test changes and production changes go in separate commits. Existing tests are n
 
 ## 2. Catalogue limits, checks and the tape body (`tools/catalogue_tape.py`)
 
-- [ ] 2.1 Copy the owner's `cat_test_002.tmz` unmodified from the emulator's data folder into `tools/tests/fixtures/`. Add `pascal/catalogue/albums/sample.albums` with its two albums (design decision 9). Verify: `cmp` against the original is silent, and the new files are named before `git add`.
-- [ ] 2.2 Write tests against stubs that return wrong placeholders, for the following. Verify: red with assertion failures only.
+- [x] 2.1 Copy the owner's `cat_test_002.tmz` unmodified from the emulator's data folder into `tools/tests/fixtures/`. Add `pascal/catalogue/albums/sample.albums` with its two albums (design decision 9). Verify: `cmp` against the original is silent, and the new files are named before `git add`.
+- [x] 2.2 Write tests against stubs that return wrong placeholders, for the following. Verify: red with assertion failures only.
   - **Limits read from `catalogue.pas`:**
     - all nine values from the real file
     - the `CHR(95)` and `' '` forms
@@ -45,11 +45,11 @@ Test changes and production changes go in separate commits. Existing tests are n
     - it matches the fixture's body byte for byte, except the unused year and start slots
     - the unused slots are zero
     - the header's type, size, load address and exec address match the fixture's
-- [ ] 2.3 Implement `read_limits`, `check`, the report, the load address and the body (design decisions 3, 4, 6, 7). Verify: the full test run is green.
+- [x] 2.3 Implement `read_limits`, `check`, the report, the load address and the body (design decisions 3, 4, 6, 7). Verify: the full test run is green.
 
 ## 3. Command line (`tools/albums2mzf.py`)
 
-- [ ] 3.1 Write `tools/tests/test_albums2mzf.py` against a stub `main()` that returns 0 and does nothing. Verify: red with assertion failures only. It covers:
+- [x] 3.1 Write `tools/tests/test_albums2mzf.py` against a stub `main()` that returns 0 and does nothing. Verify: red with assertion failures only. It covers:
   - `--check` on the sample: the report goes to stdout, exit status 0, and no file is written
   - a build: `pascal/catalogue/build/MUSICCAT.mzf` is written, and its bytes equal the record from group 2
   - `--name ROCK`
@@ -61,11 +61,11 @@ Test changes and production changes go in separate commits. Existing tests are n
   - `pascal/catalogue/albums/charset.albums` builds
 
   Tests that write files pass a temporary build folder to `main()`, so they never touch the real `build/` (design decision 8).
-- [ ] 3.2 Add `pascal/catalogue/albums/charset.albums` (design decision 9). Verify, with a `python3 -c` check on the parsed album:
+- [x] 3.2 Add `pascal/catalogue/albums/charset.albums` (design decision 9). Verify, with a `python3 -c` check on the parsed album:
   - the two `TRACK` values, joined, are exactly the characters for codes 33 to 95, in order
   - the `NAME` holds the space (code 32)
-- [ ] 3.3 Implement `main()` (design decision 8). Verify: the full test run is green, and `python3 -m tools.albums2mzf pascal/catalogue/albums/sample.albums --check` prints the spec's four lines.
-- [ ] 3.4 Add a "Building a tape" section to `albums.md`: the command, `--check`, `--name`, `--copy-to`, where the output goes, and what each error means. Verify: every command in it runs as written.
+- [x] 3.3 Implement `main()` (design decision 8). Verify: the full test run is green, and `python3 -m tools.albums2mzf pascal/catalogue/albums/sample.albums --check` prints the spec's four lines.
+- [x] 3.4 Add a "Building a tape" section to `albums.md`: the command, `--check`, `--name`, `--copy-to`, where the output goes, and what each error means. Verify: every command in it runs as written.
 
 ## 4. Session procedure and manual test
 
