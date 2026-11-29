@@ -370,7 +370,7 @@ Any of these is a result in itself. Record what you saw, reset the emulator if n
 
 These steps check that a tape built on the host by `tools.albums2mzf` (see `albums.md`) loads with `R`. Each step names the scenario of the `album-tape-builder` spec's "Built tape loads in the catalogue" requirement that it checks. They can run on their own, with the catalogue compiled and started as in steps 1 and 2.
 
-**Whether `R` loads a built tape at all is unverified.** The tape is laid out as `W` saves it, but its name field is padded differently from 4T's, and mz800emu hasn't been seen serving an `.mzf` to a running program's `TIN` (see "Unverified" in `albums.md`).
+Both steps passed at `1dd375e` (*Confirmed*). The only glyphs that differ from the host's are `^` (shows as `↑`) and `_` (shows as `←`), and the apostrophe, which shows slanted. See the safe characters in `albums.md`.
 
 1. On the host, from the repo root, build the sample and the character set album, and copy both to the emulator folder:
    ```
