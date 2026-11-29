@@ -1,6 +1,6 @@
 # Albums files
 
-An albums file is a plain-text list of albums, kept on the host. `tools.albums2mzf` turns it into a tape image that the catalogue's `R` command loads, so a collection doesn't have to be typed in on the MZ-700. The behaviour is specified in `openspec/changes/album-tape-builder/specs/album-tape-builder/spec.md`.
+An albums file is a plain-text list of albums, kept on the host. `tools.albums2mzf` turns it into a tape image for the catalogue's `R` command, so a collection doesn't have to be typed in on the MZ-700. **Whether `R` loads it is unverified** until the manual test in `catalogue.md` has been run (see below). The behaviour is specified in `openspec/changes/album-tape-builder/specs/album-tape-builder/spec.md`.
 
 ## File format
 
@@ -32,8 +32,8 @@ YEAR 1969
 TRACK COME TOGETHER
 TRACK SOMETHING
 
-NAME SGT PEPPER'S LONELY HEARTS CLUB
 # was: Sgt. Pepper's Lonely Hearts Club Band
+NAME SGT PEPPER'S LONELY HEARTS CLUB
 ARTIST THE BEATLES
 YEAR 1967
 SOURCE https://musicbrainz.org/release-group/9f7a4c28-8fa2-3113-929c-c47a9f7982c3
@@ -76,11 +76,18 @@ python3 -m tools.albums2mzf pascal/catalogue/albums/sample.albums --copy-to <emu
 ```
 
 - **The output** is always `pascal/catalogue/build/<NAME>.mzf`, whichever folder the albums file is in. `build/` is gitignored. The file is written only once every album has passed, and the builder prints the same report, then `wrote <path>`.
-- **`--name NAME`** sets the tape name, which `R` asks for. The default is the catalogue's `MUSICCAT`. A name is 1 to 8 characters, each an uppercase letter or a digit. For example, `--name ROCK` writes `ROCK.mzf`, and at `R` you type `ROCK`.
+- **`--name NAME`** sets the tape name, which `R` will ask for. The default is the catalogue's `MUSICCAT`. A name is 1 to 8 characters, each an uppercase letter or a digit. For example, `--name ROCK` writes `ROCK.mzf`, and at `R` you would type `ROCK`.
 - **`--copy-to DIR`** also copies the file into `DIR`, which must already exist. It's checked before anything is written.
 - **`--check`** never writes or changes a file, even with `--name` or `--copy-to`.
 
-The tape holds the albums exactly as `W` would save them, so `R` loads it as it would a saved catalogue. Loading it replaces every album in memory.
+The tape is laid out as `W` saves a catalogue, and its body matches a `W` save byte for byte (apart from unused slots, which are zero). If `R` loads it, it replaces every album in memory, as with any saved catalogue.
+
+**Unverified:** that `R` loads a built tape at all. Two things differ from a real `W` save and haven't been tried in the emulator:
+
+- **The name field** is padded with `0D` bytes, where 4T's saves hold one or two `00` bytes among them. The monitor probably stops comparing at the first `0D`, but that hasn't been seen.
+- **The file format:** the builder writes an `.mzf`. mz800emu has only been seen serving an `.mzf` to 4T's `G`, not to a running program's `TIN`.
+
+If `Found` never appears, or the load hangs or ends in `BAD TAPE`, suspect one of these first (design risks in `openspec/changes/album-tape-builder/design.md`).
 
 ### Errors
 
