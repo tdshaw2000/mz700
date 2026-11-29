@@ -1,6 +1,6 @@
 # Albums files
 
-An albums file is a plain-text list of albums, kept on the host. `tools.albums2mzf` turns it into a tape image that the catalogue's `R` command loads (*Confirmed*, see below), so a collection doesn't have to be typed in on the MZ-700. The behaviour is specified in `openspec/changes/album-tape-builder/specs/album-tape-builder/spec.md`.
+An albums file is a plain-text list of albums, kept on the host. `tools.albums2mzf` turns it into a tape image that the catalogue's `R` command loads (*Confirmed*, see below), so a collection doesn't have to be typed in on the MZ-700. The behaviour is specified in `openspec/specs/album-tape-builder/spec.md`, and its design in `openspec/changes/archive/2026-11-29-album-tape-builder/design.md`.
 
 ## File format
 
