@@ -10,7 +10,7 @@
   - the new cut text (32 characters)
   - the `L` line format
   - the 40-track step
-  - `CATALOGUE FULL - ALBUM NOT ADDED`, using the generator (group 3) to fill the pool
+  - the pool-full steps, set up with the generator (group 3): generate until `CATALOGUE FULL`, then add an album by hand with long track titles until `CATALOGUE FULL - ALBUM NOT ADDED`. Repeat the generator until less than 5 bytes are free, then `A` gives `CATALOGUE FULL`.
 
   Verify: one step per modified scenario.
 
@@ -22,7 +22,7 @@
 ## 3. Memory dump and generator
 
 - [ ] 3.1 Add `M`: the summary, the paged index, `DUMP FROM BYTE?` with the paged hex dump, and `GENERATE HOW MANY?` with the generator. Add `M  MEMORY DUMP` to help. Verify: the summary, index and dump lines are ≤ 39 columns, and a model of the dump reproduces the spec's `0A 41 42 42 45 59 20 52  .ABBEY R` line.
-- [ ] 3.2 Add `catalogue.md` steps for the Memory summary, Pool dump and Test data generator scenarios, and for the updated Help and Command prompt. Verify: one step per scenario.
+- [ ] 3.2 Add `catalogue.md` steps for the Memory summary, Pool dump and Test data generator scenarios, including the bad-answer and skip-a-long-index scenarios, and for the updated Help and Command prompt. Note for the tester that a length or count byte from 32 to 95 shows as a character in the dump. Verify: one step per scenario.
 
 ## 4. Memory probe
 

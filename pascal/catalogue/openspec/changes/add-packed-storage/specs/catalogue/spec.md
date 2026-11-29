@@ -88,6 +88,10 @@ Output that would run past 22 lines SHALL pause after each 22 lines with `-- SPA
 - **WHEN** there are 30 albums and the user types `L`
 - **THEN** 22 lines appear, then `-- SPACE FOR MORE --`. After pressing SPACE once, the remaining 8 lines appear, then the `>` prompt.
 
+#### Scenario: Held SPACE turns one page
+- **WHEN** there are 50 albums, the user types `L`, and holds SPACE for about a second at the first pause
+- **THEN** only the next page appears, and the listing pauses again with `-- SPACE FOR MORE --`
+
 #### Scenario: Stop on another key
 - **WHEN** the listing shows `-- SPACE FOR MORE --` and the user presses `Q`
 - **THEN** the listing stops and the `>` prompt appears
@@ -103,7 +107,7 @@ The `M` command SHALL first show where the text pool and index sit in memory (in
 After the index, `M` SHALL ask `DUMP FROM BYTE?`. A position from 1 to the last byte used SHALL show the pool from there to the last byte used, paged, 8 bytes per line: the memory address and the bytes in hex, then the same bytes as characters, with non-printing bytes shown as `.`. An empty line SHALL skip the dump. Any other answer SHALL show `NO SUCH BYTE` and skip the dump.
 
 #### Scenario: Dump of the pool
-- **WHEN** the user answers `DUMP FROM BYTE?` with `1`
+- **WHEN** album 1 is `ABBEY ROAD` by `THE BEATLES`, and the user types `M` and answers `DUMP FROM BYTE?` with `1`
 - **THEN** the first dump line shows `0A 41 42 42 45 59 20 52` and `.ABBEY R`: the length byte 10, then the start of `ABBEY ROAD`
 
 #### Scenario: Skip the dump

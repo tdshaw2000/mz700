@@ -67,12 +67,12 @@ The new names must stay distinct within their first 10 characters. For example, 
 
 **Reading text back.** A procedure writes the field at a pool position, cut to a given width and optionally padded, and returns the position after it. `L` and `S` walk an album's bytes this way.
 
-**Paging.** A global line counter and a stop flag, both reset at the start of each command. After every line the output routines call a procedure that counts lines. At 22 it shows `-- SPACE FOR MORE --` and waits for `INCH` to return a key other than `CHR(0)`, then waits for `CHR(0)` (the key released) before going on. SPACE continues, and anything else sets the stop flag, which the loops in `L`, `S` and `M` check. If a held key turns out to repeat with `CHR(0)` gaps, the "one page per press" scenario will fail in the manual test. The fix would then be a short delay loop after the key is released.
+**Paging.** A global line counter and a stop flag. They're reset at the start of each command and again after each prompt is answered, so every page after a prompt (such as `M`'s dump after `DUMP FROM BYTE?`) is a full 22 lines. The pause line is written with `WRITELN` and stays on screen. It isn't counted in the 22, so a page plus its pause line plus the command or prompt lines above fits the 25-line screen. After every line the output routines call a procedure that counts lines. At 22 it shows `-- SPACE FOR MORE --` and waits for `INCH` to return a key other than `CHR(0)`, then waits for `CHR(0)` (the key released) before going on. SPACE continues, and anything else sets the stop flag, which the loops in `L`, `S` and `M` check. If a held key turns out to repeat with `CHR(0)` gaps, the "one page per press" scenario will fail in the manual test. The fix would then be a short delay loop after the key is released.
 
 **`M`, the memory dump.**
 - **Summary:** `ADDR(TEXTPOOL)` and `ADDR(ALBUMSTART)` in hex (`:4:H`, confirmed), with the used and total counts.
 - **Index:** a paged line per album: number, start, year, and bytes (the next album's start minus this one's).
-- **Dump:** a paged line per 8 bytes: the address in hex, each byte as 2 hex digits, then the characters. Bytes from 32 to 95 print as themselves, and anything else as `.`. Whether `:2:H` prints exactly 2 hex digits is **unverified**; if it doesn't, the byte gets split into two nibbles by hand.
+- **Dump:** a paged line per 8 bytes: the address in hex, each byte as 2 hex digits, then the characters. Bytes from 32 to 95 print as themselves, and anything else as `.`. So a length or count byte that happens to fall in that range shows as a character: a 32-character field's length byte shows as a space, and a 40-track count shows as `(`. That's intended, because it's what's stored, and `catalogue.md` says so for the tester. Whether `:2:H` prints exactly 2 hex digits is **unverified**; if it doesn't, the byte gets split into two nibbles by hand.
 
 **Answers in `M`** (judgment calls on #24, taken as recommended):
 - **Parsing:** `DUMP FROM BYTE?` and `GENERATE HOW MANY?` are parsed by hand, like the album number in `S`: digits only, with the digit count checked first. A byte position can have 5 digits (the pool is 20000), and 5 digits can exceed `MAXINT`. So before each digit is added, the parser checks that `VALUE` ≤ (`MAXINT` − digit) `DIV` 10, and rejects the answer if not.
@@ -80,7 +80,7 @@ The new names must stay distinct within their first 10 characters. For example, 
 - **The dump's end:** the dump stops at `POOLUSED`, not `POOLSIZE`.
 - **Paging inside `M`:** a key other than SPACE ends only the current section (index or dump), so the generator can be reached without paging through a long index.
 
-**The generator.** It uses `RANDOM` (manual 2.3.6.1, which returns 0..`MAXINT`) with `MOD` for each range: lengths 1–32, years 1950–2025, tracks 0–40, and letters `A`–`Z`. Each album goes through the same append-and-roll-back code as `A`, so a full pool stops it cleanly. Whether the sequence is the same every run is **unverified**, and it doesn't matter here.
+**The generator.** It uses `RANDOM(0)` (manual 2.3.6.1, which returns the next number, 0..`MAXINT`; any other argument re-seeds the sequence) with `MOD` for each range: lengths 1–32, years 1950–2025, tracks 0–40, and letters `A`–`Z`. Each album goes through the same append-and-roll-back code as `A`, so a full pool stops it cleanly. Whether the sequence is the same every run is **unverified**, and it doesn't matter here.
 
 **Memory budget, an estimate checked afterwards with `memprobe`:**
 - **The data:** 20000 pool bytes + 2 × 200 × 2 index bytes + 4 = about 20.8 KB.
