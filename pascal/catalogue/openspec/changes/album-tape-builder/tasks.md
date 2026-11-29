@@ -69,7 +69,7 @@ Test changes and production changes go in separate commits. Existing tests are n
 
 ## 4. Session procedure and manual test
 
-- [ ] 4.1 Add a "Session procedure" section to `albums.md` (design decision 10):
+- [x] 4.1 Add a "Session procedure" section to `albums.md` (design decision 10):
   - the gather, confirm and build stages
   - the research defaults, and when to ask the owner
   - the fitting rules, the `# was:` comments and the safe characters
