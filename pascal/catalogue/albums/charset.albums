@@ -1,0 +1,9 @@
+# Character set check: every code the catalogue accepts, 32 to 95.
+# The space (32) is in the NAME. Track 1 is codes 33 to 63, track 2 is 64 to 95.
+# Load it in the catalogue and compare each glyph with the host's (see catalogue.md).
+
+NAME CHARSET TEST
+ARTIST MZ700
+YEAR 2026
+TRACK !"#$%&'()*+,-./0123456789:;<=>?
+TRACK @ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_
