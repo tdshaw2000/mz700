@@ -11,7 +11,7 @@ Test changes and production changes go in separate commits. Existing tests are n
 
 ## 1. Albums file grammar (`tools/album_file.py`)
 
-- [ ] 1.1 Write `tools/tests/test_album_file.py` against a stub `parse()` that returns `[]`. It covers:
+- [x] 1.1 Write `tools/tests/test_album_file.py` against a stub `parse()` that returns `[]`. It covers:
   - one album with every key
   - blocks separated by one or more blank lines, and by lines of spaces only
   - `#` comment lines anywhere, including between keys
@@ -23,8 +23,8 @@ Test changes and production changes go in separate commits. Existing tests are n
   - errors, each naming the line: keys out of order, an unknown key, a duplicate key, a missing `NAME`/`ARTIST`/`YEAR`
 
   Verify: the run is red with assertion failures only, and every other test is still green.
-- [ ] 1.2 Implement `parse()` (design decisions 1–2). Verify: the full test run is green.
-- [ ] 1.3 Start `pascal/catalogue/albums.md` with its "File format" section, giving the grammar and a short example. Verify: the example parses, checked with a one-line `python3 -c` call to `parse()`.
+- [x] 1.2 Implement `parse()` (design decisions 1–2). Verify: the full test run is green.
+- [x] 1.3 Start `pascal/catalogue/albums.md` with its "File format" section, giving the grammar and a short example. Verify: the example parses, checked with a one-line `python3 -c` call to `parse()`.
 
 ## 2. Catalogue limits, checks and the tape body (`tools/catalogue_tape.py`)
 
