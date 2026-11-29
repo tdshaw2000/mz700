@@ -33,7 +33,10 @@ The converter rejects tabs, `{ }`, non-ASCII characters and lines over 80 charac
 
 Version: **Hisoft Pascal 4T 1.5, MZ-700 build** (from the compile banner).
 
-- **The loader asks three questions:** RAM top, RAM top for `T`, and the symbol table size. We press ENTER at all three to accept the defaults, and every measurement here assumes that. The default values themselves are **unverified**.
+- **The loader asks three questions:** RAM top, RAM top for `T`, and the symbol table size. We press ENTER at the first two to accept the defaults, and every measurement here assumes that. The default RAM top is `FFFF` (see the memory map). The default for `T` is **unverified**.
+- **The symbol table size is in bytes, and the default is 2682** (*Confirmed*). The table sits just below the text buffer, so the text starts at `5836` + the table size. `X` showed `62B0` at the default, `61FA` with 2500 and `63EE` with 3000. A bigger table therefore moves the text start, the code and the End Address up by the same amount, and that comes out of the stack headroom.
+  - **The catalogue needs 3000** since the tape commands (`5041a76`). With the default, the compile stopped with `No Table Space` at line 555, `PROCEDURE RUNCOMMAND`. The owner chose to answer 3000 at the loader rather than trim identifiers. That costs 318 bytes. The other programs still use ENTER at all three prompts.
+  - **`A` doesn't alter the table size on this build.** The CPC manual's Alter command (4.2.5) just gives another `>` prompt. Only the loader's question sets the size.
 - **PC SHIFT+ESC** in mz800emu leaves `I` mode and returns to `>`. Its other ESC uses (aborting an `L` listing or a run) are **unverified**, as is which MZ-700 key it maps to.
 - `D1,32767` deletes every line, giving an empty buffer (`L` then lists nothing). Once, it left lines it couldn't reach: see "Lines that `L` and `D` can't reach" below.
 - `I n,m` auto-numbers from `n` in steps of `m`, as the manual describes.
@@ -65,19 +68,22 @@ From `keyprobe.pas`, and from the catalogue's paging where marked. *Confirmed* u
 - **`WRITE(I:1)` adds no trailing space** when the number is wider than 1 column: `BYTES USED 48 FREE 17952 OF 18000` at `d289583`. A literal reading of manual 2.3.1 suggests a trailing space, but this build doesn't add one.
 - **Lines that `L` and `D` can't reach.** After an `I10,10` paste of the 498-line catalogue at `00b13ff`, `L1,32767` listed only the first 376 lines. The compiler still saw the rest, and reported an error at line 3830, the 383rd line. `D1,32767` didn't delete those lines either: a later `G` put the 122 leftover lines in front of the new text, renumbered from 1. Reloading 4T cleared them. The cause is **unknown**. Until it's understood, reload 4T before loading a new version, and check that `L1,32767` shows the expected line count.
 - **After a run ends, 4T sometimes skips `Run?`.** The catalogue (ending at `Q`) and `memprobe` both return straight to the editor's `>` with no `Run?` on screen. In both, the program's last output is followed by one empty line, then `>`. The owner's screenshots show it for both programs, and again for the catalogue after it gained its `GOODBYE` exit message. `hello` does show `Run?` again, as the CPC manual says (0.0.2). *Confirmed* when `hello.md`'s manual test was run, before the catalogue. The cause is **unknown**. Until it's understood, write manual tests to accept a bare `>` after a program ends.
-- **The default symbol table is enough for the 512-line catalogue** at `d289583`. It compiled with ENTER at all three loader prompts, with no `No Table Space`. The default size itself (1858 on the CPC, manual 4.2.5) is **unverified** on this build.
+- **The default symbol table (2682 bytes) was enough for the 512-line catalogue** at `d289583`, but not for the 581-line one with the tape commands at `5041a76`. See the loader entry above.
 - **Memory:** see the memory map below.
 
 ### Tape data (`TOUT`/`TIN`)
 
-From `tapeprobe`: a first run of #33 with the name fixed in the editor, then a rerun of #36's version. *Confirmed* unless marked otherwise.
+From `tapeprobe`: a first run of #33 with the name fixed in the editor, a rerun of #36's version, and a run with the 14500-byte pool. Also from the catalogue's `W` and `R` at `5041a76`. *Confirmed* unless marked otherwise.
 
 - **`TOUT` and `TIN` take an 8-character name, not 12.**
   - **12 or 16 characters:** error 10, "Wrong type", with the `↑` just after the name. That happened with `'PROBEDATA   '` and `'PROBEDATA       '`.
   - **8 characters:** compiled, with the literal `'PROBEDAT'`.
   - **The binary agrees.** 4T builds every tape header, for `P` and for the runtime alike, in one routine at `1212`→`1412`, which copies exactly 8 name characters (`LD B,08`). It turns spaces into `0D` and adds a `0D` terminator. Our `P` saves have the same name field.
   - **A named 8-character string `CONST` works as the name** (`TAPENAME='PROBEDAT'`, at `381b0b3`). It compiled, and the round trip gave `TAPE OK` again.
-- **`TOUT`/`TIN` work across `D000`–`FFFF`.** All 18804 bytes from `B68C` to `FFFF` came back intact after a save and a load, `TAPE OK`. On the host, the saved `.tmz` body matched byte for byte too. So both the save and the load reach the RAM under the video/I/O bank. Loading into the monitor's work area at `FF00`–`FFFF` did no visible harm. **How 4T does this isn't understood.** What the binary shows seems to contradict the result. Its tape calls go through a trampoline at `1350` that selects the video/I/O bank (`OUT (E3)`) before calling the monitor's `WRDAT`/`RDDAT` and switches back (`OUT (E1)`) afterwards, which should hide the RAM at `D000`–`FFFF` during the transfer. Don't build on a model of the mechanism until it's traced. The result itself is solid.
+  - **So does a variable of type `ARRAY[1..8] OF CHAR`,** filled at run time. That's how the catalogue's `W` and `R` pass the typed name.
+  - **A shorter name padded with spaces works.** `ROCK` saved with the name field `ROCK` followed by `0D` bytes, showed as `WRITING ROCK`, and `TIN` found it again as `Found ROCK`.
+  - **`TIN` skips records whose name doesn't match.** Loading `COLLECTI` from a `.tmz` holding `MUSICCAT` and then `COLLECTI` loaded the second record.
+- **`TOUT`/`TIN` work across `D000`–`FFFF`.** All 18804 bytes from `B68C` to `FFFF` came back intact after a save and a load, `TAPE OK`. On the host, the saved `.tmz` body matched byte for byte too. So both the save and the load reach the RAM under the video/I/O bank. Loading into the monitor's work area at `FF00`–`FFFF` did no visible harm. **How 4T does this isn't understood.** What the binary shows seems to contradict the result. Its tape calls go through a trampoline: stubs at `1320`–`134F` lead to a shared body at `1354`, which sets `SP=10F0`, selects the video/I/O bank (`OUT (E3)`), calls the monitor's `WRDAT`/`RDDAT`, and switches back (`OUT (E1)`) afterwards. That should hide the RAM at `D000`–`FFFF` during the transfer. Don't build on a model of the mechanism until it's traced. The result itself is solid, and was seen again with the 15304-byte block from `C438`.
 - **The header `TOUT` writes:**
   - type `B0`, the same as a `P` text save, so only the name tells data and program text apart
   - the name, then `0D`
@@ -90,21 +96,23 @@ From `tapeprobe`: a first run of #33 with the name fixed in the editor, then a r
 - **On screen** (save): `↓ RECORD.PLAY`, then `WRITING PROBEDAT`.
 - **On screen** (load): `↓ PLAY`, then `Found PROBEDAT`, then `Loading`, the last two in lowercase.
 - mz800emu's CMT answers both prompts.
+- **mz800emu adds each save to the end of the mounted `.tmz`** rather than replacing what's there. A tape probe save made with the old `tabeprobe_data.tmz` mounted left it with three `PROBEDAT` records, the old ones first. Since `TIN` loads the first matching name, record each save to a new file, or the next load may pick up an older copy. Whether rewinding the CMT first makes it overwrite, as a real tape would, is **unverified**.
 - **Unverified:**
-  - what `TIN` does when the name doesn't match
+  - what `TIN` does when no record on the tape has the name
   - what a SHIFT+BREAK abort does to a running program
 
 ### Memory map
 
-Measured with the loader defaults. Each entry gives its source:
+Measured with the loader defaults, except the catalogue from `5041a76` on, which needs a 3000-byte symbol table (see above): its text starts at `63EE`, not `62B0`. Each entry gives its source:
 - **documented** (the Sharp owner's manual in `docs/`, or the Hisoft manual)
 - *Confirmed* (our emulator runs)
 - **unverified**
 
 | Range | What | Source |
 |---|---|---|
-| below `62B0` | the monitor work area and 4T itself (editor, compiler, runtimes). The monitor ROM is at `0000`–`0FFF` and its work area at `1000`–`11FF` (owner's manual 4.2.1). | documented; 4T's own layout **unverified** |
-| `62B0` up to the End Address | the program's source text, then its compiled code | *Confirmed* (`62B0` from tape saves and `X`) |
+| below `5836` | the monitor work area and 4T itself (editor, compiler, runtimes). The monitor ROM is at `0000`–`0FFF` and its work area at `1000`–`11FF` (owner's manual 4.2.1). | documented; 4T's own layout **unverified** |
+| `5836` up to the text start | the compiler's symbol table, 2682 bytes by default | *Confirmed* (from `X` at three table sizes) |
+| text start (`62B0` by default) up to the End Address | the program's source text, then its compiled code | *Confirmed* (`62B0` from tape saves and `X`) |
 | End Address up to the stack | free | see below |
 | stack | a local in a procedure called from the main program sits 8 bytes below the lowest global, in all four probe runs (`F4C8`, `9816`, `CBF6`, `B65D`). That it grows down from there is inferred. | *Confirmed* position; growth inferred |
 | globals up to `FFFF` | allocated from `FFFF` downwards in declaration order, with no gaps (Hisoft manual A3.2) | *Confirmed* in four probe runs |
@@ -126,15 +134,19 @@ Measured with the loader defaults. Each entry gives its source:
   - **The owner's manual's `FF00`–`FFFF` warning:** it says that range is the monitor's work area and can't be user area. That note is about BASIC's `LIMIT` (2.8.1). Under 4T, `COLLECTION` reaches `FFFF` and both RAM-check passes found no clash. A `TIN` that loads up to `FFFF` didn't clash either (see "Tape data" above). *Confirmed*
 - **RAM top doesn't need lowering** for the catalogue, or for anything up to the 40-album layout: both RAM checks passed with the default answers. Answering `CFFF` at the loader would only be needed if a future layout failed the RAM check, and what that answer does on the MZ-700 is still **unverified**.
 - **The default RAM top is `FFFF`.** The globals end exactly there. *Confirmed*
-- **The End Address is read as the first free byte,** so source text plus code take End Address − `62B0` bytes. If it's actually the last used byte, every figure here is one byte off. **Unverified**
+- **The End Address is read as the first free byte,** so source text plus code take the End Address minus the text start. If it's actually the last used byte, every figure here is one byte off. **Unverified**
 - **Catalogue `End Address`:** *Confirmed*
+  - `BE10` at `5041a76` (the tape commands, 581 lines), with the 3000-byte symbol table, so the text starts at `63EE`. That's 23074 bytes: 13446 of source text (measured with `pas2mzf`) and 9628 of code. The tape commands added 1685 bytes of text and 1366 of code. With the default table, the End Address would be 318 bytes lower, about `BCD2`.
   - `B0E7` at `8d8e90f` (packed storage, paging and `M`, 512 lines): 20023 bytes of source text plus code. The design had estimated about `9900`. The same at `d289583`, where only `POOLSIZE` changed.
   - `8661` at `6700b1f`: 226 lines, after the `GOODBYE` exit message. That's 78 bytes more than `8613`, for two source lines, the string and a `WRITELN`.
   - `8613` at `3265686`, after the limits rose to 30/20/20. Unchanged, because only constants changed and the data lives with the globals, not the code.
   - `8613` at `be60833`: 224 lines, 9059 bytes of source text plus code.
   - `8591` at `6e67dce`, before the tidy-up. The help text built from the command constants and the `ALBUMNUMBERDIGITS` rename together added 130 bytes, of source text and code combined.
-- **The catalogue's globals sit where the probe's do.** The two share their limit `CONST`s, `TYPE` and `VAR` blocks. At `d289583` the catalogue's own `M` showed `POOL AT B9B0  INDEX AT B81E`, the same as the probe's `TEXTPOOL` and `ALBUMSTART`, although its code ends at `B0E7` and the probe's at `767F`. So the code size doesn't move the globals. *Confirmed*
-- **Free space inside 4T,** between the catalogue's End Address `B0E7` and RAM top `FFFF`, is 20249 bytes, for globals plus stack (at `d289583`).
+- **The catalogue's globals sit where the probe's do.** The two share their limit `CONST`s, `TYPE` and `VAR` blocks. At `d289583` the catalogue's own `M` showed `POOL AT B9B0  INDEX AT B81E`, the same as the probe's `TEXTPOOL` and `ALBUMSTART`, although its code ends at `B0E7` and the probe's at `767F`. So the code size doesn't move the globals. *Confirmed* At `5041a76`, with the 14500-byte pool, the catalogue's `M` showed `POOL AT C75C  INDEX AT C5CA`, exactly as predicted from the declaration order. `memprobe` hasn't been rerun at that layout.
+- **Free space inside 4T at `5041a76`:** 16880 bytes between the End Address `BE10` and RAM top `FFFF`, for globals plus stack.
+  - The 15343 bytes of globals (a 14500-byte pool) start at `C411`, leaving **1537 bytes** of stack headroom above `BE10`. The full manual test ran without `Out of RAM`, including filling the pool, every `M` section and every save and load.
+  - The pool was cut from 18000 to 14500 in #39, because the tape code would otherwise have pushed the End Address past the lowest global at `B665`. A bigger pool needs smaller code, or the standalone build.
+- **Free space inside 4T before the tape commands,** between the End Address `B0E7` and RAM top `FFFF`, was 20249 bytes, for globals plus stack (at `d289583`).
   - The packed layout's 18843 bytes of data (an 18000-byte pool) leave 1406 bytes, from `B0E7` up to the lowest global at `B665`. The full manual test, including filling the pool and every `M` section, ran without `Out of RAM`.
   - The pool was planned at 20000 bytes and lowered to 18000 once `B0E7` was measured (#30). A bigger pool needs smaller code, or the standalone build.
   - How much stack the catalogue needs hasn't been measured. **Unverified**
