@@ -12,7 +12,7 @@ A small music catalogue held in memory. Each album has a name, an artist, a year
 
 Type commands and text in **uppercase**. Names, artists and track titles hold up to 32 characters, and longer text is cut. `L` cuts them further to fit one line, a 16-character name and a 13-character artist; `S` shows all 32. An empty line at `NAME?`, `ARTIST?` or `YEAR?` cancels the add.
 
-The behaviour is specified in `openspec/specs/catalogue/spec.md`. Each step in the manual test below checks one of its scenarios.
+The behaviour is specified in `openspec/specs/catalogue/spec.md`. Until the `add-packed-storage` change is archived, its new and changed scenarios are in `openspec/changes/add-packed-storage/specs/catalogue/spec.md`, which takes precedence. Each step in the manual test below checks one of its scenarios.
 
 **If you change the limits, types or global variables,** copy the new limit `CONST`s (`MAXALBUMS`, `MAXTRACKS`, `TITLELENGTH`, `POOLSIZE`), `TYPE` block and `VAR` block into `../memprobe.pas` and re-run it (see `../memprobe.md`), so the memory figures stay current.
 
@@ -135,6 +135,8 @@ There are now exactly two albums.
 
 ### Catalogue limit
 
+**Until `M` is added** (group 3 of `add-packed-storage`), skip steps 23 to 26 and go on to step 27. This note goes when `M` lands.
+
 These steps fill the pool with the test-data generator under `M`. `M` shows its summary and the index, then asks `DUMP FROM BYTE?` and `GENERATE HOW MANY?`. Once the catalogue holds more than a page of albums, the index pauses with `-- SPACE FOR MORE --`: press `Q` to skip the rest of it. Press ENTER alone at `DUMP FROM BYTE?` to skip the dump, and at `GENERATE HOW MANY?` to skip generating.
 
 An album takes name length + artist length + 3 bytes (two length bytes and the track-count byte), plus each track's length + 1.
@@ -143,8 +145,9 @@ An album takes name length + artist length + 3 bytes (two length bytes and the t
     - **Expect:** `CATALOGUE FULL`, then `GENERATED n`, with `n` around 50, then `> `.
     - Type `M` again and read the free byte count from the summary. If it's **fewer than 5**, `A` will answer `CATALOGUE FULL` straight away, so step 24 can't run this time. Carry on from step 26 for now. Afterwards, make another attempt: quit, compile and run again (`C`, then `Y`), add album 1 as in step 7, then run steps 23 to 27, generating fewer albums at step 23 (say `n` − 1) so more room is left. Whether `RANDOM` repeats the same sequence each run is **unverified**, so the same count may give the same result.
 24. Type `A`, a 32-character name, a 32-character artist, `2000` at `YEAR?`, then 32-character track titles until the add stops. Text longer than the screen line wraps as you type; that's expected. At 40 tracks this album would take 1387 bytes, the largest possible album. The generator stopped because an album no bigger than that didn't fit, so this one is certain to run out of room before `ALBUM FULL`. *(Pool fills during an add)*
-    - **Expect:** after some track, `CATALOGUE FULL - ALBUM NOT ADDED`, then `> `.
+    - **Expect:** `CATALOGUE FULL - ALBUM NOT ADDED`, then `> `, straight after the first field that doesn't fit. That's usually a track, but if `F` is small it can come after `NAME?` (`F` below 33), `ARTIST?` (`F` from 33 to 65) or `YEAR?` (`F` = 66, no room for the track-count byte).
     - Type `M`. **Expect:** the same album count and free byte count as before this step: the dropped album left nothing behind.
+    - Type `L`, pressing SPACE at any `-- SPACE FOR MORE --`. **Expect:** the last line is still the last generated album, numbered `n` + 4, and the dropped album isn't listed.
 25. *(Setup for Adding to a full catalogue)* Using the free byte count `F` from `M`'s summary, add one album that uses between `F` − 4 and `F` bytes, so fewer than 5 are left:
     - Tracks: `k` = (`F` − 5) `DIV` 33, but at most 40, each a 32-character title.
     - The name and artist lengths add up to `F` − 3 − 33 × `k`. Split that between them, each from 1 to 32 characters.
