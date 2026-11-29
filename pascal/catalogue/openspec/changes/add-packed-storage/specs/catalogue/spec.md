@@ -39,7 +39,7 @@ Album names, artists and track titles SHALL hold up to 32 characters. Longer inp
 The catalogue SHALL be full when it holds 200 albums, or when the pool has less room than the smallest possible album, 5 bytes. When it's full, `A` SHALL show `CATALOGUE FULL` and ask for nothing. If the pool fills while an album is being entered, that album SHALL be dropped whole, with `CATALOGUE FULL - ALBUM NOT ADDED`.
 
 #### Scenario: Adding to a full catalogue
-- **WHEN** the pool has fewer than 5 bytes free, reached by running `M`'s generator repeatedly, and the user types `A`
+- **WHEN** the generator has stopped, the user has added one album by hand sized from `M`'s free-byte count to leave fewer than 5 bytes free (an album takes name length + artist length + 3 bytes, plus 33 for each 32-character track), and the user then types `A`
 - **THEN** the screen shows `CATALOGUE FULL` and the `>` prompt, with no `NAME?` prompt
 
 #### Scenario: Pool fills during an add
