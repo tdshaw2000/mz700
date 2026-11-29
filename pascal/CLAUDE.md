@@ -70,14 +70,14 @@ From `keyprobe.pas`, and from the catalogue's paging where marked. *Confirmed* u
 
 ### Tape data (`TOUT`/`TIN`)
 
-From `tapeprobe` (#33, with the name fixed in the editor). *Confirmed* unless marked otherwise.
+From `tapeprobe`: a first run of #33 with the name fixed in the editor, then a rerun of #36's version. *Confirmed* unless marked otherwise.
 
 - **`TOUT` and `TIN` take an 8-character name, not 12.**
   - **12 or 16 characters:** error 10, "Wrong type", with the `↑` just after the name. That happened with `'PROBEDATA   '` and `'PROBEDATA       '`.
   - **8 characters:** compiled, with the literal `'PROBEDAT'`.
   - **The binary agrees.** 4T builds every tape header, for `P` and for the runtime alike, in one routine at `1212`→`1412`, which copies exactly 8 name characters (`LD B,08`). It turns spaces into `0D` and adds a `0D` terminator. Our `P` saves have the same name field.
-  - **A named 8-character string `CONST` as the name is unverified.** Only a literal has compiled so far.
-- **`TOUT`/`TIN` work across `D000`–`FFFF`.** All 18804 bytes from `B68C` to `FFFF` came back intact after a save and a load, `TAPE OK`. On the host, the saved `.tmz` body matched byte for byte too. So both the save and the load reach the RAM under the video/I/O bank. Loading into the monitor's work area at `FF00`–`FFFF` did no visible harm. How 4T does this hasn't been traced: its tape calls go through a trampoline at `1350` that selects the I/O bank (`OUT (E3)`) around the monitor call.
+  - **A named 8-character string `CONST` works as the name** (`TAPENAME='PROBEDAT'`, at `381b0b3`). It compiled, and the round trip gave `TAPE OK` again.
+- **`TOUT`/`TIN` work across `D000`–`FFFF`.** All 18804 bytes from `B68C` to `FFFF` came back intact after a save and a load, `TAPE OK`. On the host, the saved `.tmz` body matched byte for byte too. So both the save and the load reach the RAM under the video/I/O bank. Loading into the monitor's work area at `FF00`–`FFFF` did no visible harm. **How 4T does this isn't understood.** What the binary shows seems to contradict the result. Its tape calls go through a trampoline at `1350` that selects the video/I/O bank (`OUT (E3)`) before calling the monitor's `WRDAT`/`RDDAT` and switches back (`OUT (E1)`) afterwards, which should hide the RAM at `D000`–`FFFF` during the transfer. Don't build on a model of the mechanism until it's traced. The result itself is solid.
 - **The header `TOUT` writes:**
   - type `B0`, the same as a `P` text save, so only the name tells data and program text apart
   - the name, then `0D`
