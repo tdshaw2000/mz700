@@ -109,7 +109,7 @@ The `M` command SHALL first show where the text pool and index sit in memory (in
 
 #### Scenario: Summary and index
 - **WHEN** album 1 is `ABBEY ROAD` by `THE BEATLES` (1969) with tracks `COME TOGETHER` and `SOMETHING`, and the user types `M`
-- **THEN** the summary shows 48 pool bytes used, 19952 free, and 1 album, and the index shows album 1 starting at 1, year 1969, 48 bytes
+- **THEN** the summary shows 48 pool bytes used, 17952 free, and 1 album, and the index shows album 1 starting at 1, year 1969, 48 bytes
 
 ### Requirement: Pool dump
 After the index, `M` SHALL ask `DUMP FROM BYTE?`. A position from 1 to the last byte used SHALL show the pool from there to the last byte used, paged, 8 bytes per line: the memory address and the bytes in hex, then the same bytes as characters, with non-printing bytes shown as `.`. An empty line SHALL skip the dump. Any other answer SHALL show `NO SUCH BYTE` and skip the dump.

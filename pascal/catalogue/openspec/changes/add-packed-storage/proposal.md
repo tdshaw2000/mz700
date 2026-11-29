@@ -11,7 +11,7 @@ Each album reserves its maximum size: 664 bytes for two 30-character fields and 
   - 32 characters per field, set by the screen: the `S` header `NAME (YEAR)` is 32 + 7 = 39 columns
   - 40 tracks per album
   - 200 albums
-  - a text pool of about 20,000 bytes, sized for running inside 4T
+  - a text pool of 18,000 bytes, sized for running inside 4T (first planned at 20,000, then lowered once the compiled code's size was measured)
 - **Full pool:** an album that runs out of pool space partway through is dropped whole: `CATALOGUE FULL - ALBUM NOT ADDED`.
 - **Paging:** `L`, and `S` for long track lists, pause after 22 lines with `-- SPACE FOR MORE --`. SPACE (owner's choice) shows the next page, and any other key stops. Uses `INCH`, confirmed by the key probe.
 - **`M` (MEMORY DUMP)**, listed in help:

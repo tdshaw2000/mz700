@@ -53,7 +53,7 @@ The track count `t` is written as a placeholder byte, then filled in once the tr
 | `TITLELENGTH` | 32 |
 | `MAXTRACKS` | 40 |
 | `MAXALBUMS` | 200 |
-| `POOLSIZE` | 20000 |
+| `POOLSIZE` | 18000 (first 20000; see the memory budget) |
 | album-number digits and `L` width | 3 |
 | track-number width in `S` | 2 |
 | artist width in `L` | 13 |
@@ -63,7 +63,7 @@ The new names must stay distinct within their first 10 characters. For example, 
 
 **Adding stays append-only.** `A` remembers `POOLUSED` before it starts. Before each byte is written, it checks for room. If the pool can't take the next field, `POOLUSED` goes back to the remembered value and the album is dropped. Cancelling (an empty name, artist or year) does the same. `ALBUMCOUNT` only increases once the album is complete.
 
-**When it's full** (judgment call on #24, taken as recommended): the catalogue is full when `ALBUMCOUNT` = `MAXALBUMS`, or when the pool has fewer than 5 bytes free, the smallest possible album: a 1-character name and artist, their two length bytes, and a track-count byte. Generated albums average about 386 bytes, so the generator fills the pool at around 51 albums, and the 200-album branch can't be reached in a hand test. It stays in the code, as a plain check, untested by hand.
+**When it's full** (judgment call on #24, taken as recommended): the catalogue is full when `ALBUMCOUNT` = `MAXALBUMS`, or when the pool has fewer than 5 bytes free, the smallest possible album: a 1-character name and artist, their two length bytes, and a track-count byte. Generated albums average about 386 bytes, so the generator fills the 18000-byte pool at around 46 albums, and the 200-album branch can't be reached in a hand test. It stays in the code, as a plain check, untested by hand.
 
 **Reading text back.** A procedure writes the field at a pool position, cut to a given width and optionally padded, and returns the position after it. `L` and `S` walk an album's bytes this way.
 
@@ -83,6 +83,7 @@ The new names must stay distinct within their first 10 characters. For example, 
 **The generator.** It has its own generator rather than 4T's `RANDOM`. The CPC manual's `RANDOM(0)` (2.3.6.1) fails on the MZ-700 build with error 2 (semi-colon expected) just after `RANDOM`, which suggests this build's `RANDOM` takes no parameter. What it returns is **unverified**. The replacement is the multiplicative generator `X := 171 X MOD 30269` (the first stage of Wichmann–Hill), worked out by Schrage's method as `171 (X MOD 177) − 2 (X DIV 177)`, adding 30269 if negative, so no intermediate value passes `MAXINT`. Its state is one global, `RANDOMSTATE`, set to a constant seed at start-up, so every run generates the same albums. That lets `catalogue.md` give exact expected counts, worked out with a host model. Each range takes `MOD`: lengths 1–32, years 1950–2025, tracks 0–40, and letters `A`–`Z`. Each album goes through the same append-and-roll-back code as `A`, so a full pool stops it cleanly.
 
 **Memory budget, an estimate checked afterwards with `memprobe`:**
+- **Measured (#30):** the catalogue compiled to End Address `B0E7`, far above the estimate below. A 20000-byte pool would have put the globals at `AE95`, over the code, so `POOLSIZE` came down to 18000. The globals then start at `B665`, leaving 1406 bytes for the stack.
 - **The data:** 20000 pool bytes + 2 × 200 × 2 index bytes + 4 = about 20.8 KB.
 - **The code:** the new code and source text are expected to grow the End Address by 3–5 KB, to around `9900`.
 - **What's left:** about 25 KB from there up to `FFFF`, so roughly 4–5 KB for the stack and margin.
