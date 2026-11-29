@@ -311,5 +311,57 @@ An album takes name length + artist length + 3 bytes (two length bytes and the t
 53. Type `M`, then answer `1` at `DUMP FROM BYTE?`, and page through with SPACE. *(Random content)*
     - **Expect:** the first byte is album 1's name length, followed by that many letters, then the artist's length and letters, then the track count. Lengths from 32 show as characters, as step 10 describes. At the dump's first `-- SPACE FOR MORE --`, press `Q`. *(Paging: another key ends only the current section in `M`)*
     - **Expect:** the dump stops, and `GENERATE HOW MANY?` appears straight away. Press ENTER alone.
-54. Type `Q`.
+
+### Loading from tape
+
+These steps load the tapes saved in steps 7, 28 and 29, and the tape probe's `PROBEDAT` file. For each load, mount the named `.tmz` for playback before pressing ENTER at the name prompt. `TIN` shows `↓ PLAY`, which the CMT answers, then `Found` and the name, then `Loading`, the last two in lowercase, as in the tape probe.
+
+54. Type `R`, then press ENTER alone at `FILE NAME (MUSICCAT)?`, with step 28's `MUSICCAT` tape mounted. *(Load after a restart)*
+    - The pool now holds the 5 generated albums, not the saved ones, so only a working load can bring them back.
+    - **Expect:** `↓ PLAY`, `Found MUSICCAT`, `Loading`, then `LOADED 2 ALBUMS`, then `> `.
+    - Type `L`. **Expect:** exactly step 22's two lines.
+    - Type `S`, then `1`. **Expect:** exactly step 23's lines. Type `S`, then `2`. **Expect:** exactly step 24's lines.
+    - Type `M`. *(extra check: the index and pool came back too)* **Expect:** these lines, then `DUMP FROM BYTE?`. Answer `1`, and check the first six lines match step 10's dump. Then press ENTER alone at `GENERATE HOW MANY?`.
+      ```
+      POOL AT pppp  INDEX AT iiii
+      BYTES USED 86 FREE 17914 OF 18000
+      ALBUMS 2 OF 200
+       ALBUM START  YEAR BYTES
+           1     1  1969    48
+           2    49  1973    38
+      ```
+55. Type `R`, then `ROCK`, with step 7's `ROCK` tape mounted. *(extra check: a short name is found again, and an empty catalogue loads)*
+    - **Expect:** `Found ROCK`, `Loading`, then `LOADED 0 ALBUMS`, then `> `. Type `L`. **Expect:** `NO ALBUMS`.
+    - That `TIN` finds a name shorter than 8 characters is **unverified**. If the load never finds it, see "If it goes wrong" below.
+56. Type `Q`, then compile and run again: `C`, then `Y`. Type `A`, then `REVOLVER` at `NAME?`, `THE BEATLES` at `ARTIST?`, `1966` at `YEAR?`, and ENTER alone at `TRACK 1?`.
+    - **Expect:** `ADDED ALBUM 1`, then `> `.
+57. Type `R`, then `COLLECTION`, with step 29's `COLLECTI` tape mounted. *(Load replaces the albums in memory)*
+    - **Expect:** `Found COLLECTI`, `Loading`, then `LOADED 2 ALBUMS`, then `> `. The typed name is cut to 8 characters, so it matches the name it was saved under.
+    - Type `L`. **Expect:** exactly step 22's two lines, with no `REVOLVER`.
+58. Type `R`, then `PROBEDAT`, with the tape probe's saved `.tmz` mounted (see `../tapeprobe.md`). *(A file that isn't a catalogue)*
+    - **Expect:** `Found PROBEDAT`, `Loading`, then `BAD TAPE - CATALOGUE EMPTIED`, then `> `.
+    - Type `L`. **Expect:** `NO ALBUMS`.
+    - The probe's file is 18804 bytes, exactly the block from `B68C` to `FFFF`, so it fills the block without overrunning it. Its first bytes give an album count of `8D8C`, which is negative.
+59. *(Setup for Full catalogue round trip)* Type `M`, skip the dump, and answer `200` at `GENERATE HOW MANY?`.
+    - **Expect:** `CATALOGUE FULL`, then `GENERATED n`, then `> `.
+    - Type `M`. **Record** the `BYTES USED` and `ALBUMS` lines, then press `Q` at the index's pause and ENTER alone at both prompts.
+    - Type `L`, pressing SPACE at each `-- SPACE FOR MORE --`. **Record** the last line.
+    - Type `W`, then `FULLCAT`, with the CMT ready to record. **Expect:** `WRITING FULLCAT`, then `SAVED n ALBUMS`, with the same `n`. **Record** the name of the `.tmz` it creates.
+60. Type `Q`, then compile and run again: `C`, then `Y`. Add one album by hand: `A`, then `PET SOUNDS`, `THE BEACH BOYS`, `1966`, and ENTER alone at `TRACK 1?`. Then type `M`, skip the dump, and answer `200`, so the pool holds different bytes.
+    - **Expect:** `CATALOGUE FULL`, then `GENERATED …`, then `> `.
+    - Type `R`, then `FULLCAT`, with step 59's tape mounted. *(Full catalogue round trip)*
+    - **Expect:** `LOADED n ALBUMS`, with step 59's `n`.
+    - Type `M`. **Expect:** the same `BYTES USED` and `ALBUMS` lines as recorded in step 59. Press `Q` at the index's pause and ENTER alone at both prompts.
+    - Type `L`, pressing SPACE at each pause. **Expect:** the same last line as recorded in step 59.
+61. Type `Q`.
     - **Expect:** `GOODBYE`, then 4T's editor `>`.
+62. Tell Claude the name of step 59's `FULLCAT` `.tmz`, and the `BYTES USED` figure. *(extra check: the save holds only the used pool)*
+    - A one-off host check reads its header. **Expect:** the size is 804 + `BYTES USED`, and the load address is `B68C`. The file stays in the emulator folder, not the repo.
+
+### If it goes wrong
+
+Any of these is a result in itself. Record what you saw, reset the emulator if needed, and report it:
+
+- **The load never finds the file.** Note what is on screen. How `TIN` behaves when the name doesn't match is **unverified**. Try SHIFT+BREAK before resetting, and record whether the program carries on, ends, or hangs. What SHIFT+BREAK does to a running program is also **unverified**.
+- **A name shows with extra characters after it,** such as `WRITING ROCK` followed by other characters. Record it exactly: it means the padding isn't turned into the name's end as expected.
+- **A hang or crash during a load.** Note which file it was. Only files saved by `W`, and the probe's `PROBEDAT`, should ever be loaded (see "Tape layout" above).
