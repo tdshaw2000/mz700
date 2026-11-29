@@ -1,6 +1,6 @@
 # catalogue
 
-A small music catalogue held in memory. Each album has a name, an artist, a year and up to 20 tracks, and the catalogue holds up to 20 albums. You drive it with single-letter commands at a `>` prompt:
+A small music catalogue held in memory. Each album has a name, an artist, a year and up to 40 tracks, and the catalogue holds up to 200 albums. The text is packed into one 20000-byte pool, each field stored as a length byte followed by only the characters typed, so how many albums fit depends on how much text they hold. You drive it with single-letter commands at a `>` prompt:
 
 | Cmd | Does |
 |---|---|
@@ -10,11 +10,11 @@ A small music catalogue held in memory. Each album has a name, an artist, a year
 | `H` | Help |
 | `Q` | Quit. The albums are lost. |
 
-Type commands and text in **uppercase**. Names, artists and track titles hold up to 30 characters, and longer text is cut. `L` cuts them further to fit one line, a 16-character name and a 14-character artist; `S` shows all 30. An empty line at `NAME?`, `ARTIST?` or `YEAR?` cancels the add.
+Type commands and text in **uppercase**. Names, artists and track titles hold up to 32 characters, and longer text is cut. `L` cuts them further to fit one line, a 16-character name and a 13-character artist; `S` shows all 32. An empty line at `NAME?`, `ARTIST?` or `YEAR?` cancels the add.
 
 The behaviour is specified in `openspec/specs/catalogue/spec.md`. Each step in the manual test below checks one of its scenarios.
 
-**If you change the limits, types or global variables,** copy the new limit `CONST`s (`MAXALBUMS`, `MAXTRACKS`, `TITLELENGTH`), `TYPE` block and `VAR` block into `../memprobe.pas` and re-run it (see `../memprobe.md`), so the memory figures stay current.
+**If you change the limits, types or global variables,** copy the new limit `CONST`s (`MAXALBUMS`, `MAXTRACKS`, `TITLELENGTH`, `POOLSIZE`), `TYPE` block and `VAR` block into `../memprobe.pas` and re-run it (see `../memprobe.md`), so the memory figures stay current.
 
 ## Getting it into 4T
 
@@ -30,14 +30,14 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode) and get to the editor's `>` prom
 2. In mz800emu, mount `CATALOGUE.mzf` as the tape.
 3. In 4T: `D1,32767` to clear any existing text, then `G,,CATALOGUE`.
 4. `L1,32767`.
-   - **Expect:** 226 lines, numbered 1 to 226, starting `PROGRAM MUSIC;` and ending `END.`. The listing pauses every 24 lines; press a key to continue.
+   - **Expect:** 272 lines, numbered 1 to 272, starting `PROGRAM MUSIC;` and ending `END.`. The listing pauses every 24 lines; press a key to continue.
 
 ### Option B: paste
 
 1. In 4T: `D1,32767` to clear any existing text. `L1,32767` should then list nothing.
 2. `I10,10` + ENTER, paste `catalogue.pas`, then PC SHIFT+ESC to return to `>`.
 3. `L1,32767`.
-   - **Expect:** 226 lines, numbered 10 to 2260.
+   - **Expect:** 272 lines, numbered 10 to 2720.
 
 ## Standalone version (optional)
 
@@ -100,13 +100,13 @@ There are now exactly two albums.
 12. Type `L`. *(List with albums)*
     - **Expect:** exactly these two lines, then `> `:
       ```
-       1 1969 ABBEY ROAD       THE BEATLES
-       2 1973 THE DARK SIDE OF PINK FLOYD
+        1 1969 ABBEY ROAD       THE BEATLES
+        2 1973 THE DARK SIDE OF PINK FLOYD
       ```
 13. Type `S`, then `1` at `ALBUM NUMBER?`. *(Show an album's tracks)*
     - **Expect:** `ABBEY ROAD (1969)`, `THE BEATLES`, ` 1 COME TOGETHER`, ` 2 SOMETHING`, then `> `.
 14. Type `S`, then `2`. *(Show an album with no tracks)*
-    - **Expect:** `THE DARK SIDE OF THE MOON (1973)`, then `PINK FLOYD`, then `NO TRACKS`, then `> `. The 25-character name fits within 30, so nothing is cut.
+    - **Expect:** `THE DARK SIDE OF THE MOON (1973)`, then `PINK FLOYD`, then `NO TRACKS`, then `> `. The 25-character name fits within 32, so nothing is cut.
 15. Type `S`, then `3`. *(Number out of range)*
     - **Expect:** `NO SUCH ALBUM`, then `> `.
 16. Type `S`, then `A`. *(Not a number)*
@@ -116,34 +116,45 @@ There are now exactly two albums.
 
 ### Track limit
 
-18. Type `A`, `TWENTY` at `NAME?`, `TEST` at `ARTIST?`, `2000` at `YEAR?`, then `T1`, `T2` … `T20` at `TRACK 1?` to `TRACK 20?`. *(Last track ends entry)*
-    - **Expect:** after `T20`, `ALBUM FULL`, then `ADDED ALBUM 3`, then `> `, with no `TRACK 21?`.
-19. Type `S`, then `3`. *(extra check: the design's screen fit for a full album)*
-    - **Expect:** exactly 25 lines with nothing scrolled off. `> S` is the top line, then `ALBUM NUMBER? 3`, `TWENTY (2000)`, `TEST`, ` 1 T1` to `20 T20`, then `> ` on the bottom line.
+18. Type `A`, `FORTY` at `NAME?`, `TEST` at `ARTIST?`, `2000` at `YEAR?`, then `T1`, `T2` … `T40` at `TRACK 1?` to `TRACK 40?`. *(Last track ends entry)*
+    - **Expect:** after `T40`, `ALBUM FULL`, then `ADDED ALBUM 3`, then `> `, with no `TRACK 41?`.
 
 ### Long text
 
-20. Type `A`, `THE RISE AND FALL OF ZIGGY STARDUST` at `NAME?`, `ORCHESTRAL MANOEUVRES IN THE DARK` at `ARTIST?`, `1972` at `YEAR?`, then ENTER alone at `TRACK 1?`. Text longer than the screen line wraps as you type; that's expected.
+19. Type `A`, `THE RISE AND FALL OF ZIGGY STARDUST` at `NAME?`, `ORCHESTRAL MANOEUVRES IN THE DARK` at `ARTIST?`, `1972` at `YEAR?`, then ENTER alone at `TRACK 1?`. Text longer than the screen line wraps as you type; that's expected.
     - **Expect:** `ADDED ALBUM 4`, then `> `.
-21. Type `S`, then `4`. *(Long name is shortened; Long artist is shortened)*
-    - **Expect:** `THE RISE AND FALL OF ZIGGY STA (1972)`, then `ORCHESTRAL MANOEUVRES IN THE D`, then `NO TRACKS`, then `> `.
-22. Type `L`. *(Long artist is cut in the list)*
-    - **Expect:** four lines, the last being ` 4 1972 THE RISE AND FAL ORCHESTRAL MAN`, then `> `.
+20. Type `S`, then `4`. *(Long name is shortened; Long artist is shortened)*
+    - **Expect:** `THE RISE AND FALL OF ZIGGY STARD (1972)`, then `ORCHESTRAL MANOEUVRES IN THE DAR`, then `NO TRACKS`, then `> `.
+21. Type `L`. *(Long artist is cut in the list)*
+    - **Expect:** four lines, the last being `  4 1972 THE RISE AND FAL ORCHESTRAL MA`, then `> `.
 
 ### Typing ahead
 
-23. Type `L` + ENTER, and straight away, before the listing finishes, type `H` + ENTER. *(extra check: confirmed MZ-700 behaviour)*
+22. Type `L` + ENTER, and straight away, before the listing finishes, type `H` + ENTER. *(extra check: confirmed MZ-700 behaviour)*
     - **Expect:** the listing, then `> ` with no help: the `H` is dropped (confirmed MZ-700 behaviour, see `pascal/CLAUDE.md`).
 
 ### Catalogue limit
 
-24. *(Setup for Adding to a full catalogue)* Add albums until the catalogue is full. Each time, type `A`, any name, any artist, `2000` at `YEAR?`, and ENTER alone at `TRACK 1?`. Stop when you see `ADDED ALBUM 20`. The albums should now spread across the catalogue's whole data area, `CC1E`–`FFFF`, with album 1 lowest and album 20 just under `FFFF`. That's **unverified**: it's inferred from the memory probe's addresses, and from arrays being laid out in ascending order. The catalogue's own addresses haven't been measured. The quick adds fill only each album's name, artist and year, not its track slots.
-25. Type `L`. *(extra check: data reads back across the whole area)*
-    - **Expect:** 20 lines, numbered ` 1` to `20`, with the first four as before, then `> `. The screen holds 25 lines, so `> L` and the 20 lines all fit. Check that albums 1 to 4 still show the right names and years after all the later adds.
-26. Type `S`, then `1`. *(extra check: album 1 unchanged after the later adds)*
-    - **Expect:** `ABBEY ROAD (1969)`, `THE BEATLES`, ` 1 COME TOGETHER`, ` 2 SOMETHING`, then `> `, unchanged by all the later adds.
-27. Type `A`. *(Adding to a full catalogue)*
+These steps fill the pool with the test-data generator under `M`. `M` shows its summary and the index, then asks `DUMP FROM BYTE?` and `GENERATE HOW MANY?`. Once the catalogue holds more than a page of albums, the index pauses with `-- SPACE FOR MORE --`: press `Q` to skip the rest of it. Press ENTER alone at `DUMP FROM BYTE?` to skip the dump, and at `GENERATE HOW MANY?` to skip generating.
+
+An album takes name length + artist length + 3 bytes (two length bytes and the track-count byte), plus each track's length + 1.
+
+23. *(Setup for Pool fills during an add)* Type `M`. Skip the dump, then answer `200` at `GENERATE HOW MANY?`.
+    - **Expect:** `CATALOGUE FULL`, then `GENERATED n`, with `n` around 50, then `> `.
+    - Type `M` again and read the free byte count from the summary. If it's **fewer than 5**, `A` will answer `CATALOGUE FULL` straight away, so step 24 can't run this time. Carry on from step 26 for now. Afterwards, make another attempt: quit, compile and run again (`C`, then `Y`), add album 1 as in step 7, then run steps 23 to 27, generating fewer albums at step 23 (say `n` − 1) so more room is left. Whether `RANDOM` repeats the same sequence each run is **unverified**, so the same count may give the same result.
+24. Type `A`, a 32-character name, a 32-character artist, `2000` at `YEAR?`, then 32-character track titles until the add stops. Text longer than the screen line wraps as you type; that's expected. At 40 tracks this album would take 1387 bytes, the largest possible album. The generator stopped because an album no bigger than that didn't fit, so this one is certain to run out of room before `ALBUM FULL`. *(Pool fills during an add)*
+    - **Expect:** after some track, `CATALOGUE FULL - ALBUM NOT ADDED`, then `> `.
+    - Type `M`. **Expect:** the same album count and free byte count as before this step: the dropped album left nothing behind.
+25. *(Setup for Adding to a full catalogue)* Using the free byte count `F` from `M`'s summary, add one album that uses between `F` − 4 and `F` bytes, so fewer than 5 are left:
+    - Tracks: `k` = (`F` − 5) `DIV` 33, but at most 40, each a 32-character title.
+    - The name and artist lengths add up to `F` − 3 − 33 × `k`. Split that between them, each from 1 to 32 characters.
+    - Any `F` from 5 to 1387 can be filled exactly this way.
+    - **Worked example:** `F` = 1000 gives `k` = 995 `DIV` 33 = 30 tracks (990 bytes), and 1000 − 3 − 990 = 7 characters for the name and artist, say `ABCD` and `XYZ`. The album takes 4 + 3 + 3 + 990 = 1000 bytes, leaving 0.
+    - **Expect:** `ADDED ALBUM n`, then `> `. `M`'s summary then shows fewer than 5 bytes free.
+26. Type `A`. *(Adding to a full catalogue)*
     - **Expect:** `CATALOGUE FULL`, then `> `, with no `NAME?` prompt.
+27. Type `S`, then `1`. *(extra check: album 1 unchanged after the generator filled the pool)*
+    - **Expect:** `ABBEY ROAD (1969)`, `THE BEATLES`, ` 1 COME TOGETHER`, ` 2 SOMETHING`, then `> `.
 
 ### Quit
 

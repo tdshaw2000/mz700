@@ -5,7 +5,7 @@
 ## 1. Packed storage with add, list and show
 
 - [x] 1.1 In `catalogue.pas`, replace the fixed `ALBUMS` record array with the pool, its counter, the index arrays and the album count, declared in that order, with the new constants (design.md). Rewrite `A` to append with roll-back, and `L` and `S` to read from the pool. `L` uses the 3-digit number and the 13-character artist. Verify: a model of `L` and `S` reproduces every spec example, all lines are ≤ 39 columns, and the 48-byte layout of the Abbey Road example matches.
-- [ ] 1.2 Update `catalogue.md`:
+- [x] 1.2 Update `catalogue.md`:
   - the intro and limits
   - the new cut text (32 characters)
   - the `L` line format
