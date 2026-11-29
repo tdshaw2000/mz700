@@ -21,7 +21,7 @@
 ## 2. Paging
 
 - [x] 2.1 Add the line counter, the stop flag and the page-wait procedure (`INCH`, then wait for release). Use them in `L` and `S`. Verify: a model shows the page break after line 22.
-- [ ] 2.2 Add `catalogue.md` steps for the Paging scenarios, and for `S` paging a generated album with more than 20 tracks. Use at least 45 generated albums, so a second pause is reached for the held-SPACE step, and a stop with `Q`. The tester checks for `GENERATED 45` (or `L` showing at least 45 albums) and reruns if not, since about 3% of runs don't fit 45. Verify: one step per scenario.
+- [x] 2.2 Add `catalogue.md` steps for the Paging scenarios, and for `S` paging a generated album with more than 20 tracks. Use at least 45 generated albums, so a second pause is reached for the held-SPACE step, and a stop with `Q`. The tester checks for `GENERATED 45` (or `L` showing at least 45 albums) and reruns if not, since about 3% of runs don't fit 45. Verify: one step per scenario.
 
 ## 3. Memory dump and generator
 
