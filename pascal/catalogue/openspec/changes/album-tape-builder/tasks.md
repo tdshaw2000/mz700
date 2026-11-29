@@ -79,7 +79,7 @@ Test changes and production changes go in separate commits. Existing tests are n
 
   Verify: each stage of the spec's report and confirm steps is covered.
 - [x] 4.2 Add a line to `pascal/CLAUDE.md` pointing sessions at `catalogue/albums.md` for building catalogue tapes from an album list. Verify: the pointer resolves.
-- [ ] 4.3 Add a "Loading a built tape" section to `catalogue.md`, with one step per scenario of the spec's "Built tape loads in the catalogue" requirement:
+- [x] 4.3 Add a "Loading a built tape" section to `catalogue.md`, with one step per scenario of the spec's "Built tape loads in the catalogue" requirement:
   - **Load the sample:** build and copy `MUSICCAT`, mount it, `R` with ENTER, then the expected `Found MUSICCAT`, `Loading` and `LOADED 2 ALBUMS`, then `L` and `S` with `1`.
   - **Character set album:** build and load `CHARSET`, then `S` with `1`. Record any glyph that differs from the host's.
   - **If the load fails:** a "what to record" note covering `Found` not appearing, a hang, or `BAD TAPE`. Those point at the name padding or the `.mzf` format (design risks).
