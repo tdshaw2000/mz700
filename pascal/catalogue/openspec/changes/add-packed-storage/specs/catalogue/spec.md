@@ -79,6 +79,10 @@ The `S` command SHALL ask `ALBUM NUMBER?` and show that album's name and year on
 - **WHEN** the user shows an album that has no tracks
 - **THEN** its name and year appear, then its artist, then `NO TRACKS`
 
+#### Scenario: Long track list pages
+- **WHEN** the user shows an album with more than 20 tracks, such as a generated one with 40
+- **THEN** after 22 lines `-- SPACE FOR MORE --` appears, and SPACE shows the remaining tracks, then the `>` prompt
+
 ## ADDED Requirements
 
 ### Requirement: Paging
@@ -89,7 +93,7 @@ Output that would run past 22 lines SHALL pause after each 22 lines with `-- SPA
 - **THEN** 22 lines appear, then `-- SPACE FOR MORE --`. After pressing SPACE once, the remaining 8 lines appear, then the `>` prompt.
 
 #### Scenario: Held SPACE turns one page
-- **WHEN** there are 50 albums, the user types `L`, and holds SPACE for about a second at the first pause
+- **WHEN** there are at least 45 albums, the user types `L`, and holds SPACE for about a second at the first pause
 - **THEN** only the next page appears, and the listing pauses again with `-- SPACE FOR MORE --`
 
 #### Scenario: Stop on another key

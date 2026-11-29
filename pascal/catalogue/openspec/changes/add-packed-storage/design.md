@@ -71,7 +71,7 @@ The new names must stay distinct within their first 10 characters. For example, 
 
 **`M`, the memory dump.**
 - **Summary:** `ADDR(TEXTPOOL)` and `ADDR(ALBUMSTART)` in hex (`:4:H`, confirmed), with the used and total counts.
-- **Index:** a paged line per album: number, start, year, and bytes (the next album's start minus this one's).
+- **Index:** a paged line per album: number, start, year, and bytes. That's the next album's start minus this one's, or `POOLUSED` + 1 − start for the last album.
 - **Dump:** a paged line per 8 bytes: the address in hex, each byte as 2 hex digits, then the characters. Bytes from 32 to 95 print as themselves, and anything else as `.`. So a length or count byte that happens to fall in that range shows as a character: a 32-character field's length byte shows as a space, and a 40-track count shows as `(`. That's intended, because it's what's stored, and `catalogue.md` says so for the tester. Whether `:2:H` prints exactly 2 hex digits is **unverified**; if it doesn't, the byte gets split into two nibbles by hand.
 
 **Answers in `M`** (judgment calls on #24, taken as recommended):

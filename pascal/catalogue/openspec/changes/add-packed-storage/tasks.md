@@ -21,7 +21,7 @@
 ## 2. Paging
 
 - [ ] 2.1 Add the line counter, the stop flag and the page-wait procedure (`INCH`, then wait for release). Use them in `L` and `S`. Verify: a model shows the page break after line 22.
-- [ ] 2.2 Add `catalogue.md` steps for the Paging scenarios, with 30 albums from the generator, a SPACE held for a moment, and a stop with `Q`. Verify: one step per scenario.
+- [ ] 2.2 Add `catalogue.md` steps for the Paging scenarios, and for `S` paging a generated album with more than 20 tracks. Use at least 45 generated albums, so a second pause is reached for the held-SPACE step, and a stop with `Q`. Verify: one step per scenario.
 
 ## 3. Memory dump and generator
 
@@ -44,5 +44,5 @@
 
 ## Workflow follow-up
 
-- Implementation can be split into PRs by group, so each can be reviewed and tested on its own.
+- Implementation can be split into PRs by group, so each can be reviewed on its own. The manual tests for groups 1 and 2 need the generator from group 3, so the owner runs the full manual test once group 3 has merged.
 - After the last group merges and the owner has run the tests and the probe, do task 5.1, then archive.
