@@ -11,8 +11,8 @@ The owner runs `catalogue.md` in the emulator after the PR merges.
 
 - [ ] 1.1 In `catalogue.pas`, add:
   - the `CONST`s: `SAVECOMMAND='W'`, `LOADCOMMAND='R'`, `TAPENAMELENGTH=8`, `DEFAULTTAPENAME='MUSICCAT'`
-  - a `TYPE` for the 8-character name
-  - a procedure that asks `FILE NAME (MUSICCAT)?` and builds the name, defaulting, cutting or padding it (design decision 2)
+  - a `TYPE` for the name, `ARRAY[1..TAPENAMELENGTH] OF CHAR`
+  - a procedure that asks `FILE NAME (MUSICCAT)?`, with the prompt built from `DEFAULTTAPENAME`, and builds the name, defaulting, cutting or padding it (design decision 2)
   - the two functions for the block start and size (decision 1)
   - `W`, which saves with one `TOUT` and shows `SAVED n ALBUMS`
 
@@ -27,8 +27,8 @@ The owner runs `catalogue.md` in the emulator after the PR merges.
 
 ## 2. Load and check
 
-- [ ] 2.1 Add `R`, which loads with one `TIN` at the block start, then runs the check (design decision 3). It shows `LOADED n ALBUMS`, or empties the catalogue and shows `BAD TAPE - CATALOGUE EMPTIED`. Verify: the host-side checks pass, and a Python model of the check accepts the Abbey Road example's index and rejects `PROBEDAT`'s first 804 bytes. Take those bytes from the owner's saved `.tmz` in the emulator folder, which is never copied into the repo here.
-- [ ] 2.2 In `catalogue.md`, add steps for the Load from tape scenarios (after a restart, replacing albums, a full catalogue round trip) and for the Loaded data check scenario, which uses the tape probe's `PROBEDAT` file. Add an "If it goes wrong" note: if `TIN` can't find the name, try SHIFT+BREAK and record what happens, because both are **unverified**. Verify: there's one step per scenario.
+- [ ] 2.1 Add `R`, which loads with one `TIN` at the block start, then runs the check (design decision 3). The per-album checks are nested inside the count check, not combined with `AND`. It shows `LOADED n ALBUMS`, or empties the catalogue and shows `BAD TAPE - CATALOGUE EMPTIED`. Verify: the host-side checks pass, and a throwaway Python model of the check accepts the Abbey Road example's index and rejects `PROBEDAT`'s first 804 bytes. The model is a scratch script, not committed under `tools/`. Take those bytes from the owner's saved `.tmz` in the emulator folder, which is never copied into the repo here.
+- [ ] 2.2 In `catalogue.md`, add steps for the Load from tape scenarios (after a restart, replacing albums, a full catalogue round trip) and for the Loaded data check scenario, which uses the tape probe's `PROBEDAT` file. Add an "If it goes wrong" note: if `TIN` can't find the name, try SHIFT+BREAK and record what happens, because both are **unverified**. Add a final step: the owner sends the full catalogue's `.tmz` name, and a one-off host check confirms that the header size equals 804 + `M`'s bytes used, and that the load address is `B68C`. Verify: there's one step per scenario.
 
 ## 3. Record the results
 

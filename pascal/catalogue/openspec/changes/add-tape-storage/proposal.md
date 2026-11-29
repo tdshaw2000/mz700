@@ -13,7 +13,7 @@ Every album is lost when the program ends, so a catalogue has to be typed in aga
   - a name longer than 8 characters is cut to 8, because 4T's tape names are 8 characters on this build
   - only the part of the pool in use is saved, so a small catalogue makes a short tape
 - **`R` (load from tape):** asks for the name in the same way, loads that file with `TIN`, then shows `LOADED n ALBUMS`. It replaces whatever is in memory without asking (owner's choice).
-- **Loaded data is checked.** After a load, the album count, the pool's used count and the album start positions SHALL be in range and in order. If they aren't, for example because the file isn't a catalogue or comes from a build with different limits, the catalogue is emptied, with `BAD TAPE - CATALOGUE EMPTIED`.
+- **Loaded data is checked.** After a load, the album count, the pool's used count and the album start positions SHALL be in range and in order. If they aren't, for example because the file isn't a catalogue, the catalogue is emptied, with `BAD TAPE - CATALOGUE EMPTIED`.
 - **Help** gains `W  SAVE TO TAPE` and `R  LOAD FROM TAPE`. The `Q` line becomes `QUIT (UNSAVED ALBUMS ARE LOST)`.
 - The data stays in the existing variables (owner's choice). Their declaration order already makes them one contiguous block, from `ALBUMCOUNT` up to the end of the used pool. `catalogue.md` explains the layout, because the save depends on it.
 
@@ -21,6 +21,8 @@ Every album is lost when the program ends, so a catalogue has to be typed in aga
 - **A host-side tool that generates catalogue tapes.** That comes later, with a reference save as its fixture.
 - **Tapes with more data than the block can hold.** `TIN` takes the size from the tape and doesn't check it, so a big enough file of another kind could load past `FFFF`. The check above runs after the load and can't prevent that.
 - What happens when `TIN` can't find the name, or the user aborts with SHIFT+BREAK. Both are **unverified**, and the manual test records them instead.
+- **Tape names containing a space.** 4T's header routine turns spaces into `0D`, so a space probably ends the name. That's **unverified**, and the manual test doesn't use such names.
+- **Tapes saved by a build with different limits.** A `POOLSIZE` change alone keeps the layout from `ALBUMCOUNT` up, so an old tape that still fits loads correctly, and one that doesn't overruns as above. A `MAXALBUMS` change is usually rejected by the check, but not always (see design.md).
 - Saving the random generator's state: a load leaves it where it was.
 - Moving the catalogue's other messages into constants (a separate refactor in the backlog).
 - The standalone (`T`) build.

@@ -44,7 +44,7 @@ See proposal.md for the motivation. What the design relies on, all *Confirmed* i
 - **Alternative: wrap the data in one `RECORD`.** Clearer, but it means a refactor touching every access. The owner chose to keep the variables.
 - **Alternative: one `TOUT` per variable with `SIZE()`.** Needs no layout knowledge, but writes five tape files and always the whole 18000-byte pool.
 
-**2. The name is read with the existing `READTEXT` into the existing `ENTRY`, then copied into an 8-character array.** A `TYPE TAPENAME=ARRAY[1..8] OF CHAR` is padded with spaces. An empty line gives the `CONST` default `MUSICCAT`. This reuses input code that's already there, and the only new storage is the 8-character array, held as a local.
+**2. The name is read with the existing `READTEXT` into the existing `ENTRY`, then copied into an 8-character array.** A `TYPE TAPENAME=ARRAY[1..TAPENAMELENGTH] OF CHAR` is padded with spaces. An empty line gives the `CONST` default `DEFAULTTAPENAME`, `MUSICCAT`. The prompt is built from the same constant, `WRITE('FILE NAME (',DEFAULTTAPENAME,')? ')`, so the two can't drift apart. This reuses input code that's already there, and the only new storage is the 8-character array, held as a local.
 
 **3. The check after a load:**
 - `ALBUMCOUNT` is in 0..`MAXALBUMS`
@@ -54,7 +54,9 @@ See proposal.md for the motivation. What the design relies on, all *Confirmed* i
 
 On failure, `ALBUMCOUNT` and `POOLUSED` are set to 0. That's all it takes to empty the catalogue, as at start-up.
 
-- **Why this is enough:** it rejects any file that isn't a catalogue. The tape probe's `PROBEDAT` gives `ALBUMCOUNT = 8D8C`, which is negative. It also rejects a catalogue saved by a build with different limits, because the index would sit somewhere else and the starts wouldn't line up.
+- **The checks must be nested, not combined.** 4T's `AND` isn't documented as short-circuit, and range checking is on by default. So the loop over `ALBUMSTART[2..ALBUMCOUNT]` runs only inside an `IF` that has already found `ALBUMCOUNT` in range. Otherwise `PROBEDAT`'s negative count would index out of range and stop the program instead of showing `BAD TAPE`.
+- **Why this is enough:** it rejects files that aren't catalogues. The tape probe's `PROBEDAT` gives `ALBUMCOUNT = 8D8C`, which is negative.
+- **Tapes from another build:** counted from `ALBUMCOUNT`, the offsets are `ALBUMYEAR` +2, `ALBUMSTART` +402, `POOLUSED` +802 and `TEXTPOOL` +804, whatever `POOLSIZE` is. A `POOLSIZE` change only moves the base. So an old tape whose `804 + POOLUSED` fits the new block loads correctly. One that doesn't fit overruns `FFFF` during `TIN`, before the check runs. That's the same unguarded risk as an oversized foreign file. A `MAXALBUMS` change shifts `POOLUSED` and the pool, so it's usually rejected, but not always. `MAXTRACKS` and `TITLELENGTH` don't affect the layout at all.
 - **What it doesn't catch:** a block that passes but holds corrupt field lengths inside the pool. Walking every field would cost much more code, for a case that needs a damaged tape.
 
 **4. The command letters, `W` and `R`, become `CONST`s,** like the existing command letters, and `SHOWHELP` builds its lines from them.
@@ -64,10 +66,14 @@ On failure, `ALBUMCOUNT` and `POOLUSED` are set to 0. That's all it takes to emp
 ## Risks / Trade-offs
 
 - **A tape bigger than the block** (`TIN` trusts the size on the tape) → it would load past `FFFF` and wrap into low memory, which probably crashes the machine. *Mitigation:* none in code. `catalogue.md` warns that only `R` files made by `W` should be loaded. It isn't worth adding a format with its own header for this.
-- **Stack headroom** → the new code moves the End Address up from `B0E7` into the space of about 1406 bytes below the globals. If the program then stops with `Out of RAM`, or misbehaves, *mitigation:* lower `POOLSIZE`. That moves the whole block, so `memprobe.pas` and `tapeprobe.pas` must be updated to match, and tapes saved before the change fail the load check. That failure is the correct result: `BAD TAPE`, not garbage.
+- **Stack headroom** → the new code moves the End Address up from `B0E7` into the space of about 1406 bytes below the globals. If the program then stops with `Out of RAM`, or misbehaves, *mitigation:* lower `POOLSIZE`. That moves the block's base, so `memprobe.pas` and `tapeprobe.pas` must be updated to match. Old tapes keep their offsets: one that fits the smaller block still loads correctly, but a nearly full one would overrun `FFFF` (decision 3). So lower `POOLSIZE` before any real catalogue tapes exist, or tell the owner which old tapes are too big to load.
 - **A wrong name, or SHIFT+BREAK during `TIN`** → behaviour **unverified**. The probe saw neither. The manual test records what happens, and a follow-up change handles it if it's bad.
 - **A load emptied by the check loses the albums that were in memory** → that's accepted, because `R` replaces them anyway (decision 5).
 
 ## Migration Plan
 
-There are no existing tapes, so nothing needs migrating. After a change to the limits or the declaration order, old tapes fail the load check with `BAD TAPE - CATALOGUE EMPTIED`. They don't load as garbage.
+There are no existing tapes, so nothing needs migrating. After any later change to the persistent variables, old tapes need thought:
+- **A `POOLSIZE` change:** see decision 3. Old tapes that fit still load, and bigger ones overrun.
+- **A `MAXALBUMS` change, or a different declaration order:** the check usually rejects old tapes with `BAD TAPE - CATALOGUE EMPTIED`, but it can't guarantee to.
+
+Such a change should say in its own proposal what happens to existing tapes.

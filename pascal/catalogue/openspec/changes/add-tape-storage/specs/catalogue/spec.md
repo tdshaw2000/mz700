@@ -34,7 +34,7 @@ The `Q` command SHALL print `GOODBYE` on its own line and then end the program. 
 ## ADDED Requirements
 
 ### Requirement: Tape file name
-`W` and `R` SHALL ask `FILE NAME (MUSICCAT)?`. An empty line SHALL use the name `MUSICCAT`. A longer name SHALL be cut to its first 8 characters, and a shorter one SHALL be used as typed.
+`W` and `R` SHALL ask `FILE NAME (MUSICCAT)?`. An empty line SHALL use the name `MUSICCAT`. A longer name SHALL be cut to its first 8 characters, and a shorter one SHALL be used as typed. Names containing a space are outside this requirement.
 
 #### Scenario: Default name
 - **WHEN** the user types `W` and then presses ENTER alone at `FILE NAME (MUSICCAT)?`
@@ -63,7 +63,7 @@ The `W` command SHALL save every album to tape under the chosen name, then show 
 The `R` command SHALL load the catalogue saved under the chosen name, replacing every album in memory without asking, then show `LOADED n ALBUMS`, where n is the album count loaded. The loaded albums SHALL list, show and dump exactly as they did when saved.
 
 #### Scenario: Load after a restart
-- **WHEN** a 2-album catalogue was saved as `MUSICCAT`, the program has been run again, and the user types `R`, presses ENTER at the name prompt, and plays that tape when `↓ PLAY` appears
+- **WHEN** a 2-album catalogue was saved as `MUSICCAT`, the program has been run again, the user has generated 5 albums with `M` so the pool in memory no longer holds the saved albums, and then types `R`, presses ENTER at the name prompt, and plays that tape when `↓ PLAY` appears
 - **THEN** the screen shows `LOADED 2 ALBUMS`, then the `>` prompt, and `L` and `S` show both albums with the same names, artists, years and tracks as before the save
 
 #### Scenario: Load replaces the albums in memory
@@ -71,8 +71,8 @@ The `R` command SHALL load the catalogue saved under the chosen name, replacing 
 - **THEN** the screen shows `LOADED 2 ALBUMS`, and `L` lists only the 2 albums from tape
 
 #### Scenario: Full catalogue round trip
-- **WHEN** the generator has filled the catalogue (`CATALOGUE FULL`), the user notes `M`'s summary and the last line of `L`, saves with `W`, quits, runs the program again and loads with `R`
-- **THEN** `M`'s summary shows the same bytes used and album count, and the last line of `L` is the same as before the save
+- **WHEN** the generator has filled the catalogue (`CATALOGUE FULL`), the user notes `M`'s summary and the last line of `L`, saves with `W`, quits, and runs the program again. Then, so that the pool holds different bytes, the user adds one album by hand, generates until `CATALOGUE FULL` again, and loads with `R`.
+- **THEN** `M`'s summary shows the same bytes used and album count as before the save, and the last line of `L` is the same as before the save
 
 ### Requirement: Loaded data check
 After a load, the album count SHALL be from 0 to 200, the pool's used count from 0 to the pool size, and the albums' start positions SHALL begin at 1 and increase, within the used pool. If any check fails, the catalogue SHALL be emptied and `BAD TAPE - CATALOGUE EMPTIED` shown instead of `LOADED n ALBUMS`.
