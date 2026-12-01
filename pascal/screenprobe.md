@@ -24,7 +24,7 @@ This program has no compiler options, so it runs under the default `C+`, as the 
 
 ## Memory
 
-The source text is 9532 bytes, starting at `62B0` with the loader defaults. With the code after it, the End Address should be somewhere near `A000`–`A400`. The globals are only 57 bytes, at the top of memory, so there is plenty of room. The default symbol table (2682 bytes) should be enough.
+The source text is 9566 bytes, starting at `62B0` with the loader defaults. With the code after it, the End Address should be somewhere near `A000`–`A400`. The globals are only 57 bytes, at the top of memory, so there is plenty of room. The default symbol table (2682 bytes) should be enough.
 
 ## Getting it into 4T
 
@@ -40,14 +40,14 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode), pressing ENTER at all three loa
 2. In mz800emu, mount `SCREENPROBE.mzf` as the tape.
 3. In 4T: `D1,32767` to clear any existing text, then `G,,SCREENPROBE`.
 4. `L1,32767`.
-   - **Expect:** 416 lines, numbered 1 to 416.
+   - **Expect:** 417 lines, numbered 1 to 417.
 
 ### Option B: paste
 
 1. In 4T: `D1,32767` to clear any existing text. `L1,32767` should then list nothing.
 2. `I10,10` + ENTER, paste `screenprobe.pas`, then PC SHIFT+ESC to return to `>`.
 3. `L1,32767`.
-   - **Expect:** 416 lines, numbered 10 to 4160.
+   - **Expect:** 417 lines, numbered 10 to 4170.
 
 ## Manual test
 
@@ -118,7 +118,7 @@ Rows and columns count from 0: row 0 is the top, row 24 the bottom, column 39 th
 ### Step 6: line input in a box
 
 17. Press a key.
-    - **Expect:** `STEP 6A` notes at the top. Then, from row 11: `ABOVE THE BOX`, the line `! NAME?                ! LIST TEXT`, and `BELOW THE BOX`. The cursor should be after `NAME? `.
+    - **Expect:** `STEP 6A` notes at the top. Then, from row 11: `ABOVE THE BOX`, the line `!NAME?                ! LIST TEXT`, and `BELOW THE BOX`. The cursor should be after `NAME? `.
 18. Type `HELLO`, then CR.
     - **Expect:** `READ BETWEEN THE BRACKETS:` from row 16, then `[HELLO]` and `LENGTH 5`.
     - **Record** exactly what's between the brackets, and the length. Anything other than `HELLO` means `READLN` picked up more of the screen row: the `!`, `LIST TEXT`, or the `NAME?` prompt.
