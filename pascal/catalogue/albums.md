@@ -119,12 +119,12 @@ The owner's real albums file is a working file, kept **outside the repo**, next 
 
 For each album the owner names:
 
-1. **Check the working file for it** before researching. Search, ignoring case, the `NAME` and `ARTIST` lines and the `# was:` comments, because fitting may have changed the stored name. If an album looks the same, show the owner the existing block and ask whether to add this one anyway. Two albums that look alike can both belong (different editions, for example), so a match is a question for the owner, never a reason to refuse. The builder doesn't look for duplicates, on purpose: it stays simple, and whoever provides the albums is responsible for them.
+1. **Check the working file for it** before researching. Search, ignoring case and accents, the `NAME` and `ARTIST` lines and the `# was:` comments, because fitting may have changed the stored name. If an album looks the same, show the owner the existing block and ask whether to add this one anyway. Two albums that look alike can both belong (different editions, for example), so a match is a question for the owner, never a reason to refuse. The builder doesn't look for duplicates, on purpose: it stays simple, and whoever provides the albums is responsible for them.
 2. **Research it,** through MusicBrainz first (its release group, then the release with the standard track list).
    - **The year** is the original release year, not a reissue's.
    - **The track list** is the standard edition's: the original release's, without bonus tracks or a deluxe edition's extras.
    - **`SOURCE`** holds the MusicBrainz release-group link. Look it up; never make up an ID.
-   - **Search the file's `SOURCE` lines for that link.** A match means the same release group is already there, so treat it as in step 1.
+   - **Search the file's `SOURCE` lines for that link.** A match means the same release group is already there, so treat it as in step 1, unless the owner has already answered for that album.
 3. **Ask the owner only when the choice changes what goes on tape:**
    - the editions' track lists differ in a way that matters (for example, UK and US versions)
    - two artists share the name
