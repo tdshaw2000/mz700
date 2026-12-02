@@ -10,7 +10,7 @@ Checks what the MZ-700's screen can do from a Hisoft Pascal 4T program, before t
 - where the machine's own tape messages appear when the cursor is somewhere other than the left edge
 - whether SHIFT+BREAK stops a program compiled with the default `C+`
 
-All of this is **unverified** on the MZ-700. Every step shows something on screen and then waits for a key, so each one can be screenshotted.
+All of this was **unverified** on the MZ-700 before the first run (see Results). Every step shows something on screen and then waits for a key, so each one can be screenshotted.
 
 ## What it builds on
 
@@ -18,13 +18,13 @@ From the owner's manual (`docs/Sharp_MZ-700_Owners_Manual_OCR.pdf`), *documented
 - The monitor's `PRNT` routine treats codes 17–22 as screen controls: 17 cursor down, 18 cursor up, 19 cursor right, 20 cursor left, 21 home, 22 clear screen.
 - There is no control code for colour. The monitor writes every character as white on blue (`71H`) into colour video RAM at `D800`–`DFFF`. So `WRITE` probably can't colour anything, and step 4 is there to catch a surprise.
 
-From a `keyprobe` rerun on 2026-12-01, *Confirmed*: `INCH` gives cursor down 17, up 18, right 19, left 20, HOME (SHIFT+DEL) 21, CLR (SHIFT+INST) 22, DEL 96, INST 97, ALPHA 98 and SHIFT+BREAK 100. In mz800emu, PC SHIFT+ESC also gives 100. These match the monitor's `GETKY` table, so `INCH` is probably `GETKY` (inferred). Under `(*$C-*)`, SHIFT+BREAK didn't stop the run. These results go into `pascal/CLAUDE.md` with this probe's results.
+From a `keyprobe` rerun on 2026-12-01, *Confirmed*: `INCH` gives cursor down 17, up 18, right 19, left 20, HOME (SHIFT+DEL) 21, CLR (SHIFT+INST) 22, DEL 96, INST 97, ALPHA 98 and SHIFT+BREAK 100. In mz800emu, PC SHIFT+ESC also gives 100. These match the monitor's `GETKY` table, so `INCH` is probably `GETKY` (inferred). Under `(*$C-*)`, SHIFT+BREAK didn't stop the run. These are recorded in `pascal/CLAUDE.md`.
 
 This program has no compiler options, so it runs under the default `C+`, as the catalogue does.
 
 ## Memory
 
-The source text is 9566 bytes, starting at `62B0` with the loader defaults. With the code after it, the End Address should be somewhere near `A000`–`A400`. The globals are only 57 bytes, at the top of memory, so there is plenty of room. The default symbol table (2682 bytes) should be enough.
+The source text is 9639 bytes, starting at `62B0` with the loader defaults. With the code after it, the End Address should be somewhere near `A000`–`A400`. The globals are only 57 bytes, at the top of memory, so there is plenty of room. The default symbol table (2682 bytes) should be enough.
 
 ## Getting it into 4T
 
@@ -40,14 +40,14 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode), pressing ENTER at all three loa
 2. In mz800emu, mount `SCREENPROBE.mzf` as the tape.
 3. In 4T: `D1,32767` to clear any existing text, then `G,,SCREENPROBE`.
 4. `L1,32767`.
-   - **Expect:** 417 lines, numbered 1 to 417.
+   - **Expect:** 420 lines, numbered 1 to 420.
 
 ### Option B: paste
 
 1. In 4T: `D1,32767` to clear any existing text. `L1,32767` should then list nothing.
 2. `I10,10` + ENTER, paste `screenprobe.pas`, then PC SHIFT+ESC to return to `>`.
 3. `L1,32767`.
-   - **Expect:** 417 lines, numbered 10 to 4170.
+   - **Expect:** 420 lines, numbered 10 to 4200.
 
 ## Manual test
 
@@ -56,7 +56,6 @@ Rows and columns count from 0: row 0 is the top, row 24 the bottom, column 39 th
 1. `C` + ENTER to compile.
    - **Expect:** the compile listing, no `*ERROR*`, `End Address: …`, then `Run?`
    - **Record** the End Address.
-   - **If it stops with an error at `PAGE`:** this build has no `PAGE`. Delete that line, compile again, and record it. Step 1B then shows `AFTER PAGE` with no clear.
 2. Press `Y`.
 
 ### Step 1: clear screen
@@ -103,10 +102,10 @@ Rows and columns count from 0: row 0 is the top, row 24 the bottom, column 39 th
 ### Step 4: other control codes
 
 14. Press a key.
-    - **Expect:** `STEP 4: CODES 0 TO 16`. Then one line for each code except 13 (carriage return): the number, a colon, the code, then `X`. Something like `   0:X`.
+    - **Expect:** `STEP 4: CODES 0 TO 11`. Then one line for each code: the number, a colon, the code, then `X`. Something like `   0:X`.
     - **Record** every line that isn't a plain `n:X`, or `n:` + one character + `X`, and what it did. For example: a colour change, a beep, a cleared or moved line, or the lines after it looking different.
 15. Press a key.
-    - **Expect:** the same for `STEP 4: CODES 17 TO 31`. Codes 17–22 are left out, so it starts at 23.
+    - **Expect:** the same for `STEP 4: CODES 12 TO 31`. Codes 12 (clears the screen), 13 (carriage return), 16 (hangs the program) and 17–22 are left out, so it shows 14, 15, then 23 to 31.
     - **Record** as in step 14.
 
 ### Step 5: character grid
@@ -137,7 +136,7 @@ Have the emulator's CMT ready, and use a **new** file for the save. mz800emu add
 21. Press a key.
     - **Expect:** `STEP 7A` notes.
 22. Set the CMT to record to a new file, then press a key.
-    - **Expect:** `>` at row 12, column 20, then the machine's save messages (`RECORD.PLAY`, `WRITING SCRNPROB`), then `*`.
+    - **Expect:** `>` at row 12, column 20, then the machine's save message `WRITING SCRNPROB` at the left edge of the next row, then `*` at the left edge of the row after. `RECORD.PLAY` may also appear first, if the CMT isn't already recording.
     - **Record:**
       - where each message appeared: after the `>` on row 12, at the left edge of a row, or elsewhere
       - where `*` is, which is where the cursor ended up
@@ -149,7 +148,7 @@ Have the emulator's CMT ready, and use a **new** file for the save. mz800emu add
 25. Press a key.
     - **Expect:** `STEP 7C` notes.
 26. Mount the new file for playback (rewind it), then press a key.
-    - **Expect:** `>` at row 12, column 20, then the load messages (`PLAY`, `Found SCRNPROB`, `Loading`), then `*`.
+    - **Expect:** `>` at row 12, column 20, then the load messages from the left edge of the next row: `↓ PLAY`, `Found SCRNPROB`, a blank row, `Loading`, then `*`.
     - **Record** as in step 22.
 27. Press a key.
     - **Expect:** `TAPE OK`.
@@ -160,10 +159,9 @@ Have the emulator's CMT ready, and use a **new** file for the save. mz800emu add
 28. Press a key.
     - **Expect:** `STEP 8` notes.
 29. Press SHIFT+BREAK (PC SHIFT+ESC).
-    - **Expect:** one or more `CODE 100` lines. The program keeps running.
-    - **Record:** if instead the run stopped, what appeared on screen (for example a break message, `Run?` or `>`).
-30. If it's still running, press `Q`.
-    - **Expect:** `CODE  81`, `PROBE FINISHED`, then 4T's `>` or `Run?`. If `Run?` appears, press any key other than `Y`.
+    - **Expect:** no `CODE` line. 4T pauses the run and shows a flashing underscore cursor at the left edge of the next free row.
+30. Press `Q`.
+    - **Expect:** the run carries on and reads the `Q`: `CODE  81`, `PROBE FINISHED`, then 4T's `>` or `Run?`. If `Run?` appears, press any key other than `Y`.
 
 ## If it goes wrong
 
@@ -172,3 +170,26 @@ Any of these is a result in itself. Record what you saw, reset the emulator if y
 - **A step's letters land in the wrong place, or odd characters appear** (step 2 or 3): `WRITE` probably doesn't pass that control code through. Keep going: the later steps still show something useful, though their positions may be off.
 - **The screen doesn't clear** (step 1): later steps will draw over earlier ones. Keep going, and note it.
 - **A hang during step 7:** note whether the `>` appeared, and which messages did. SHIFT+BREAK should stop a tape operation (owner's manual 5.2.5), but whether it does here is **unverified**.
+
+## Results (2026-12-02)
+
+The first run was the program as merged in #49, with two constants changed in the 4T editor after code 16 hung it: `FIRSTCURSORCODE=16` and `SWEEPSPLIT=11`. The committed version now leaves out codes 12 and 16 itself. The End Address wasn't recorded. The findings are recorded in `pascal/CLAUDE.md`. In brief, all *Confirmed*:
+
+| Step | Result |
+|---|---|
+| 1 | Code 22 and `PAGE` both clear the screen and home the cursor. |
+| 2 | Codes 17–21 work through `WRITE`: every letter landed where expected, with no stray glyphs. |
+| 3A | Writing row 24, column 39 scrolls the screen **two** rows. |
+| 3B | 39 characters plus `WRITELN` take one row. 40 characters plus `WRITELN` take two, leaving a blank row. |
+| 3C | 10 full redraws (23 rows of 40, each positioned with home and cursor moves) took 9.39 s, with no flicker. |
+| 3D | Cursor moves leave existing text alone: row 2 read `#BC*EFGHIJ`. |
+| 4 | No code changes colour. Code 8 is backspace, and 12 clears the screen. **Code 16 hangs the program**, and SHIFT+BREAK doesn't get out of it: only a reset does. Codes 3, 5, 9, 11 and 24 print a graphic glyph (read from a small screenshot). The others show nothing. |
+| 5 | Codes `20`–`5F` hex are the usual ASCII, and `80`–`FF` are graphics. The title line was missing, and the header and rows `2X`–`7X` sat one row higher, with a blank row before `8X`. Which code did that is **unexplained**. |
+| 6A | `READLN` read `[HELLO]`, length 5: only what was typed, not the prompt or the text on either side. |
+| 6B | The arrow keys move the cursor freely during `READLN`, and typing lands wherever it is. After moving up 2 and right 3 and typing `HI`, the program read `[HELLO]` again. Why is **unexplained**. |
+| 7A | The save message `WRITING SCRNPROB` started at column 0 of the next row, and the cursor ended at column 0 of the row after. `RECORD.PLAY` didn't appear, with the CMT already recording. |
+| 7B | From row 24, the same save scrolled the screen two rows. |
+| 7C | The load took five rows below the cursor's row: `↓ PLAY`, `Found SCRNPROB`, a blank row, `Loading`, then the cursor at column 0. Then `TAPE OK`. |
+| 8 | Under `C+`, SHIFT+BREAK didn't reach `INCH`. 4T paused the run with a flashing underscore cursor at column 0 of the next free row. `Q` resumed it, and `INCH` then read the `Q`. |
+
+The saved `screenprobe_001.tmz` was checked on the host: it holds `SCRNPROB` and then `SCRNBOTM`, each with the 16 bytes `A` to `P`.
