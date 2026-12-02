@@ -124,7 +124,7 @@ For each album the owner names:
    - **The year** is the original release year, not a reissue's.
    - **The track list** is the standard edition's: the original release's, without bonus tracks or a deluxe edition's extras.
    - **`SOURCE`** holds the MusicBrainz release-group link. Look it up; never make up an ID.
-   - **Search the file's `SOURCE` lines for that link.** A match means the same release group is already there, so treat it as in step 1, unless the owner has already answered for that album.
+   - **Search the file's `SOURCE` lines for that link.** A match means the same release group is already there, so treat it as in step 1, unless the owner has already answered about that same existing block. A match with a different block is new, so ask again.
 3. **Ask the owner only when the choice changes what goes on tape:**
    - the editions' track lists differ in a way that matters (for example, UK and US versions)
    - two artists share the name
