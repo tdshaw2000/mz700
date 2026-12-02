@@ -39,12 +39,12 @@ The current program, at `5041a76` plus the probe PRs:
 
 **2. Layout constants.**
 - `TOPBARROW=0`, `FIRSTLISTROW=1`, `LISTROWS=23`, `BOTTOMBARROW=24`, `MARKERCOLUMN=0`, and `COUNTERCOLUMN=30`.
-- The counter is written as `n:3, ' OF ', m:3`. That's 10 characters, in columns 30 to 39 of row 0.
+- The counter is written as `n:3, ' OF ', m:3`, so 2 of 3 prints as `  2 OF   3`. That's 10 characters, in columns 30 to 39 of row 0. It isn't written when there are no albums.
   - Its width is fixed, so rewriting it always covers the old digits.
   - Column 39 of row **0** is safe. Only row 24, column 39 scrolls the screen.
 - The bottom bar text is 38 characters, written once at column 0 with no `WRITELN`.
 - The rows of a page are written with `MOVETO`, then the marker, then the old list line.
-  - A row is then 40 characters wide, so it never has a `WRITELN` after it.
+  - A row is then up to 40 characters wide (the artist isn't padded), so it never has a `WRITELN` after it.
   - Writing column 39 of rows 1–23 wraps the cursor onto the next row, which is harmless.
 - **Why `>` and not inverse:** `WRITE` can't do inverse or colour. The owner chose a plain look for now.
 
@@ -61,7 +61,7 @@ The current program, at `5041a76` plus the probe PRs:
 - `QUITTING` stays global, because it already is.
 
 **5. Three kinds of redraw:**
-- **Full:** clear (22), top bar, counter, the page's rows (or `NO ALBUMS`), bottom bar. Used on entry, after every line-mode command, and when the page changes.
+- **Full:** clear (22), top bar, counter (only when there are albums), the page's rows (or `NO ALBUMS`), bottom bar. Used on entry, after every line-mode command, and when the page changes.
   - The screen is cleared first, so rows need no padding.
   - The worst case is 23 rows: about 1 s, plus the bars.
 - **Move within a page:** `MOVETO(old row, 0)` and a space, then `MOVETO(new row, 0)` and `>`, then the counter. That's about 60 characters, including the cursor moves: under 0.05 s.
@@ -69,19 +69,20 @@ The current program, at `5041a76` plus the probe PRs:
 - **Alternative: scroll one row at a time.** Each step would cost a full redraw, because the monitor can only scroll the whole screen, bars and all.
 
 **6. Reading keys:**
-- `LISTSCREEN` waits for a key, acts on it, then waits for `INCH` to return `CHR(0)` before reading the next one. So one press does one thing, however long the key is held (the same pattern as the page wait).
+- `LISTSCREEN` waits for a key, acts on it, then waits for `INCH` to return `CHR(0)` before reading the next one. Line-mode commands wait for the release before acting instead (decision 7). So one press does one thing, however long the key is held (the same pattern as the page wait).
 - Keys other than 17, 18 and the command letters are ignored.
 - **Why release after acting rather than before:** moving within a page is cheap, so the redraw is done before the key is let go.
 
 **7. Line-mode commands:**
 - Each of `A`, `S`, `M`, `W`, `R` and `H` runs through one procedure:
-  1. clear the screen
-  2. `RESETPAGE`
-  3. run the existing command procedure
-  4. `WRITELN('PRESS A KEY')`
-  5. wait for a press, then for the release
-  6. full redraw
-- `S` and `H` with no albums: `S` does nothing and draws nothing.
+  1. wait for the command key's release, so the key can't satisfy `PRESS A KEY` or reach a `READLN`
+  2. clear the screen
+  3. `RESETPAGE`
+  4. run the existing command procedure
+  5. `WRITELN('PRESS A KEY')`
+  6. wait for a press, then for the release
+  7. full redraw
+- `S` with no albums does nothing: the wrapper isn't entered, so the screen isn't cleared and `PRESS A KEY` isn't shown. `H` runs as usual.
 - **`SHOWALBUM` takes the album number as a parameter** instead of asking for it. Its number prompt and the `NO SUCH ALBUM` branch go. `READNUMBER` and `TEXTLENGTH` stay, because `M` and the tape name still use them.
 
 **8. The selection after a command:**
@@ -107,11 +108,11 @@ The current program, at `5041a76` plus the probe PRs:
 
 - **[The code grows more than estimated]** → The release build's limit is whether the source text plus code still fits under 4T's RAM top for compiling. That's about `BE10` + 4 KB ≈ `CE00`, far below `FFFF`. Only the development build's pool shrinks, and it's sized after measuring.
 - **[The 3000-byte symbol table is too small: `No Table Space`]** → Answer more at the loader, in steps of 100, and record the size in `pascal/CLAUDE.md`. It costs code space in the development build only.
-- **[Tapes don't work in the standalone build]** (**unverified**) → The release steps in the manual test settle it. If they fail, the standalone build can't be the release, and the owner decides between a smaller release pool and further investigation.
-- **[Keys pressed during a full redraw are lost]** → Accepted. A full redraw only follows a page change or a command, and `PRESS A KEY` waits for the release first.
+- **[Tapes don't work in the standalone build]** → Settled before this change: `W`/`R` round trips and a host-built tape worked in the standalone catalogue (*Confirmed*, `pascal/CLAUDE.md` "Standalone", #54). That a tape saved by one runs in the other, given the same `POOLSIZE`, is inferred. The release steps still cover tapes.
+- **[Keys pressed during a full redraw are lost]** → Accepted. A full redraw only follows a page change or a command, and the line-mode wrapper waits for the command key's release before running, and `PRESS A KEY` then waits for a fresh press.
 - **[The cursor keys wander during a line-mode `READLN`]** (*Confirmed* by `screenprobe` 6B) → Not fixed here. `catalogue.md` warns not to use them at prompts. The popups will bring the program's own field editor.
 - **[The `>` is the only cue to the selection]** → Accepted for now. Colour or frames are a later enhancement.
-- **[Development tapes loaded into the release build, or the other way round]** → The names differ by convention only. Nothing stops it. `catalogue.md` says so in bold.
+- **[Development tapes loaded into the release build, or the other way round]** → The names differ by convention only. Nothing stops it. `catalogue.md` says so in bold. Changing the development build's default tape name, or checking a tape's size on load, would guard it, at the cost of a second editor edit or new code. Revisit if the development build outlives the TUI work.
 
 ## Migration Plan
 

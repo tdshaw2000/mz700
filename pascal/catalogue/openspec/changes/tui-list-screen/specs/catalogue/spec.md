@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Album list screen
-The program SHALL start on, and return to, a full-screen list. Row 0 SHALL show `A ADD  S SHOW  M MEMORY`, with `n OF m` (the selected album and the album count) ending in column 39. Rows 1 to 23 SHALL show one album each, in the order added, in the old `L` format after a marker column: `>` on the selected album, a space on the others. Row 24 SHALL show `TAPE: W SAVE  R LOAD    H HELP  Q QUIT` and SHALL leave column 39 empty.
+The program SHALL start on, and return to, a full-screen list. Row 0 SHALL show `A ADD  S SHOW  M MEMORY`, with the counter `n OF m` (the selected album and the album count) in columns 30 to 39. Each number SHALL be right-justified in 3 columns. Rows 1 to 23 SHALL show one album each, in the order added, in the old `L` format after a marker column: `>` on the selected album, a space on the others. Row 24 SHALL show `TAPE: W SAVE  R LOAD    H HELP  Q QUIT` and SHALL leave column 39 empty.
 
 #### Scenario: Start-up with no albums
 - **WHEN** the program is run
@@ -11,7 +11,7 @@ The program SHALL start on, and return to, a full-screen list. Row 0 SHALL show 
 
 #### Scenario: List with albums
 - **WHEN** `ABBEY ROAD` by `THE BEATLES` (1969) and `THE DARK SIDE OF THE MOON` by `PINK FLOYD` (1973) have been added, in that order, and album 1 is selected
-- **THEN** row 1 shows `>  1 1969 ABBEY ROAD       THE BEATLES`, row 2 shows `   2 1973 THE DARK SIDE OF PINK FLOYD`, and row 0 ends with `1 OF 2`
+- **THEN** row 1 shows `>  1 1969 ABBEY ROAD       THE BEATLES`, row 2 shows `   2 1973 THE DARK SIDE OF PINK FLOYD`, and the counter shows 1 OF 2
 
 #### Scenario: Long artist is cut in the list
 - **WHEN** an album by `ORCHESTRAL MANOEUVRES IN THE DARK` has been added
@@ -26,7 +26,7 @@ Cursor down SHALL select the next album and cursor up the previous one, one albu
 
 #### Scenario: Move down within a page
 - **WHEN** 3 albums exist, album 1 is selected, and the user presses cursor down once
-- **THEN** the `>` moves from row 1 to row 2, row 0 ends with `2 OF 3`, and the rest of the screen doesn't change
+- **THEN** the `>` moves from row 1 to row 2, the counter shows 2 OF 3 (as two spaces, `2 OF`, two spaces and `3`), and the rest of the screen doesn't change
 
 #### Scenario: Held key moves one album
 - **WHEN** 3 albums exist, album 1 is selected, and the user holds cursor down for about a second
@@ -38,11 +38,11 @@ Cursor down SHALL select the next album and cursor up the previous one, one albu
 
 #### Scenario: Next page
 - **WHEN** 30 albums exist, album 23 is selected on row 23, and the user presses cursor down
-- **THEN** the list is redrawn with albums 24 to 30 on rows 1 to 7, the `>` is on row 1, and row 0 ends with `24 OF 30`
+- **THEN** the list is redrawn with albums 24 to 30 on rows 1 to 7, the `>` is on row 1, and the counter shows 24 OF 30
 
 #### Scenario: Previous page
 - **WHEN** 30 albums exist, album 24 is selected on row 1 of the second page, and the user presses cursor up
-- **THEN** the list is redrawn with albums 1 to 23, the `>` is on row 23, and row 0 ends with `23 OF 30`
+- **THEN** the list is redrawn with albums 1 to 23, the `>` is on row 23, and the counter shows 23 OF 30
 
 #### Scenario: Other keys are ignored
 - **WHEN** the list is showing and the user presses `X`, `L` or cursor right
@@ -64,11 +64,11 @@ After `A` adds an album, that album SHALL be selected. After `R` loads a catalog
 
 #### Scenario: New album is selected
 - **WHEN** 30 albums exist, album 1 is selected, and the user adds an album with `A`
-- **THEN** after `PRESS A KEY` the list shows albums 24 to 31, with album 31 selected and row 0 ending with `31 OF 31`
+- **THEN** after `PRESS A KEY` the list shows albums 24 to 31, with album 31 selected and the counter showing 31 OF 31
 
 #### Scenario: First album after the first add
 - **WHEN** the catalogue is empty and the user adds an album with `A`
-- **THEN** after `PRESS A KEY` the list shows the album on row 1 with the `>`, and row 0 ends with `1 OF 1`
+- **THEN** after `PRESS A KEY` the list shows the album on row 1 with the `>`, and the counter shows 1 OF 1
 
 ## MODIFIED Requirements
 

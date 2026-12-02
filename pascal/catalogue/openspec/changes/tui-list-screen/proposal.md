@@ -66,5 +66,5 @@ None.
   - Most steps use the development build.
   - A release section covers the standalone build, the tape round trip, a host-built tape, and filling the 14500-byte pool.
   - The development build's `POOLSIZE` line goes into "Getting it into 4T".
-- **`pascal/CLAUDE.md`:** the new End Address, and whether the 3000-byte symbol table is still enough. Also whether tapes work in the standalone build: that's **unverified**, and this change's release steps settle it.
+- **`pascal/CLAUDE.md`:** the new End Address, and whether the 3000-byte symbol table is still enough. Tapes already work in the standalone build (*Confirmed* before this change, #54). The release steps check they still do.
 - **Unchanged:** `tools/albums2mzf` and its tapes, because the release `POOLSIZE` stays at 14500.
