@@ -47,7 +47,7 @@ TRACK A LITTLE HELP FROM MY FRIENDS
 
 - an unknown key, such as `LABEL`, or a key in lowercase
 - a key out of order, such as `YEAR` before `ARTIST`
-- a duplicate `NAME`, `ARTIST`, `YEAR` or `SOURCE`
+- a `NAME`, `ARTIST`, `YEAR` or `SOURCE` line repeated within one block
 - a missing `NAME`, `ARTIST` or `YEAR`, reported at the block's `NAME` line (or its first line, if `NAME` is the one missing)
 - a `NAME` straight after another album's lines, with no blank line between them
 
@@ -125,7 +125,7 @@ For each album the owner names:
    - **The track list** is the standard edition's: the original release's, without bonus tracks or a deluxe edition's extras.
    - **`SOURCE`** holds the MusicBrainz release-group link. Look it up; never make up an ID.
    - **Search the file's `SOURCE` lines for that link.** A match means the same release group is already there, so treat it as in step 1, unless the owner has already answered about that same existing block. A match with a different block is new, so ask again.
-3. **Ask the owner only when the choice changes what goes on tape:**
+3. **During research, ask the owner only when the choice changes what goes on tape:**
    - the editions' track lists differ in a way that matters (for example, UK and US versions)
    - two artists share the name
    - the original year is unclear
