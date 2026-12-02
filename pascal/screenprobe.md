@@ -10,7 +10,7 @@ Checks what the MZ-700's screen can do from a Hisoft Pascal 4T program, before t
 - where the machine's own tape messages appear when the cursor is somewhere other than the left edge
 - whether SHIFT+BREAK stops a program compiled with the default `C+`
 
-All of this is **unverified** on the MZ-700. Every step shows something on screen and then waits for a key, so each one can be screenshotted.
+All of this was **unverified** on the MZ-700 before the first run (see Results). Every step shows something on screen and then waits for a key, so each one can be screenshotted.
 
 ## What it builds on
 
@@ -136,7 +136,7 @@ Have the emulator's CMT ready, and use a **new** file for the save. mz800emu add
 21. Press a key.
     - **Expect:** `STEP 7A` notes.
 22. Set the CMT to record to a new file, then press a key.
-    - **Expect:** `>` at row 12, column 20, then the machine's save messages (`RECORD.PLAY`, `WRITING SCRNPROB`), then `*`.
+    - **Expect:** `>` at row 12, column 20, then the machine's save message `WRITING SCRNPROB` at the left edge of the next row, then `*` at the left edge of the row after. `RECORD.PLAY` may also appear first, if the CMT isn't already recording.
     - **Record:**
       - where each message appeared: after the `>` on row 12, at the left edge of a row, or elsewhere
       - where `*` is, which is where the cursor ended up
@@ -148,7 +148,7 @@ Have the emulator's CMT ready, and use a **new** file for the save. mz800emu add
 25. Press a key.
     - **Expect:** `STEP 7C` notes.
 26. Mount the new file for playback (rewind it), then press a key.
-    - **Expect:** `>` at row 12, column 20, then the load messages (`PLAY`, `Found SCRNPROB`, `Loading`), then `*`.
+    - **Expect:** `>` at row 12, column 20, then the load messages from the left edge of the next row: `↓ PLAY`, `Found SCRNPROB`, a blank row, `Loading`, then `*`.
     - **Record** as in step 22.
 27. Press a key.
     - **Expect:** `TAPE OK`.

@@ -140,18 +140,18 @@ From `screenprobe` on 2026-12-02 (see `screenprobe.md`). *Confirmed* unless mark
 - **Writing the bottom-right cell (row 24, column 39) scrolls the screen two rows.** Never write it.
 - **A full 40-character row followed by `WRITELN` takes two rows,** because the cursor has already wrapped after the 40th character. 39 characters plus `WRITELN` take one.
 - **A full redraw takes about 0.94 s:** ten redraws of 23 rows of 40 characters, each row positioned with home and cursor moves, took 9.39 s, with no flicker. That's about 0.75 ms per character sent.
-- **`WRITE` can't colour anything.** No code from 0 to 31 changes colour or turns on inverse. That fits the monitor listing, which writes every character as white on blue (`71H`) into colour video RAM (*documented*).
+- **`WRITE` can't colour anything.** None of the codes tested from 0 to 31 changes colour or turns on inverse (13 wasn't sent, and 16 hung the program first). That fits the monitor listing, which writes every character as white on blue (`71H`) into colour video RAM (*documented*).
 - **Other control codes:**
   - **16 hangs the program.** SHIFT+BREAK doesn't get out of it, only a reset does. Never send it. The cause is unknown. A guess is a printer-echo toggle (CTRL+P) waiting for a printer: **unverified**.
   - 8 is backspace.
-  - 3, 5, 9, 11 and 24 print a graphic glyph.
+  - 3, 5, 9, 11 and 24 print a graphic glyph (read from a small screenshot).
   - 0–2, 4, 6, 7, 10, 14, 15, 23 and 25–31 show nothing.
-- **Codes 32–255:** `20`–`5F` hex are the usual ASCII (see also "Characters 32–95" above), and `80`–`FF` are graphics: lines, corners, blocks, card suits, arrows and more. Printing `20`–`7F` once left the screen one row out: the lines above `8X` sat one row higher, with a blank row below them. Which code does that is **unexplained**.
+- **Codes 32–255:** `20`–`5F` hex are the usual ASCII (see also "Characters 32–95" above). `60`–`7A` showed lowercase letters, read from a small screenshot; `7B`–`7F` weren't identified. `80`–`FF` are graphics: lines, corners, blocks, card suits, arrows and more. Printing `20`–`7F` once left the screen one row out: the lines above `8X` sat one row higher, with a blank row below them. Which code does that is **unexplained**.
 - **`READLN` inside a box reads only what was typed,** not the prompt or other text on the same row (`[HELLO]`, length 5).
   - But the arrow keys move the cursor freely during input, and typing lands wherever the cursor is.
   - After moving away and typing `HI`, the program read the previous entry, `HELLO`. Why is **unexplained**.
 - **The tape messages ignore the cursor's column, not its row.** Each one starts at column 0 of the row after the cursor's row, and the cursor ends at column 0 of the row after the last message.
-  - **A save** shows `WRITING name` on one row, plus `RECORD.PLAY` before it when the CMT isn't already recording, and then the cursor. From row 24 it scrolled the screen two rows.
+  - **A save** shows `WRITING name` on one row, and then the cursor. `RECORD.PLAY` came first in the tape probe's save but not in this one, where the CMT was already recording. That the CMT state decides it is inferred, not seen in one controlled run. From row 24 it scrolled the screen two rows.
   - **A load** uses five rows: `↓ PLAY`, `Found name`, a blank row, `Loading`, then the cursor.
 
 ### Memory map
