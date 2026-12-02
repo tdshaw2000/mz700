@@ -204,9 +204,14 @@ Measured with the loader defaults, except the catalogue from `5041a76` on, which
   - The pool was planned at 20000 bytes and lowered to 18000 once `B0E7` was measured (#30). A bigger pool needs smaller code, or the standalone build.
   - How much stack the catalogue needs hasn't been measured. **Unverified**
   - Before packed storage, at `6700b1f`, the End Address was `8661`, leaving 31135 bytes.
-- **Standalone (compiled with `T`):** the catalogue at `6700b1f` translates to a tape file of 9029 bytes, runtimes plus code, loading and executing at `1200`. It ends at `3545`. *Confirmed* from the file's header. 4T and the source text are gone. Assuming the globals still start at `FFFF` (see below), that leaves 51899 bytes up to `FFFF` for globals plus stack, 20764 more than inside 4T. With the catalogue's 13282 bytes of data in place, 38577 bytes are left, from `3545` up to its stack at `CBF6`.
-  - The globals are assumed to start at `FFFF` as inside 4T: the manual (4.2.5) says the Translate stack defaults to the RAM top answered at load, which on this build is probably the loader's separate "RAM top for `T`" question. Its default value is **unverified**, though the standalone catalogue added, listed and showed albums correctly. A translated `memprobe` would settle it.
-  - When the standalone catalogue ends (the only translated program tried so far), the machine resets to the monitor's `*` prompt by itself. The program's final output (the catalogue's `GOODBYE`) is readable before the reset. *Confirmed*
+- **Standalone (compiled with `T`):** 4T and the source text are gone, so the program has far more room than inside 4T. *Confirmed* unless marked otherwise.
+  - **At `5041a76`** (the tape commands, 14500-byte pool), the catalogue translates to a tape file of 14904 bytes, runtimes plus code, loading and executing at `1200`. It ends at `4C38`. That's from the file's header, checked on the host on 2026-12-02. The header's type is `B0`, as for every 4T save.
+  - **The globals sit where they do inside 4T.** A `W` save made by the standalone program had load address `C438` and size 844 (804 + 40 bytes of pool). `C438` is the same address a `W` save inside 4T has (`FULLCAT`, see "Tape data"). So the globals still end at `FFFF`, which means the loader's "RAM top for `T`" default is `FFFF` as well, and the lowest global is `C411` as inside 4T.
+  - **That leaves 30681 bytes** from `4C38` up to `C411`, for the stack, against 1537 inside 4T.
+  - **Tapes work across the two.** In the standalone program, `W` saved 2 albums. After a restart, `R` loaded them back. It also loaded the host-built `CAT002`. So data tapes don't depend on whether the program runs inside 4T or standalone, as long as the source, and so `POOLSIZE`, is the same.
+  - **The tape name was `CATALOGU`,** the first 8 characters of the `G,,CATALOGUE` name, although the steps given included `L1,1,CATSA` (see `catalogue/catalogue.md`). Which string `T` takes the name from is **unverified**.
+  - **At `6700b1f`** (before packed storage) the tape file was 9029 bytes, ending at `3545`.
+  - When the standalone catalogue ends, the machine resets to the monitor's `*` prompt by itself. The program's final output (the catalogue's `GOODBYE`) is readable before the reset.
 
 ## Layout
 
