@@ -70,14 +70,14 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode). Press ENTER at the loader's fir
 2. In mz800emu, mount `CATALOGUE.mzf` as the tape.
 3. In 4T: `D1,32767` to clear any existing text, then `G,,CATALOGUE`.
 4. `L1,32767`.
-   - **Expect:** 673 lines, numbered 1 to 673, starting `PROGRAM MUSIC;` and ending `END.`. The listing pauses every 24 lines; press a key to continue.
+   - **Expect:** 674 lines, numbered 1 to 674, starting `PROGRAM MUSIC;` and ending `END.`. The listing pauses every 24 lines; press a key to continue.
 
 ### Option B: paste
 
 1. In 4T: `D1,32767` to clear any existing text. `L1,32767` should then list nothing.
 2. `I10,10` + ENTER, paste `catalogue.pas`, then PC SHIFT+ESC to return to `>`.
 3. `L1,32767`.
-   - **Expect:** 673 lines, numbered 10 to 6730.
+   - **Expect:** 674 lines, numbered 10 to 6740.
 
 ### The development build
 
@@ -86,7 +86,9 @@ The source as loaded is the release build. For the development build, replace th
 1. At the editor's `>`, type `7   POOLSIZE=10000;` + ENTER (after the paste route, `70   POOLSIZE=10000;`). Typing a line number and text replaces that line.
 2. `L7,7` (or `L70,70`).
    - **Expect:** that one line, `POOLSIZE=10000;`. Line 2 is `(*$C-*)`, so `POOLSIZE` is line 7.
-3. Compile and run as in the manual test's step 1. If the run stops with `Out of RAM at PC=…`, the code reaches into the globals: lower `POOLSIZE` by 1000, compile and run again, then try the value 500 higher. **Record** the largest value that runs, and tell Claude: the figures in the manual test are for 10000, and they need working out again for any other value.
+3. Compile as in the manual test's step 1, and check the room left for the stack. The lowest global sits at `10000H` − `POOLSIZE` − 843, and it must be at least 1537 bytes above the End Address, as inside 4T before this change. So `POOLSIZE` may be at most 63156 − the End Address, in decimal. For example, an End Address of `CE80` (52864) allows 10292.
+   - If 10000 is too big, or the run stops with `Out of RAM at PC=…`, use the largest multiple of 500 that fits instead, and compile again.
+   - **Record** the value used, and tell Claude: the figures in the manual test are for 10000, and they need working out again for any other value.
 
 ## Release build
 
@@ -105,7 +107,7 @@ The source as loaded is the release build. For the development build, replace th
 
 Run the steps in order: later steps rely on the albums added earlier. Each step names the spec scenario it checks, or is labelled *(extra check)* when it checks a design claim or that data reads back correctly.
 
-- **Steps 1 to 53 use the development build,** with a 10000-byte pool. The release steps after them use the release build.
+- **Steps 1 to 58 use the development build,** with a 10000-byte pool. The release steps after them use the release build.
 - **Every line-mode command ends with `PRESS A KEY`.** Unless a step says otherwise, press SPACE there to get back to the list.
 - **"Select album n"** means press cursor up or down until the `>` is on album n, as the counter shows.
 - Answer each line-mode prompt by typing and pressing ENTER. Commands on the list are single keys, with no ENTER.
@@ -220,6 +222,7 @@ There are now exactly two albums.
       >  1 1969 ABBEY ROAD       THE BEATLES
          2 1973 THE DARK SIDE OF PINK FLOYD
       ```
+    - Press `H`, then SPACE at `PRESS A KEY`. *(Help and back)* **Expect:** the list comes back with album 1 still selected, `1 OF 2`.
 23. Press cursor up again. *(Stop at the ends)*
     - **Expect:** nothing changes.
 24. Press `S`. *(Show an album's tracks)*
