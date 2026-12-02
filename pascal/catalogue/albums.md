@@ -119,23 +119,25 @@ The owner's real albums file is a working file, kept **outside the repo**, next 
 
 For each album the owner names:
 
-1. **Research it,** through MusicBrainz first (its release group, then the release with the standard track list).
+1. **Check the working file for it** before researching. Search, ignoring case, the `NAME` and `ARTIST` lines and the `# was:` comments, because fitting may have changed the stored name. If an album looks the same, show the owner the existing block and ask whether to add this one anyway. Two albums that look alike can both belong (different editions, for example), so a match is a question for the owner, never a reason to refuse. The builder doesn't look for duplicates, on purpose: it stays simple, and whoever provides the albums is responsible for them.
+2. **Research it,** through MusicBrainz first (its release group, then the release with the standard track list).
    - **The year** is the original release year, not a reissue's.
    - **The track list** is the standard edition's: the original release's, without bonus tracks or a deluxe edition's extras.
    - **`SOURCE`** holds the MusicBrainz release-group link. Look it up; never make up an ID.
-2. **Ask the owner only when the choice changes what goes on tape:**
+   - **Search the file's `SOURCE` lines for that link.** A match means the same release group is already there, so treat it as in step 1.
+3. **Ask the owner only when the choice changes what goes on tape:**
    - the editions' track lists differ in a way that matters (for example, UK and US versions)
    - two artists share the name
    - the original year is unclear
    
    Otherwise take the defaults above, without asking.
-3. **Fit the text to the MZ-700,** with judgment, not by cutting blindly:
+4. **Fit the text to the MZ-700,** with judgment, not by cutting blindly:
    - Uppercase everything. Fold accents (`Ö` to `O`, `É` to `E`). Spell out or drop anything outside the safe characters below.
    - Keep each `NAME`, `ARTIST` and `TRACK` to 32 characters or fewer. Shorten by dropping a leading `THE`, a subtitle or a parenthesised part, or by abbreviating, so that the title stays recognisable. Don't just cut at 32.
    - For **every** value that differs from the real title in more than case, put a `# was: <real title>` comment line straight **above** the changed line. The comment is UTF-8, so it keeps the accents.
-4. **Show the owner the fitted block,** with its `# was:` lines, and append it to the file only once they agree.
-5. **Run `--check`** on the file and pass on the four report lines.
-6. **If the check fails,** take the block back out at once, so the file always stays buildable. Tell the owner what failed and ask what to do: shorten something, drop tracks, or start a second file (and so a second tape) if the pool is full.
+5. **Show the owner the fitted block,** with its `# was:` lines, and append it to the file only once they agree.
+6. **Run `--check`** on the file and pass on the four report lines.
+7. **If the check fails,** take the block back out at once, so the file always stays buildable. Tell the owner what failed and ask what to do: shorten something, drop tracks, or start a second file (and so a second tape) if the pool is full.
 
 **The safe characters** are codes 32 to 93: the space, the digits, the letters `A`–`Z` and the symbols ``!"#$%&'()*+,-./:;<=>?@[\]``. The builder accepts codes 94 and 95 as well, but they show differently on the MZ-700, so don't use them: `^` shows as `↑` and `_` as `←`. The apostrophe shows slanted, like `´`. The owner has used it in program listings with no issue, so treat it as the MZ-700's apostrophe and use it as normal. *(Confirmed with the character set album at `1dd375e`.)*
 
