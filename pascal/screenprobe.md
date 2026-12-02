@@ -18,13 +18,13 @@ From the owner's manual (`docs/Sharp_MZ-700_Owners_Manual_OCR.pdf`), *documented
 - The monitor's `PRNT` routine treats codes 17–22 as screen controls: 17 cursor down, 18 cursor up, 19 cursor right, 20 cursor left, 21 home, 22 clear screen.
 - There is no control code for colour. The monitor writes every character as white on blue (`71H`) into colour video RAM at `D800`–`DFFF`. So `WRITE` probably can't colour anything, and step 4 is there to catch a surprise.
 
-From a `keyprobe` rerun on 2026-12-01, *Confirmed*: `INCH` gives cursor down 17, up 18, right 19, left 20, HOME (SHIFT+DEL) 21, CLR (SHIFT+INST) 22, DEL 96, INST 97, ALPHA 98 and SHIFT+BREAK 100. In mz800emu, PC SHIFT+ESC also gives 100. These match the monitor's `GETKY` table, so `INCH` is probably `GETKY` (inferred). Under `(*$C-*)`, SHIFT+BREAK didn't stop the run. These results go into `pascal/CLAUDE.md` with this probe's results.
+From a `keyprobe` rerun on 2026-12-01, *Confirmed*: `INCH` gives cursor down 17, up 18, right 19, left 20, HOME (SHIFT+DEL) 21, CLR (SHIFT+INST) 22, DEL 96, INST 97, ALPHA 98 and SHIFT+BREAK 100. In mz800emu, PC SHIFT+ESC also gives 100. These match the monitor's `GETKY` table, so `INCH` is probably `GETKY` (inferred). Under `(*$C-*)`, SHIFT+BREAK didn't stop the run. These are recorded in `pascal/CLAUDE.md`.
 
 This program has no compiler options, so it runs under the default `C+`, as the catalogue does.
 
 ## Memory
 
-The source text is 9566 bytes, starting at `62B0` with the loader defaults. With the code after it, the End Address should be somewhere near `A000`–`A400`. The globals are only 57 bytes, at the top of memory, so there is plenty of room. The default symbol table (2682 bytes) should be enough.
+The source text is 9639 bytes, starting at `62B0` with the loader defaults. With the code after it, the End Address should be somewhere near `A000`–`A400`. The globals are only 57 bytes, at the top of memory, so there is plenty of room. The default symbol table (2682 bytes) should be enough.
 
 ## Getting it into 4T
 
@@ -40,14 +40,14 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode), pressing ENTER at all three loa
 2. In mz800emu, mount `SCREENPROBE.mzf` as the tape.
 3. In 4T: `D1,32767` to clear any existing text, then `G,,SCREENPROBE`.
 4. `L1,32767`.
-   - **Expect:** 417 lines, numbered 1 to 417.
+   - **Expect:** 420 lines, numbered 1 to 420.
 
 ### Option B: paste
 
 1. In 4T: `D1,32767` to clear any existing text. `L1,32767` should then list nothing.
 2. `I10,10` + ENTER, paste `screenprobe.pas`, then PC SHIFT+ESC to return to `>`.
 3. `L1,32767`.
-   - **Expect:** 417 lines, numbered 10 to 4170.
+   - **Expect:** 420 lines, numbered 10 to 4200.
 
 ## Manual test
 
@@ -56,7 +56,6 @@ Rows and columns count from 0: row 0 is the top, row 24 the bottom, column 39 th
 1. `C` + ENTER to compile.
    - **Expect:** the compile listing, no `*ERROR*`, `End Address: …`, then `Run?`
    - **Record** the End Address.
-   - **If it stops with an error at `PAGE`:** this build has no `PAGE`. Delete that line, compile again, and record it. Step 1B then shows `AFTER PAGE` with no clear.
 2. Press `Y`.
 
 ### Step 1: clear screen
@@ -103,10 +102,10 @@ Rows and columns count from 0: row 0 is the top, row 24 the bottom, column 39 th
 ### Step 4: other control codes
 
 14. Press a key.
-    - **Expect:** `STEP 4: CODES 0 TO 16`. Then one line for each code except 13 (carriage return): the number, a colon, the code, then `X`. Something like `   0:X`.
+    - **Expect:** `STEP 4: CODES 0 TO 11`. Then one line for each code: the number, a colon, the code, then `X`. Something like `   0:X`.
     - **Record** every line that isn't a plain `n:X`, or `n:` + one character + `X`, and what it did. For example: a colour change, a beep, a cleared or moved line, or the lines after it looking different.
 15. Press a key.
-    - **Expect:** the same for `STEP 4: CODES 17 TO 31`. Codes 17–22 are left out, so it starts at 23.
+    - **Expect:** the same for `STEP 4: CODES 12 TO 31`. Codes 12 (clears the screen), 13 (carriage return), 16 (hangs the program) and 17–22 are left out, so it shows 14, 15, then 23 to 31.
     - **Record** as in step 14.
 
 ### Step 5: character grid
@@ -160,10 +159,9 @@ Have the emulator's CMT ready, and use a **new** file for the save. mz800emu add
 28. Press a key.
     - **Expect:** `STEP 8` notes.
 29. Press SHIFT+BREAK (PC SHIFT+ESC).
-    - **Expect:** one or more `CODE 100` lines. The program keeps running.
-    - **Record:** if instead the run stopped, what appeared on screen (for example a break message, `Run?` or `>`).
-30. If it's still running, press `Q`.
-    - **Expect:** `CODE  81`, `PROBE FINISHED`, then 4T's `>` or `Run?`. If `Run?` appears, press any key other than `Y`.
+    - **Expect:** no `CODE` line. 4T pauses the run and shows a flashing underscore cursor at the left edge of the next free row.
+30. Press `Q`.
+    - **Expect:** the run carries on and reads the `Q`: `CODE  81`, `PROBE FINISHED`, then 4T's `>` or `Run?`. If `Run?` appears, press any key other than `Y`.
 
 ## If it goes wrong
 
