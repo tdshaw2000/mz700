@@ -26,7 +26,7 @@ Cursor down SHALL select the next album and cursor up the previous one, one albu
 
 #### Scenario: Move down within a page
 - **WHEN** 3 albums exist, album 1 is selected, and the user presses cursor down once
-- **THEN** the `>` moves from row 1 to row 2, the counter shows 2 OF 3 (as two spaces, `2 OF`, two spaces and `3`), and the rest of the screen doesn't change
+- **THEN** the `>` moves from row 1 to row 2, the counter shows 2 OF 3 (as two spaces, `2 OF`, three spaces and `3`: 10 characters), and the rest of the screen doesn't change
 
 #### Scenario: Held key moves one album
 - **WHEN** 3 albums exist, album 1 is selected, and the user holds cursor down for about a second
