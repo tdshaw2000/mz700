@@ -41,7 +41,7 @@ Version: **Hisoft Pascal 4T 1.5, MZ-700 build** (from the compile banner).
 - **The symbol table size is in bytes, and the default is 2682** (*Confirmed*). The text starts at `5836` + the table size: `X` showed `62B0` at the default, `61FA` with 2500 and `63EE` with 3000 (*Confirmed*). That the table itself fills `5836` up to the text start is inferred from the text start moving by exactly the change in size; `X` doesn't show the table's bounds. A bigger table therefore moves the text start, the code and the End Address up by the same amount, and that comes out of the stack headroom.
   - **The catalogue needs 3000** since the tape commands (`5041a76`). With the default, the compile stopped with `No Table Space` at line 555, `PROCEDURE RUNCOMMAND`. The owner chose to answer 3000 at the loader rather than trim identifiers. That costs 318 bytes. The other programs still use ENTER at all three prompts.
   - **`A` doesn't alter the table size on this build.** The CPC manual's Alter command (4.2.5) just gives another `>` prompt. Only the loader's question sets the size.
-- **PC SHIFT+ESC** in mz800emu leaves `I` mode and returns to `>`. Its other ESC uses (aborting an `L` listing or a run) are **unverified**, as is which MZ-700 key it maps to.
+- **PC SHIFT+ESC** in mz800emu leaves `I` mode and returns to `>`. It maps to the MZ-700's SHIFT+BREAK: a running program sees the same code, 100 (see "Single-key input"). Its other ESC uses (aborting an `L` listing or a run) are **unverified**.
 - `D1,32767` deletes every line, giving an empty buffer (`L` then lists nothing). Once, it left lines it couldn't reach: see "Lines that `L` and `D` can't reach" below.
 - `I n,m` auto-numbers from `n` in steps of `m`, as the manual describes.
 - **Commands reuse the last arguments given to any command** (manual section 4.1). Always write arguments out in full. For example, bare `I` after `D1,32767` starts at line 1 with step 32767, then leaves insert mode after one line. Bare `P` silently does nothing. *(Confirmed.)*
@@ -56,6 +56,24 @@ From `keyprobe.pas`, and from the catalogue's paging where marked. *Confirmed* u
   - **The codes:** SPACE 32, `A` 65, `1` 49, `Q` 81, which is standard ASCII. **ENTER gives 102**, not 13 (why isn't known). Through `READLN`/`READ`, ENTER still ends the line and sets `EOLN`.
   - **No key gives `CHR(0)`, and a held key reads continuously.** This was seen in the catalogue's paging at `d289583`. The page wait reads a key, then waits for `INCH` to return `CHR(0)`. With SPACE held down, nothing happened until it was released, then exactly one page turned. So `INCH` returns `CHR(0)` once no key is down (manual 2.3.2.2). It returns the key on every call while the key is held, with no `CHR(0)` gaps, so waiting for `CHR(0)` reliably detects the release. The key probe alone couldn't show this, because it prints nothing for `CHR(0)`.
   - **`C-` made no difference in the key probe.** In its tight `REPEAT` loop of `INCH` calls, no presses were missed with or without `(*$C-*)`. The manual pairs `INCH` with `C-` (3.2). Whether the default `C+` takes keypresses away in other kinds of program, such as one doing long computation between `INCH` calls, is **unverified**. The catalogue's paging uses `INCH` under `C+` and works.
+- **Special key codes,** from a `keyprobe` rerun (under `C-`) on 2026-12-01:
+
+  | Key | Code | Key | Code |
+  |---|---|---|---|
+  | cursor down | 17 | DEL | 96 |
+  | cursor up | 18 | INST | 97 |
+  | cursor right | 19 | ALPHA | 98 |
+  | cursor left | 20 | SHIFT+BREAK | 100 |
+  | HOME (SHIFT+DEL) | 21 | ENTER | 102 |
+  | CLR (SHIFT+INST) | 22 | | |
+
+  - These match the monitor's `GETKY` table (owner's manual), which also gives CR as 102. So `INCH` is very probably `GETKY`. That's inferred, not traced in the binary.
+  - In mz800emu, PC SHIFT+ESC gives 100 and PC SHIFT+Del gives 21. PC Home, PC ESC and BREAK alone give nothing. Clicking SHIFT then DEL on the emulator's virtual keyboard gave 96, so use the PC keyboard for SHIFT combinations.
+  - Even a quick press gives two or more readings, because the key is still down on the next call. Code that acts once per press must wait for the release.
+- **SHIFT+BREAK depends on the `C` option.**
+  - **Under `C-`** it reaches `INCH` as 100, and the program carries on (`keyprobe`).
+  - **Under the default `C+`** 4T takes it itself and pauses the run, showing a flashing underscore cursor at column 0 of the next free row. Pressing `Q` resumed the run, and `INCH` then read the `Q` (`screenprobe`, 2026-12-02). Whether another key, such as a second SHIFT+BREAK, aborts instead is **unverified**.
+  - So a program that wants SHIFT+BREAK as a key needs `(*$C-*)`.
 
 ### From the catalogue program (`catalogue/`)
 
@@ -65,7 +83,7 @@ From `keyprobe.pas`, and from the catalogue's paging where marked. *Confirmed* u
 - **Output:** `WRITE(I:n)` right-justifies an integer in `n` columns.
 - **Reserved words inside string literals print exactly as written,** even though the editor stores them as tokens. This was confirmed with the catalogue strings `'H FOR HELP'` and `'UNKNOWN COMMAND - H FOR HELP'`, which contain `FOR`. The source now builds these as `HELPCOMMAND` followed by `' FOR HELP'`, and the `FOR` is still tokenised.
 - **Integers:** hand-parsing digits with a length check keeps input such as `99999` from triggering 4T's overflow check.
-- **Keys pressed while the program is printing are dropped.** They aren't shown, don't pause the run, and aren't kept for the next `READ`. Seen during a 4-line and then a 10-line `L` listing. This differs from the CPC manual, which says a key pauses the run (0.5), checked at the start of every loop, procedure and function under the default compiler option `C+` (3.2). So you can't type ahead: wait for the prompt before typing. Whether ESC can still abort a running program is **unverified**.
+- **Keys pressed while the program is printing are dropped.** They aren't shown, don't pause the run, and aren't kept for the next `READ`. Seen during a 4-line and then a 10-line `L` listing. This differs from the CPC manual, which says a key pauses the run (0.5), checked at the start of every loop, procedure and function under the default compiler option `C+` (3.2). So you can't type ahead: wait for the prompt before typing. SHIFT+BREAK does pause a `C+` program (see "Single-key input"); whether any key aborts one is **unverified**.
 - **4T checks for room when a program starts.** With the globals reaching below the End Address, the run stops at once with `Out of RAM at PC=90CF` and returns cleanly to the editor, with nothing overwritten. Seen with the catalogue at `8d8e90f`, End Address `B0E7`, when a 20000-byte pool put the globals down to `AE95`. What exactly 4T compares, and how much stack headroom it insists on, are **unverified**.
 - **`RANDOM(0)` doesn't compile on the MZ-700 build.** It gives error 2 ("Semi-colon expected", manual Appendix 1) just after `RANDOM`. That suggests this build's `RANDOM` takes no parameter, unlike the CPC manual's `RANDOM(X)` (2.3.6.1). What it returns is **unverified**. The catalogue now uses its own seeded generator instead (#29).
 - **`WRITE(I:2:H)` prints exactly 2 hex digits,** with a leading zero (`0A`), as manual 2.3.1 says. Seen in the catalogue's `M` dump at `d289583`.
@@ -108,7 +126,33 @@ From `tapeprobe`: a first run of #33 with the name fixed in the editor, a rerun 
 - **mz800emu adds each save to the end of the mounted `.tmz`** rather than replacing what's there. A tape probe save made with the old `tabeprobe_data.tmz` mounted left it with three `PROBEDAT` records, the old ones first. If `TIN` loads the first matching name it reaches (inferred, not seen with duplicate names), the next load would pick up an older copy, so record each save to a new file. Whether rewinding the CMT first makes it overwrite, as a real tape would, is **unverified**.
 - **Unverified:**
   - what `TIN` does when no record on the tape has the name
-  - what a SHIFT+BREAK abort does to a running program
+  - what SHIFT+BREAK does during a `TOUT` or `TIN`
+
+### Screen output (`WRITE`)
+
+From `screenprobe` on 2026-12-02 (see `screenprobe.md`). *Confirmed* unless marked otherwise.
+
+- **`WRITE` passes the monitor's screen control codes through.**
+  - 22 clears the screen and homes the cursor. `PAGE` does the same, and so does 12, which `PAGE` probably sends.
+  - 17 moves the cursor down, 18 up, 19 right, 20 left, and 21 homes it.
+  - Moving the cursor leaves the text it passes over alone. A character written after a move replaces just that cell.
+  - So text can be put at any row and column: home, then down and right moves.
+- **Writing the bottom-right cell (row 24, column 39) scrolls the screen two rows.** Never write it.
+- **A full 40-character row followed by `WRITELN` takes two rows,** because the cursor has already wrapped after the 40th character. 39 characters plus `WRITELN` take one.
+- **A full redraw takes about 0.94 s:** ten redraws of 23 rows of 40 characters, each row positioned with home and cursor moves, took 9.39 s, with no flicker. That's about 0.75 ms per character sent.
+- **`WRITE` can't colour anything.** No code from 0 to 31 changes colour or turns on inverse. That fits the monitor listing, which writes every character as white on blue (`71H`) into colour video RAM (*documented*).
+- **Other control codes:**
+  - **16 hangs the program.** SHIFT+BREAK doesn't get out of it, only a reset does. Never send it. The cause is unknown. A guess is a printer-echo toggle (CTRL+P) waiting for a printer: **unverified**.
+  - 8 is backspace.
+  - 3, 5, 9, 11 and 24 print a graphic glyph.
+  - 0–2, 4, 6, 7, 10, 14, 15, 23 and 25–31 show nothing.
+- **Codes 32–255:** `20`–`5F` hex are the usual ASCII (see also "Characters 32–95" above), and `80`–`FF` are graphics: lines, corners, blocks, card suits, arrows and more. Printing `20`–`7F` once left the screen one row out: the lines above `8X` sat one row higher, with a blank row below them. Which code does that is **unexplained**.
+- **`READLN` inside a box reads only what was typed,** not the prompt or other text on the same row (`[HELLO]`, length 5).
+  - But the arrow keys move the cursor freely during input, and typing lands wherever the cursor is.
+  - After moving away and typing `HI`, the program read the previous entry, `HELLO`. Why is **unexplained**.
+- **The tape messages ignore the cursor's column, not its row.** Each one starts at column 0 of the row after the cursor's row, and the cursor ends at column 0 of the row after the last message.
+  - **A save** shows `WRITING name` on one row, plus `RECORD.PLAY` before it when the CMT isn't already recording, and then the cursor. From row 24 it scrolled the screen two rows.
+  - **A load** uses five rows: `↓ PLAY`, `Found name`, a blank row, `Loading`, then the cursor.
 
 ### Memory map
 

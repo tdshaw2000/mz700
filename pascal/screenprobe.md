@@ -170,3 +170,26 @@ Any of these is a result in itself. Record what you saw, reset the emulator if y
 - **A step's letters land in the wrong place, or odd characters appear** (step 2 or 3): `WRITE` probably doesn't pass that control code through. Keep going: the later steps still show something useful, though their positions may be off.
 - **The screen doesn't clear** (step 1): later steps will draw over earlier ones. Keep going, and note it.
 - **A hang during step 7:** note whether the `>` appeared, and which messages did. SHIFT+BREAK should stop a tape operation (owner's manual 5.2.5), but whether it does here is **unverified**.
+
+## Results (2026-12-02)
+
+The first run was the program as merged in #49, with two constants changed in the 4T editor after code 16 hung it: `FIRSTCURSORCODE=16` and `SWEEPSPLIT=11`. The committed version now leaves out codes 12 and 16 itself. The End Address wasn't recorded. The findings are recorded in `pascal/CLAUDE.md`. In brief, all *Confirmed*:
+
+| Step | Result |
+|---|---|
+| 1 | Code 22 and `PAGE` both clear the screen and home the cursor. |
+| 2 | Codes 17–21 work through `WRITE`: every letter landed where expected, with no stray glyphs. |
+| 3A | Writing row 24, column 39 scrolls the screen **two** rows. |
+| 3B | 39 characters plus `WRITELN` take one row. 40 characters plus `WRITELN` take two, leaving a blank row. |
+| 3C | 10 full redraws (23 rows of 40, each positioned with home and cursor moves) took 9.39 s, with no flicker. |
+| 3D | Cursor moves leave existing text alone: row 2 read `#BC*EFGHIJ`. |
+| 4 | No code changes colour. Code 8 is backspace, and 12 clears the screen. **Code 16 hangs the program**, and SHIFT+BREAK doesn't get out of it: only a reset does. Codes 3, 5, 9, 11 and 24 print a graphic glyph (read from a small screenshot). The others show nothing. |
+| 5 | Codes `20`–`5F` hex are the usual ASCII, and `80`–`FF` are graphics. The title line was missing, and the header and rows `2X`–`7X` sat one row higher, with a blank row before `8X`. Which code did that is **unexplained**. |
+| 6A | `READLN` read `[HELLO]`, length 5: only what was typed, not the prompt or the text on either side. |
+| 6B | The arrow keys move the cursor freely during `READLN`, and typing lands wherever it is. After moving up 2 and right 3 and typing `HI`, the program read `[HELLO]` again. Why is **unexplained**. |
+| 7A | The save message `WRITING SCRNPROB` started at column 0 of the next row, and the cursor ended at column 0 of the row after. `RECORD.PLAY` didn't appear, with the CMT already recording. |
+| 7B | From row 24, the same save scrolled the screen two rows. |
+| 7C | The load took five rows below the cursor's row: `↓ PLAY`, `Found SCRNPROB`, a blank row, `Loading`, then the cursor at column 0. Then `TAPE OK`. |
+| 8 | Under `C+`, SHIFT+BREAK didn't reach `INCH`. 4T paused the run with a flashing underscore cursor at column 0 of the next free row. `Q` resumed it, and `INCH` then read the `Q`. |
+
+The saved `screenprobe_001.tmz` was checked on the host: it holds `SCRNPROB` and then `SCRNBOTM`, each with the 16 bytes `A` to `P`.
