@@ -64,7 +64,7 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode). Press ENTER at the loader's fir
 
 ## Standalone version (optional)
 
-4T's `T` command compiles the catalogue into a program that runs without 4T. That frees about 20 KB, because 4T and the source text are no longer in memory (see the memory map in `pascal/CLAUDE.md`). *Confirmed* on the MZ-700.
+4T's `T` command compiles the catalogue into a program that runs without 4T. That leaves about 29 KB more for the stack at `5041a76`, because 4T and the source text are no longer in memory (see the memory map in `pascal/CLAUDE.md`). *Confirmed* on the MZ-700.
 
 1. With the catalogue loaded into 4T by either route above, type `L1,1,CATSA`. That sets `CATSA` as the remembered find string, which `T` uses as the file name. Only `CATSA` has been tried. The MZF name field holds 16 characters, but what 4T does with longer names is **unverified**.
 2. Get the emulator's tape ready to record, then type `T1` + ENTER.
