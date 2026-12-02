@@ -14,7 +14,7 @@ The owner runs `catalogue.md` in the emulator after the PR merges.
 
 ## 2. The list screen
 
-- [ ] 2.1 In `catalogue.pas`, add:
+- [x] 2.1 In `catalogue.pas`, add:
   - `(*$C-*)` as line 2
   - the screen `CONST`s: the control codes 17, 18, 19, 21 and 22, and the layout constants (design decision 2)
   - `MOVETO`
@@ -23,7 +23,7 @@ The owner runs `catalogue.md` in the emulator after the PR merges.
   Remove `WRITELN` from `LISTLINE` (decision 3).
 
   Verify: the host-side checks pass, and a throwaway Python model of the row writer gives `>  1 1969 ABBEY ROAD       THE BEATLES` for the spec's example.
-- [ ] 2.2 Replace the main program's prompt loop with `LISTSCREEN` (decision 4).
+- [x] 2.2 Replace the main program's prompt loop with `LISTSCREEN` (decision 4).
   - Cursor up and down move the selection, with page changes (decision 5).
   - Each key is followed by a wait for its release (decision 6).
   - `Q` sets `QUITTING`. Other keys are ignored.
@@ -31,17 +31,17 @@ The owner runs `catalogue.md` in the emulator after the PR merges.
   - Remove `LISTALBUMS`, `LISTCOMMAND`, the `UNKNOWN COMMAND` branch and the start-up title.
 
   Verify: the host-side checks pass, and no identifier that was removed is still referenced (`grep`).
-- [ ] 2.3 In `catalogue.md`, rewrite the intro's command table and the manual test's start-up section for the list screen. Add one step for each scenario of Album list screen and Moving the selection. Next page and Previous page use `M`'s generator to get past 23 albums. Verify: there's one step per scenario, and each names its scenario.
+- [x] 2.3 In `catalogue.md`, rewrite the intro's command table and the manual test's start-up section for the list screen. Add one step for each scenario of Album list screen and Moving the selection. Next page and Previous page use `M`'s generator to get past 23 albums. Verify: there's one step per scenario, and each names its scenario.
 
 ## 3. Line-mode commands and selection
 
-- [ ] 3.1 Add the line-mode wrapper (decision 7), which waits for the command key's release before clearing the screen, and route `A`, `S`, `M`, `W`, `R` and `H` through it. Make `SHOWALBUM` take the album number as a parameter, and drop its prompt and `NO SUCH ALBUM`. With no albums, `S` does nothing. Verify: the host-side checks pass, and the strings `ALBUM NUMBER?` and `NO SUCH ALBUM` are gone from the source.
-- [ ] 3.2 Add the selection rule after each command (decision 8), and rewrite `SHOWHELP` to the eight lines the Help scenario gives. Verify: the host-side checks pass, and every help line is 39 characters or fewer.
-- [ ] 3.3 In `catalogue.md`, update the steps for every MODIFIED scenario. That means `PRESS A KEY` instead of `> `, `S` on the selected album, and the list instead of `L`. Add steps for Line-mode commands and Selection after a command. Remove the steps for the REMOVED requirements and the "Typing ahead" section. Warn that the cursor keys mustn't be used at a line-mode prompt. Verify: there's one step per scenario in the delta spec, and no step still types `L` or answers `ALBUM NUMBER?`.
+- [x] 3.1 Add the line-mode wrapper (decision 7), which waits for the command key's release before clearing the screen, and route `A`, `S`, `M`, `W`, `R` and `H` through it. Make `SHOWALBUM` take the album number as a parameter, and drop its prompt and `NO SUCH ALBUM`. With no albums, `S` does nothing. Verify: the host-side checks pass, and the strings `ALBUM NUMBER?` and `NO SUCH ALBUM` are gone from the source.
+- [x] 3.2 Add the selection rule after each command (decision 8), and rewrite `SHOWHELP` to the eight lines the Help scenario gives. Verify: the host-side checks pass, and every help line is 39 characters or fewer.
+- [x] 3.3 In `catalogue.md`, update the steps for every MODIFIED scenario. That means `PRESS A KEY` instead of `> `, `S` on the selected album, and the list instead of `L`. Add steps for Line-mode commands and Selection after a command. Remove the steps for the REMOVED requirements and the "Typing ahead" section. Warn that the cursor keys mustn't be used at a line-mode prompt. Verify: there's one step per scenario in the delta spec, and no step still types `L` or answers `ALBUM NUMBER?`.
 
 ## 4. The two builds
 
-- [ ] 4.1 In `catalogue.md`:
+- [x] 4.1 In `catalogue.md`:
   - **"Getting it into 4T":** add the development build: after `G`, replace line 7 with `7   POOLSIZE=10000;` and check it with `L7,7`. If the run stops with `Out of RAM`, lower it by 1000 and try again. Record the value used.
   - **Bold warning:** never load a tape from one build into the other. Development tapes are saved as `DEVCAT`.
   - **"Standalone version":** make it the release build.
