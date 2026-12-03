@@ -143,7 +143,7 @@ Run the steps in order: later steps rely on the albums added earlier. Each step 
 6. Press `H`, and at `PRESS A KEY` hold `H` down for about a second, then let go. *(Held key at the end of a command)*
    - **Expect:** the list appears once, and the help doesn't come back.
 7. Press `W`, then type `ROCK` at `FILE NAME (MUSICCAT)?`. Before pressing ENTER, get the emulator's tape (CMT) ready to record to a **new** file, named starting with `dev`. mz800emu adds a save to the end of a `.tmz` that's already mounted, and a later load would find any older copy first. *(Name typed; Save an empty catalogue)*
-   - **Expect:** `↓ RECORD.PLAY`, which the CMT answers, then `WRITING ROCK`, then `SAVED 0 ALBUMS`, then `PRESS A KEY`.
+   - **Expect:** `WRITING ROCK`, then `SAVED 0 ALBUMS`, then `PRESS A KEY`. `↓ RECORD.PLAY` may come first, and the CMT answers it. It didn't appear at `a01e127`. That it depends on the CMT's state is inferred (see "Screen output" in `pascal/CLAUDE.md`).
    - **Record** the name of the `.tmz` the save created. A later step loads it.
    - A name shorter than 8 characters shows as `WRITING ROCK`, with nothing after it (*Confirmed*, `5041a76`). If anything else appears after `ROCK`, record it as a failure.
 
@@ -237,10 +237,10 @@ There are now exactly two albums.
 There are still exactly two albums. For each save, get the CMT ready to record before pressing ENTER at the name prompt, as in step 7, and **record** the name of the `.tmz` it creates. Steps 27 and 28 can share one file, because their names differ: `TIN` skips a record whose name doesn't match (*Confirmed*).
 
 27. Press `W`, then ENTER alone at `FILE NAME (MUSICCAT)?`. *(Default name; Save a catalogue)*
-    - **Expect:** `↓ RECORD.PLAY`, then `WRITING MUSICCAT`, then `SAVED 2 ALBUMS`, then `PRESS A KEY`.
+    - **Expect:** `WRITING MUSICCAT`, perhaps after `↓ RECORD.PLAY` as in step 7, then `SAVED 2 ALBUMS`, then `PRESS A KEY`.
     - After SPACE, the list shows the same two rows as in step 22: saving left the albums unchanged.
 28. Press `W`, then type `COLLECTION` at `FILE NAME (MUSICCAT)?`. *(Long name is cut)*
-    - **Expect:** `↓ RECORD.PLAY`, then `WRITING COLLECTI`, then `SAVED 2 ALBUMS`, then `PRESS A KEY`.
+    - **Expect:** `WRITING COLLECTI`, perhaps after `↓ RECORD.PLAY` as in step 7, then `SAVED 2 ALBUMS`, then `PRESS A KEY`.
 
 ### Track limit and moving
 
