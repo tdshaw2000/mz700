@@ -81,7 +81,7 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode). Press ENTER at the loader's fir
 
 ### The development build
 
-The source as loaded is the release build. For the development build, replace the `POOLSIZE` line before compiling:
+The source as loaded is the release build. For the development build, replace the `POOLSIZE` line before compiling. **Do this again after every reload of 4T or `G`:** the edit lives only in 4T's text. Without it, the run stops with `Out of RAM at PC=CD61` (*Confirmed*), because the 14500-byte pool no longer fits inside 4T.
 
 1. At the editor's `>`, type `7   POOLSIZE=10000;` + ENTER (after the paste route, `70   POOLSIZE=10000;`). Typing a line number and text replaces that line.
 2. `L7,7` (or `L70,70`).
