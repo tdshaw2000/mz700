@@ -57,7 +57,7 @@ The owner runs `catalogue.md` in the emulator after the PR merges.
 
 ## 5. Record the results
 
-- [ ] 5.1 After the owner's run, record in `pascal/CLAUDE.md`:
+- [x] 5.1 After the owner's run, record in `pascal/CLAUDE.md`:
   - the End Address, the symbol table size needed, and the development `POOLSIZE` that worked, with its lowest global and headroom
   - whether tapes still worked in the standalone build with the list screen
   - how long a page change takes, as the owner saw it
