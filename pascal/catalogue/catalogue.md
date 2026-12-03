@@ -52,13 +52,13 @@ Counted from `ALBUMCOUNT`, the lowest of the five, the block holds:
 The program's code no longer fits beside the 14500-byte pool inside 4T, so there are two builds of the same source:
 
 - **The release build** is the committed source, with `POOLSIZE=14500`, translated with `T` into a standalone program (see "Release build" below). Its tapes are the real catalogue's, and `albums2mzf`'s tapes are built for it.
-- **The development build** is the same source with a smaller `POOLSIZE`, compiled and run inside 4T. It's used for most of the manual test. Its pool is **10000** bytes, unless a smaller value had to be used (see "Getting it into 4T"). The pool, index and `ALBUMCOUNT` then sit higher in memory (the lowest global at `D5A5` instead of `C411`, with a 10000-byte pool).
+- **The development build** is the same source with a smaller `POOLSIZE`, compiled and run inside 4T. It's used for most of the manual test. Its pool is **10000** bytes, which fits with 1797 bytes of stack headroom at `a01e127` (see "The development build" below). The pool, index and `ALBUMCOUNT` then sit higher in memory (the lowest global at `D5A5` instead of `C411`, with a 10000-byte pool).
 
 **Never load a tape from one build into the other.** The block starts at `ADDR(ALBUMCOUNT)`, which moves with `POOLSIZE`. A release tape whose pool holds more bytes than the development `POOLSIZE` would load past `FFFF`. Save development tapes as `DEVCAT`, or, in the manual test, under the names its steps give, to new `.tmz` files whose names start with `dev`. Mount only release tapes in the release build.
 
 ## Getting it into 4T
 
-Load Hisoft Pascal 4T in mz800emu (MZ-700 mode). Press ENTER at the loader's first two questions, and **answer `3000` at the third, the symbol table size.** With the default size (2682 bytes) the compile stops with `No Table Space`. The bigger table moves the text start from `62B0` to `63EE` (see `pascal/CLAUDE.md`). If even 3000 gives `No Table Space`, reload 4T and answer 100 more, and **record** the size that worked. Then get to the editor's `>` prompt and use **either** route.
+Load Hisoft Pascal 4T in mz800emu (MZ-700 mode). Press ENTER at the loader's first two questions, and **answer `3600` at the third, the symbol table size.** With anything smaller (3000 and 3300 were tried) the compile stops with `No Table Space`. The bigger table moves the text start from `62B0` to `6646` (see `pascal/CLAUDE.md`). If even 3600 gives `No Table Space`, reload 4T and answer 100 more, and **record** the size that worked. Then get to the editor's `>` prompt and use **either** route.
 
 ### Option A: load the `.mzf` (recommended)
 
@@ -81,13 +81,13 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode). Press ENTER at the loader's fir
 
 ### The development build
 
-The source as loaded is the release build. For the development build, replace the `POOLSIZE` line before compiling:
+The source as loaded is the release build. For the development build, replace the `POOLSIZE` line before compiling. **Do this again after every reload of 4T or `G`:** the edit lives only in 4T's text. Without it, the run stops with `Out of RAM at PC=CD61` (*Confirmed*), because the 14500-byte pool no longer fits inside 4T.
 
 1. At the editor's `>`, type `7   POOLSIZE=10000;` + ENTER (after the paste route, `70   POOLSIZE=10000;`). Typing a line number and text replaces that line.
 2. `L7,7` (or `L70,70`).
    - **Expect:** that one line, `POOLSIZE=10000;`. Line 2 is `(*$C-*)`, so `POOLSIZE` is line 7.
-3. Compile as in the manual test's step 1, and check the room left for the stack. The lowest global sits at `10000H` − `POOLSIZE` − 843, and it must be at least 1537 bytes above the End Address, as inside 4T before this change. So `POOLSIZE` may be at most 63156 − the End Address, in decimal. For example, an End Address of `CE80` (52864) allows 10292.
-   - If 10000 is too big, or the run stops with `Out of RAM at PC=…`, use the largest multiple of 500 that fits instead, and compile again.
+3. Compile as in the manual test's step 1, and check the room left for the stack. The lowest global sits at `10000H` − `POOLSIZE` − 843, and it must be at least 1537 bytes above the End Address, as inside 4T before this change. So `POOLSIZE` may be at most 63156 − the End Address, in decimal. At `a01e127` the End Address was `CEA0` (52896), which allows 10260, so 10000 fits.
+   - If the End Address has grown and 10000 is too big, or the run stops with `Out of RAM at PC=…`, use the largest multiple of 500 that fits instead, and compile again.
    - **Record** the value used, and tell Claude: the figures in the manual test are for 10000, and they need working out again for any other value.
 
 ## Release build
@@ -98,7 +98,7 @@ The source as loaded is the release build. For the development build, replace th
 2. Type `L1,1,CATSA`. That sets `CATSA` as the remembered find string, which `T` uses as the file name. Without it, `T` names the tape after the `G` load, cut to 8 characters (`CATALOGU`). Only `CATSA` has been tried. The MZF name field holds 16 characters, but what 4T does with longer names is **unverified**.
 3. Get the emulator's tape ready to record to a **new** file, then type `T1` + ENTER.
    - **Expect:** the compile listing, then `Ok?`. Answer `Y`, and the program is saved to tape.
-   - **Record** the `End Address` if the listing shows one, and the name of the `.tmz`.
+   - **Record** the `End Address` and the name of the `.tmz`. The End Address is the last byte of the program (`50D6` at `a01e127`, *Confirmed*).
    - The compiler is destroyed, so reload 4T before editing again.
 4. To run it: reset the emulator to the monitor's `*` prompt, mount the saved tape, and type `L` + ENTER. The program loads and runs at `1200`.
 5. `Q` ends it: `GOODBYE`, then the machine resets to the monitor's `*` prompt by itself, because there's no 4T to return to. *Confirmed*
@@ -143,7 +143,7 @@ Run the steps in order: later steps rely on the albums added earlier. Each step 
 6. Press `H`, and at `PRESS A KEY` hold `H` down for about a second, then let go. *(Held key at the end of a command)*
    - **Expect:** the list appears once, and the help doesn't come back.
 7. Press `W`, then type `ROCK` at `FILE NAME (MUSICCAT)?`. Before pressing ENTER, get the emulator's tape (CMT) ready to record to a **new** file, named starting with `dev`. mz800emu adds a save to the end of a `.tmz` that's already mounted, and a later load would find any older copy first. *(Name typed; Save an empty catalogue)*
-   - **Expect:** `↓ RECORD.PLAY`, which the CMT answers, then `WRITING ROCK`, then `SAVED 0 ALBUMS`, then `PRESS A KEY`.
+   - **Expect:** `WRITING ROCK`, then `SAVED 0 ALBUMS`, then `PRESS A KEY`. `↓ RECORD.PLAY` may come first, and the CMT answers it. It didn't appear at `a01e127`. That it depends on the CMT's state is inferred (see "Screen output" in `pascal/CLAUDE.md`).
    - **Record** the name of the `.tmz` the save created. A later step loads it.
    - A name shorter than 8 characters shows as `WRITING ROCK`, with nothing after it (*Confirmed*, `5041a76`). If anything else appears after `ROCK`, record it as a failure.
 
@@ -237,10 +237,10 @@ There are now exactly two albums.
 There are still exactly two albums. For each save, get the CMT ready to record before pressing ENTER at the name prompt, as in step 7, and **record** the name of the `.tmz` it creates. Steps 27 and 28 can share one file, because their names differ: `TIN` skips a record whose name doesn't match (*Confirmed*).
 
 27. Press `W`, then ENTER alone at `FILE NAME (MUSICCAT)?`. *(Default name; Save a catalogue)*
-    - **Expect:** `↓ RECORD.PLAY`, then `WRITING MUSICCAT`, then `SAVED 2 ALBUMS`, then `PRESS A KEY`.
+    - **Expect:** `WRITING MUSICCAT`, perhaps after `↓ RECORD.PLAY` as in step 7, then `SAVED 2 ALBUMS`, then `PRESS A KEY`.
     - After SPACE, the list shows the same two rows as in step 22: saving left the albums unchanged.
 28. Press `W`, then type `COLLECTION` at `FILE NAME (MUSICCAT)?`. *(Long name is cut)*
-    - **Expect:** `↓ RECORD.PLAY`, then `WRITING COLLECTI`, then `SAVED 2 ALBUMS`, then `PRESS A KEY`.
+    - **Expect:** `WRITING COLLECTI`, perhaps after `↓ RECORD.PLAY` as in step 7, then `SAVED 2 ALBUMS`, then `PRESS A KEY`.
 
 ### Track limit and moving
 
