@@ -29,7 +29,7 @@
 ## Decisions
 
 **1. The popup's rows are written whole, in sequence, from column 0.**
-- Each row inside the frame is written as 40 characters: `|`, a space, 36 characters of content padded with spaces, a space, `|`. The cursor wraps to the next row's column 0, so a run of rows needs one `MOVETO` at its start and no cursor codes after that.
+- Each row inside the frame is written as 40 characters: `!`, a space, 36 characters of content padded with spaces, a space, `!`. The cursor wraps to the next row's column 0, so a run of rows needs one `MOVETO` at its start and no cursor codes after that.
 - **Costs, at 0.75 ms a character** (estimates, to be checked by eye):
   - **Opening** writes rows 1 to 23 (920 characters) and the row-24 bar (38): about 0.7 s.
   - **Browsing** rewrites rows 2 to 22 (840): about 0.65 s.
@@ -37,7 +37,7 @@
 - **Why:** a `MOVETO` to column 39 costs up to 39 cursor-right codes, more than the row itself. Writing whole rows also means no cell keeps stale text from a longer name, artist or title.
 - **Alternatives:**
   - Writing only each field's characters would be faster for short text, but it has to blank what the previous album left behind, which means tracking old lengths per row.
-  - Drawing the `|` edges once and rewriting only the interiors costs a `MOVETO` per row.
+  - Drawing the `!` edges once and rewriting only the interiors costs a `MOVETO` per row.
   - Either can replace this later, inside the row writers, without changing the spec.
 - **Row 23's last `+` is in column 39,** so the cursor wraps to row 24, column 0. That isn't the bottom-right cell, so it shouldn't scroll. That's inferred, and the Show an album scenario's "doesn't scroll" checks it.
 
@@ -47,8 +47,8 @@
 - `POPUPWIDTH=36` for the content width
 - The texts the padding has to count are constants, each with its length: `NOTRACKSTEXT` (9), `TRACKSTEXT` (7, `TRACKS `) and `OFTEXT` (4, ` OF `), plus `RANGESEPARATOR` (`-`).
 - These names stay distinct from the local `FIRSTTRACK` in their first 10 characters. `FIRSTTRACKROW` would clash with it.
-- the frame characters `FRAMECORNER='+'`, `FRAMEEDGE='-'`, `FRAMESIDE='|'`
-  - `+` (43) and `-` (45) are in the confirmed range 32–95. `|` (124) is **unverified**: the screen probe printed `7B`–`7F` but they weren't identified. See Risks.
+- the frame characters `FRAMECORNER='+'`, `FRAMEEDGE='-'`, `FRAMESIDE='!'`
+  - `+` (43), `-` (45) and `!` (33) are in the confirmed range 32–95. The plan was `|` (124), but it shows as a checkerboard graphic on the MZ-700, not a pipe (seen by the owner at `689b2d6`).
 - The row-24 text is the constant `POPUPBAR`, 38 characters long, so it never writes column 39 and exactly covers the list's 38-character bar.
 - The edge is `+`, `-`, `POPUPWIDTH` × `-`, `-`, `+`: the same shape as a content row, so the width needs no extra literal.
 - **Why:** a graphics frame later only needs these three characters changed. Every limit lives in one place.
@@ -95,7 +95,7 @@
 
 - **[Redraws feel slow]** About 0.55 to 0.7 s per key is estimated. The list's page change, at 1 to 1.5 s, was acceptable to the owner. → If the owner finds browsing or scrolling too slow, a follow-up writes only the changed characters (see decision 1's alternatives).
 - **[The development build no longer fits]** The popup adds code, minus the two deleted procedures. If the headroom rule leaves a pool too small for the manual test, which needs about 25 generated albums to reach the second page and a 40-track album, → the development `POOLSIZE` drops in 500s. Any step that can't fit moves to the release section.
-- **[`|` doesn't show as a vertical bar]** Code 124 is outside the confirmed range. → The first popup step in the manual test records what it shows. If it's wrong, a follow-up PR sets `FRAMESIDE` to `!` (33, confirmed) and updates the spec. Nothing else changes.
+- **[`|` doesn't show as a vertical bar]** It didn't: code 124 shows as a checkerboard graphic on the MZ-700, not a pipe (seen by the owner at `689b2d6`). → `FRAMESIDE` is now `!` (33, confirmed), in the program and the spec. Nothing else changed.
 - **[Keys pressed during a redraw are lost]** → Accepted, as on the list. Each key waits for its release, so the next press after a redraw is read.
 - **[The wrap from row 23 to row 24 scrolls]** That's inferred not to happen, see decision 1. → The first open in the manual test checks it. If it scrolls, row 23 is written without its last `+`, and that cell is written last with a `MOVETO`.
 - **[A tape's track title holds codes outside 32–95]** → `WRITEFIELD` writes them as stored, as the old `S` did. `albums2mzf` already limits its tapes to safe characters.

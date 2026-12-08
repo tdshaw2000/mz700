@@ -7,8 +7,8 @@
 ## What Changes
 
 - **BREAKING: `S` opens a popup instead of a line-mode screen.** ENTER opens it too. With no albums, both do nothing.
-  - **A plain frame** of `+`, `-` and `|` covers rows 1 to 23, the whole width. Row 0's top bar stays, with its counter.
-  - **`|` (code 124) is unverified on the MZ-700's screen:** codes `7B`–`7F` weren't identified by the screen probe. The first manual test step records what it shows. If it isn't a vertical bar, a follow-up PR changes the side character to `!` (code 33, inside the confirmed range 32–95) in the program and the spec.
+  - **A plain frame** of `+`, `-` and `!` covers rows 1 to 23, the whole width. Row 0's top bar stays, with its counter.
+  - **The sides are `!` (code 33), not `|`.** The plan was `|` (code 124), but it shows as a checkerboard graphic on the MZ-700, not a pipe (seen by the owner at `689b2d6`). All the frame's characters are in the confirmed range 32–95.
   - **Inside:** the name, artist and year, each on its own row and in full. A row shows `TRACKS f-l OF n`, or `NO TRACKS`. Then up to 17 tracks, numbered as now.
   - **Row 24** shows the popup's keys, `</> ALBUM  UP/DOWN TRACKS  ENTER CLOSE`, in place of the list's bottom bar.
 - **Cursor left and right show the previous and next album** in the popup. The selection and the top bar's counter follow, and the track list starts again at track 1. They stop at the first and last album.

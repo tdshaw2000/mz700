@@ -25,7 +25,7 @@ Other keys are ignored. `A`, `M`, `W`, `R` and `H` clear the screen and run "in 
 
 ### The album popup
 
-The popup covers rows 1 to 23 with a frame of `+`, `-` and `|`, and keeps row 0's bar and counter. Inside are the album's name, artist and year, each on its own row and in full, then `TRACKS f-l OF n` (or `NO TRACKS`), then up to 17 tracks. Row 24 shows `</> ALBUM  UP/DOWN TRACKS  ENTER CLOSE`.
+The popup covers rows 1 to 23 with a frame of `+`, `-` and `!`, and keeps row 0's bar and counter. Inside are the album's name, artist and year, each on its own row and in full, then `TRACKS f-l OF n` (or `NO TRACKS`), then up to 17 tracks. Row 24 shows `</> ALBUM  UP/DOWN TRACKS  ENTER CLOSE`.
 
 | Key | Does |
 |---|---|
@@ -249,13 +249,13 @@ There are now exactly two albums.
     - **Expect:** row 0 is unchanged, with the counter still `1 OF 2`. The rest of the screen is exactly this, every row 40 characters wide, except row 24, which leaves column 39 empty:
       ```
       +--------------------------------------+
-      | ABBEY ROAD                           |
-      | THE BEATLES                          |
-      | 1969                                 |
-      | TRACKS 1-2 OF 2                      |
-      |  1 COME TOGETHER                     |
-      |  2 SOMETHING                         |
-      |                                      |
+      ! ABBEY ROAD                           !
+      ! THE BEATLES                          !
+      ! 1969                                 !
+      ! TRACKS 1-2 OF 2                      !
+      !  1 COME TOGETHER                     !
+      !  2 SOMETHING                         !
+      !                                      !
       ```
       … and so on, blank inside the frame, down to row 22, then:
       ```
@@ -263,7 +263,6 @@ There are now exactly two albums.
       </> ALBUM  UP/DOWN TRACKS  ENTER CLOSE
       ```
     - **The screen doesn't scroll:** row 0's bar is still at the top. Writing row 23's last `+` moves the cursor to row 24, which is inferred not to scroll the screen. If it does, take a screenshot and record it as a failure.
-    - **Record what the frame's sides show.** They're code 124, `|` on the host, which hasn't been seen on the MZ-700's screen (**unverified**). If it isn't a vertical bar, describe or screenshot it: a follow-up changes it to `!`.
     - **Record** roughly how long the popup takes to draw.
 25. Press `X`, `S`, `A`, `M`, then `Q`. *(Closing the popup: Other keys are ignored)*
     - **Expect:** nothing changes, and the program keeps running.
