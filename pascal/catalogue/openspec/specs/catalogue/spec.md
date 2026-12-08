@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Keeps a list of music albums (name, artist, year and track listing) in the MZ-700's memory, and lets the user add, list and view them by typing single-letter commands at a prompt.
+Keeps a list of music albums (name, artist, year and track listing) in the MZ-700's memory, and lets the user add and view them from a full-screen list, choosing albums with the cursor keys and commands with single key presses.
 
 ## Requirements
 
@@ -197,14 +197,14 @@ Output that would run past 22 lines SHALL pause after each 22 lines with `-- SPA
 The `M` command SHALL first show where the text pool and index sit in memory (in hex), how many pool bytes are used and free out of the total, and how many albums there are out of the maximum. It SHALL then show the index, paged: one line per album with its number, its start position in the pool, its year and its byte count.
 
 #### Scenario: Summary and index
-- **WHEN** album 1 is `ABBEY ROAD` by `THE BEATLES` (1969) with tracks `COME TOGETHER` and `SOMETHING`, and the user types `M`
+- **WHEN** album 1 is `ABBEY ROAD` by `THE BEATLES` (1969) with tracks `COME TOGETHER` and `SOMETHING`, and the user presses `M`
 - **THEN** the summary shows 48 pool bytes used, 14452 free, and 1 album, and the index shows album 1 starting at 1, year 1969, 48 bytes
 
 ### Requirement: Pool dump
 After the index, `M` SHALL ask `DUMP FROM BYTE?`. A position from 1 to the last byte used SHALL show the pool from there to the last byte used, paged, 8 bytes per line: the memory address and the bytes in hex, then the same bytes as characters, with non-printing bytes shown as `.`. An empty line SHALL skip the dump. Any other answer SHALL show `NO SUCH BYTE` and skip the dump.
 
 #### Scenario: Dump of the pool
-- **WHEN** album 1 is `ABBEY ROAD` by `THE BEATLES`, and the user types `M` and answers `DUMP FROM BYTE?` with `1`
+- **WHEN** album 1 is `ABBEY ROAD` by `THE BEATLES`, and the user presses `M` and answers `DUMP FROM BYTE?` with `1`
 - **THEN** the first dump line shows `0A 41 42 42 45 59 20 52` and `.ABBEY R`: the length byte 10, then the start of `ABBEY ROAD`
 
 #### Scenario: Skip the dump
@@ -242,15 +242,15 @@ After the dump, `M` SHALL ask `GENERATE HOW MANY?`. A number from 1 to 200 SHALL
 `W` and `R` SHALL ask `FILE NAME (MUSICCAT)?`. An empty line SHALL use the name `MUSICCAT`. A longer name SHALL be cut to its first 8 characters, and a shorter one SHALL be used as typed. Names containing a space are outside this requirement.
 
 #### Scenario: Default name
-- **WHEN** the user types `W` and then presses ENTER alone at `FILE NAME (MUSICCAT)?`
+- **WHEN** the user presses `W` and then presses ENTER alone at `FILE NAME (MUSICCAT)?`
 - **THEN** the save shows `WRITING MUSICCAT`
 
 #### Scenario: Name typed
-- **WHEN** the user types `W` and then `ROCK` at `FILE NAME (MUSICCAT)?`
+- **WHEN** the user presses `W` and then types `ROCK` at `FILE NAME (MUSICCAT)?`
 - **THEN** the save shows `WRITING ROCK`
 
 #### Scenario: Long name is cut
-- **WHEN** the user types `W` and then `COLLECTION` at `FILE NAME (MUSICCAT)?`
+- **WHEN** the user presses `W` and then types `COLLECTION` at `FILE NAME (MUSICCAT)?`
 - **THEN** the save shows `WRITING COLLECTI`
 
 ### Requirement: Save to tape
