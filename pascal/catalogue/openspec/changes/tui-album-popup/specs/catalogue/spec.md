@@ -1,5 +1,16 @@
 ## MODIFIED Requirements
 
+### Requirement: Selection after a command
+After `A` adds an album, that album SHALL be selected. After `R` loads a catalogue with albums, album 1 SHALL be selected. After any other line-mode command the selection SHALL stay the same album. Closing the album popup SHALL select the album last shown, as the Closing the popup requirement describes. When albums exist and none was selected, album 1 SHALL be selected. The list SHALL show the page holding the selected album.
+
+#### Scenario: New album is selected
+- **WHEN** 30 albums exist, album 1 is selected, and the user adds an album with `A`
+- **THEN** after `PRESS A KEY` the list shows albums 24 to 31, with album 31 selected and the counter showing 31 OF 31
+
+#### Scenario: First album after the first add
+- **WHEN** the catalogue is empty and the user adds an album with `A`
+- **THEN** after `PRESS A KEY` the list shows the album on row 1 with the `>`, and the counter shows 1 OF 1
+
 ### Requirement: Line-mode commands
 The keys `A`, `M`, `W`, `R` and `H` SHALL each clear the screen, run their command from the top of the screen as their own requirements describe, then show `PRESS A KEY`. One key press, even held for a moment, SHALL then show the list again, with no further command run.
 
@@ -23,7 +34,7 @@ The `H` command SHALL list each key with a short description, one per line, with
 
 #### Scenario: Show an album's tracks
 - **WHEN** album 1 is `ABBEY ROAD` by `THE BEATLES` (1969) with tracks `COME TOGETHER` and `SOMETHING`, it is selected, and the user presses `S`
-- **THEN** row 0 is unchanged and the counter still shows album 1. Row 1 is the frame's top edge. From column 2, row 2 shows `ABBEY ROAD`, row 3 `THE BEATLES`, row 4 `1969`, row 5 `TRACKS 1-2 OF 2`, row 6 ` 1 COME TOGETHER` and row 7 ` 2 SOMETHING`. Rows 8 to 22 are blank between the `|` in columns 0 and 39. Row 23 is the frame's bottom edge, and row 24 shows `</> ALBUM  UP/DOWN TRACKS  ENTER CLOSE`. The screen doesn't scroll.
+- **THEN** row 0 is unchanged and the counter still shows album 1. Row 1 is the frame's top edge. The `|` at each side is code 124, which is **unverified** on the MZ-700's screen: record what it shows. From column 2, row 2 shows `ABBEY ROAD`, row 3 `THE BEATLES`, row 4 `1969`, row 5 `TRACKS 1-2 OF 2`, row 6 ` 1 COME TOGETHER` and row 7 ` 2 SOMETHING`. Rows 8 to 22 are blank between the `|` in columns 0 and 39. Row 23 is the frame's bottom edge, and row 24 shows `</> ALBUM  UP/DOWN TRACKS  ENTER CLOSE`. The screen doesn't scroll.
 
 #### Scenario: ENTER opens the popup
 - **WHEN** album 1 is selected and the user presses ENTER on the list

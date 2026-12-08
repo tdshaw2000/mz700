@@ -28,6 +28,9 @@ The owner runs `catalogue.md` in the emulator after the PR merges.
   - **The manual test:** rewrite the showing steps (now 24 and 25) for the popup. Add a step for each scenario of Show an album, Browsing albums in the popup, Scrolling the track list and Closing the popup. Use the existing 40-track `FORTY` album and the 20-track album 12 for scrolling, and the 30-album list for Close on another page.
   - **The paging steps** (now 32, 33 and 38) move to `M`, as the modified Paging scenarios describe. Exactly one page has no pause uses 18 albums.
   - **Timing:** add a step that asks the owner to time, by eye, opening, one browse and one scroll.
+  - **The frame's `|`:** the first popup step asks the owner to record what code 124 shows (*unverified*).
+  - **Album counts:** Exactly one page has no pause needs exactly 18 albums. The 4 hand-added albums come first, so the generate steps change (for example, generate 14 first). If the development `POOLSIZE` changes, work out the generator counts in steps 37–46 again with the host model, as `catalogue.md` says.
+  - **Selection after a command:** the steps for its scenarios stay, and the Close scenarios cover the popup's part.
 
   Verify: there's one step per scenario in the delta spec, each naming its scenario, and no step still expects `S` to page or to end at `PRESS A KEY`.
 
@@ -38,6 +41,7 @@ The owner runs `catalogue.md` in the emulator after the PR merges.
   - the development `POOLSIZE` that worked, with its lowest global and headroom
   - the timings for opening, browsing and scrolling, as the owner saw them
   - whether the wrap from row 23 to row 24 scrolled
+  - what code 124 (`|`) shows on screen, in "Screen output"
 
   Update `catalogue.md`'s development `POOLSIZE` and symbol table size to the values that worked. Verify: every figure names its commit.
 
