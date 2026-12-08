@@ -172,9 +172,9 @@ Without `--check`, the builder SHALL write the tape image to `pascal/catalogue/b
 A tape image built from a valid file SHALL load with the catalogue's `R` command and show the albums exactly as written in the file.
 
 #### Scenario: Load the sample
-- **WHEN** the sample file is built as `MUSICCAT`, the `.mzf` is mounted in mz800emu, and the user types `R` in the catalogue and presses ENTER at `FILE NAME (MUSICCAT)?`
-- **THEN** the screen shows `Found MUSICCAT`, `Loading`, then `LOADED 2 ALBUMS`. `L` lists `ABBEY ROAD` (1969) and `THE DARK SIDE OF THE MOON` (1973), and `S` with `1` shows the tracks `COME TOGETHER` and `SOMETHING`.
+- **WHEN** the sample file is built as `MUSICCAT`, the `.mzf` is mounted in mz800emu, and the user presses `R` in the catalogue and presses ENTER at `FILE NAME (MUSICCAT)?`
+- **THEN** the screen shows `Found MUSICCAT`, `Loading`, then `LOADED 2 ALBUMS`. After `PRESS A KEY` the list shows `ABBEY ROAD` (1969) and `THE DARK SIDE OF THE MOON` (1973) with album 1 selected, and `S` shows the tracks `COME TOGETHER` and `SOMETHING`.
 
 #### Scenario: Character set album
-- **WHEN** `charset.albums` is built as `CHARSET`, mounted, and loaded with `R` and the name `CHARSET`, and the user types `S` then `1`
+- **WHEN** `charset.albums` is built as `CHARSET`, mounted, and loaded with `R` and the name `CHARSET`, and the user presses `S` with album 1 selected
 - **THEN** the album's two tracks show the characters for codes 33 to 63 and 64 to 95, in order. Any character that shows as a different glyph from the host's is recorded, and the safe set in `albums.md` is updated to match.
