@@ -42,14 +42,15 @@
 - **Row 23's last `+` is in column 39,** so the cursor wraps to row 24, column 0. That isn't the bottom-right cell, so it shouldn't scroll. That's inferred, and the Show an album scenario's "doesn't scroll" checks it.
 
 **2. Layout `CONST`s.**
-- `POPUPTOP=1`, `POPUPBOTTOM=23`
-- `NAMEROW=2`, `ARTISTROW=3`, `YEARROW=4`, `TRACKINFOROW=5`, `TRACKLISTROW=6`, `SHOWNTRACKS=17`
+- `POPUPTOP=1`, `NAMEROW=2`, `TRACKINFOROW=5`: the rows a redraw starts from. The rows below each follow in sequence (decision 1), so they need no constants of their own.
+- `SHOWNTRACKS=17`
 - `POPUPWIDTH=36` for the content width
-- These names were chosen to stay distinct from the local `FIRSTTRACK` in their first 10 characters: `FIRSTTRACKROW` would clash with it.
+- The texts the padding has to count are constants, each with its length: `NOTRACKSTEXT` (9), `TRACKSTEXT` (7, `TRACKS `) and `OFTEXT` (4, ` OF `), plus `RANGESEPARATOR` (`-`).
+- These names stay distinct from the local `FIRSTTRACK` in their first 10 characters. `FIRSTTRACKROW` would clash with it.
 - the frame characters `FRAMECORNER='+'`, `FRAMEEDGE='-'`, `FRAMESIDE='|'`
   - `+` (43) and `-` (45) are in the confirmed range 32–95. `|` (124) is **unverified**: the screen probe printed `7B`–`7F` but they weren't identified. See Risks.
-- The row-24 text is built from the key names, and is 38 characters long, so it never writes column 39 and exactly covers the list's 38-character bar.
-- The edge `-` is written in a `FOR` loop of `POPUPWIDTH`+2 = 38 characters.
+- The row-24 text is the constant `POPUPBAR`, 38 characters long, so it never writes column 39 and exactly covers the list's 38-character bar.
+- The edge is `+`, `-`, `POPUPWIDTH` × `-`, `-`, `+`: the same shape as a content row, so the width needs no extra literal.
 - **Why:** a graphics frame later only needs these three characters changed. Every limit lives in one place.
 
 **3. Row writers.**
@@ -79,14 +80,14 @@
 
 **6. `S` leaves line mode.**
 - In `LISTSCREEN`, `S` or ENTER with `ALBUMCOUNT>0` calls `SHOWPOPUP`.
-- `ISLINECOMMAND` and `RUNCOMMAND` lose their `S` branches.
+- `ISLINECOMMAND` and `RUNCOMMAND` lose their `S` branches. `RUNCOMMAND` then no longer needs the selection, so its `SELECTED` parameter goes.
 - `SHOWALBUM` and `SHOWTRACKS` are deleted.
 - `SHOWHELP`'s `S` line becomes `S/ENTER  SHOW THE SELECTED ALBUM`.
 - Paging (`RESETPAGE`, `STARTLINE`, `WAITFORPAGE`) stays for `M`.
 - **Why:** no dead code. The deleted procedures also give back some of the code and symbol table space the popup takes.
 
 **7. Builds and memory.**
-- The development `POOLSIZE` is set again from the first compile, by `catalogue.md`'s existing rule: at most 63156 − the End Address. Rounding it down to a multiple of 500 is new here, so the generator counts are worked out for a round figure.
+- The development `POOLSIZE` is set again from the first compile, by `catalogue.md`'s existing rule: at most 63156 − the End Address, rounded down to a multiple of 500. What's new is setting it again from every first compile.
 - The symbol table starts at 3600. If the compile gives `No Table Space`, reload 4T and answer 100 more each time, as `catalogue.md` already says.
 - The release `POOLSIZE` stays at 14500, so tapes and `albums2mzf` don't change.
 
