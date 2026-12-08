@@ -30,11 +30,11 @@ The `H` command SHALL list each key with a short description, one per line, with
 - **THEN** eight lines appear, one each for `UP/DOWN`, `A`, `S/ENTER`, `M`, `W`, `R`, `H` and `Q`, with `UP/DOWN` shown as `UP/DOWN  SELECT AN ALBUM`, `S/ENTER` as `S/ENTER  SHOW THE SELECTED ALBUM`, `M` as `M  MEMORY DUMP`, `W` as `W  SAVE TO TAPE`, `R` as `R  LOAD FROM TAPE` and `Q` as `Q  QUIT (UNSAVED ALBUMS ARE LOST)`, then `PRESS A KEY`
 
 ### Requirement: Show an album
-`S` or ENTER on the list SHALL open a popup showing the selected album, without clearing row 0. Rows 1 and 23 SHALL show a frame edge (`+`, 38 `-`, `+`) and rows 2 to 22 SHALL show `|` in columns 0 and 39. From column 2, row 2 SHALL show the name, row 3 the artist and row 4 the year, each in full. Row 5 SHALL show `TRACKS f-l OF n` (the first and last track shown, and the track count), or `NO TRACKS`. Rows 6 to 22 SHALL show up to 17 tracks, each as its number right-justified in 2 columns, a space and its title. Unused rows inside the frame SHALL be blank. Row 24 SHALL show `</> ALBUM  UP/DOWN TRACKS  ENTER CLOSE` and SHALL leave column 39 empty. A press held for a moment SHALL open the popup once and leave it open. With no albums, `S` and ENTER SHALL do nothing.
+`S` or ENTER on the list SHALL open a popup showing the selected album, without clearing row 0. Rows 1 and 23 SHALL show a frame edge (`+`, 38 `-`, `+`) and rows 2 to 22 SHALL show `!` in columns 0 and 39. From column 2, row 2 SHALL show the name, row 3 the artist and row 4 the year, each in full. Row 5 SHALL show `TRACKS f-l OF n` (the first and last track shown, and the track count), or `NO TRACKS`. Rows 6 to 22 SHALL show up to 17 tracks, each as its number right-justified in 2 columns, a space and its title. Unused rows inside the frame SHALL be blank. Row 24 SHALL show `</> ALBUM  UP/DOWN TRACKS  ENTER CLOSE` and SHALL leave column 39 empty. A press held for a moment SHALL open the popup once and leave it open. With no albums, `S` and ENTER SHALL do nothing.
 
 #### Scenario: Show an album's tracks
 - **WHEN** album 1 is `ABBEY ROAD` by `THE BEATLES` (1969) with tracks `COME TOGETHER` and `SOMETHING`, it is selected, and the user presses `S`
-- **THEN** row 0 is unchanged and the counter still shows album 1. Row 1 is the frame's top edge. The `|` at each side is code 124, which is **unverified** on the MZ-700's screen: record what it shows. From column 2, row 2 shows `ABBEY ROAD`, row 3 `THE BEATLES`, row 4 `1969`, row 5 `TRACKS 1-2 OF 2`, row 6 ` 1 COME TOGETHER` and row 7 ` 2 SOMETHING`. Rows 8 to 22 are blank between the `|` in columns 0 and 39. Row 23 is the frame's bottom edge, and row 24 shows `</> ALBUM  UP/DOWN TRACKS  ENTER CLOSE`. The screen doesn't scroll.
+- **THEN** row 0 is unchanged and the counter still shows album 1. Row 1 is the frame's top edge. Each side is `!`. From column 2, row 2 shows `ABBEY ROAD`, row 3 `THE BEATLES`, row 4 `1969`, row 5 `TRACKS 1-2 OF 2`, row 6 ` 1 COME TOGETHER` and row 7 ` 2 SOMETHING`. Rows 8 to 22 are blank between the `!` in columns 0 and 39. Row 23 is the frame's bottom edge, and row 24 shows `</> ALBUM  UP/DOWN TRACKS  ENTER CLOSE`. The screen doesn't scroll.
 
 #### Scenario: ENTER opens the popup
 - **WHEN** album 1 is selected and the user presses ENTER on the list
@@ -50,7 +50,7 @@ The `H` command SHALL list each key with a short description, one per line, with
 
 #### Scenario: Full-length text
 - **WHEN** the user shows an album whose name, artist and first track title are each 32 characters long
-- **THEN** each shows in full: the name and artist end in column 33, the first track's title in column 36, and each `|` in column 39 is still in place
+- **THEN** each shows in full: the name and artist end in column 33, the first track's title in column 36, and each `!` in column 39 is still in place
 
 #### Scenario: Held key opens once
 - **WHEN** the list is showing and the user holds ENTER for about a second
