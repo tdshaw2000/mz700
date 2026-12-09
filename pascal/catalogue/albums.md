@@ -145,7 +145,7 @@ For each album the owner names:
 
 When the owner says the list is complete, show:
 
-- **The whole list,** in `L`'s layout: the album number right-aligned in 3 columns, the year, the name cut or padded to 16 characters, then the artist cut to 13. For example:
+- **The whole list,** in the list screen's layout: the album number right-aligned in 3 columns, the year, the name cut or padded to 16 characters, then the artist cut to 13. For example:
   ```
     1 1969 ABBEY ROAD       THE BEATLES
     2 1973 THE DARK SIDE OF PINK FLOYD
@@ -162,7 +162,7 @@ Once the owner agrees the list:
 1. Build with `--copy-to` the emulator folder, and `--name` if the owner wants a name other than `MUSICCAT` (see "Building a tape" above).
 2. Hand over the load steps:
    - in mz800emu, mount `<NAME>.mzf` as the tape for playback
-   - in the catalogue, type `R`, then press ENTER at `FILE NAME (MUSICCAT)?`, or type the name
+   - in the catalogue, press `R`, then press ENTER at `FILE NAME (MUSICCAT)?`, or type the name
    - expect `Found <NAME>`, `Loading`, then `LOADED n ALBUMS`, with `n` the album count
    - `R` replaces every album in memory, so save anything unsaved with `W` first
 3. Ask the owner to report what the screen shows, and check that `n` matches the album count.

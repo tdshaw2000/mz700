@@ -46,7 +46,7 @@
 - `SHOWNTRACKS=17`
 - `POPUPWIDTH=36` for the content width
 - The texts the padding has to count are constants, each with its length: `NOTRACKSTEXT` (9), `TRACKSTEXT` (7, `TRACKS `) and `OFTEXT` (4, ` OF `), plus `RANGESEPARATOR` (`-`).
-- These names stay distinct from the local `FIRSTTRACK` in their first 10 characters. `FIRSTTRACKROW` would clash with it.
+- The scroll position is the local `FIRST`. The constants are named `TRACKINFOROW` and `SHOWNTRACKS` rather than `FIRSTTRACKROW`, which would clash in its first 10 characters with a name like `FIRSTTRACK`.
 - the frame characters `FRAMECORNER='+'`, `FRAMEEDGE='-'`, `FRAMESIDE='!'`
   - `+` (43), `-` (45) and `!` (33) are in the confirmed range 32–95. The plan was `|` (124), but it shows as a checkerboard graphic on the MZ-700, not a pipe (seen by the owner at `689b2d6`).
 - The row-24 text is the constant `POPUPBAR`, 38 characters long, so it never writes column 39 and exactly covers the list's 38-character bar.
@@ -65,16 +65,16 @@
 - **Why:** row content is the only part that differs, and it keeps each procedure doing one thing.
 
 **4. Finding the tracks to show.**
-- From `ALBUMSTART[NUMBER]`, step over the name and artist (position + length + 1 each). Read the track count, then step over `FIRSTTRACK`−1 titles.
+- From `ALBUMSTART[NUMBER]`, step over the name and artist (position + length + 1 each). Read the track count, then step over `FIRST`−1 titles.
 - **Why:** the pool stores fields one after another with length bytes, and nothing indexes the tracks. That's at most 39 steps, so it costs nothing next to the drawing.
 
 **5. The popup's key loop.**
 - `SHOWPOPUP(VAR SELECTED)` draws the whole popup and waits for the opening key's release. It then loops on `WAITFORKEY`, with a `WAITRELEASE` after each key, as `LISTSCREEN` does.
-  - **Left and right** change `SELECTED` within 1 to `ALBUMCOUNT`. They reset `FIRSTTRACK` to 1, redraw rows 2 to 22 and call `DRAWCOUNTER`.
-  - **Up and down** change `FIRSTTRACK` within 1 to the track count − 16, when the count is over 17, and redraw rows 5 to 22.
+  - **Left and right** change `SELECTED` within 1 to `ALBUMCOUNT`. They reset `FIRST` to 1, redraw rows 2 to 22 and call `DRAWCOUNTER`.
+  - **Up and down** change `FIRST` within 1 to the track count − 16, when the count is over 17, and redraw rows 5 to 22.
   - **ENTER or SHIFT+BREAK** ends the loop, and `DRAWLIST(SELECTED)` shows the list again.
   - **Any other key** does nothing.
-- `FIRSTTRACK` is a local. `SELECTED` is `LISTSCREEN`'s local, passed by reference.
+- `FIRST` is a local. `SELECTED` is `LISTSCREEN`'s local, passed by reference.
 - **Why:** the same held-key handling the list already uses, which is *Confirmed* to act once per press. Locals keep the globals unchanged.
 - The `INCH` code for cursor right is the same 19 as the `CURSORRIGHT` output code, so the `CONST` serves both, as `CURSORUP` and `CURSORDOWN` already do. A new `CURSORLEFT=CHR(20)` joins them. `ENTERKEY=CHR(102)` and `BREAKKEY=CHR(100)` are new.
 
