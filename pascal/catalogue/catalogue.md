@@ -64,13 +64,13 @@ Counted from `ALBUMCOUNT`, the lowest of the five, the block holds:
 The program's code no longer fits beside the 14500-byte pool inside 4T, so there are two builds of the same source:
 
 - **The release build** is the committed source, with `POOLSIZE=14500`, translated with `T` into a standalone program (see "Release build" below). Its tapes are the real catalogue's, and `albums2mzf`'s tapes are built for it.
-- **The development build** is the same source with a smaller `POOLSIZE`, compiled and run inside 4T. It's used for the manual test's steps with few albums. Its pool is set from the End Address of the first compile (see "The development build" below): it was 10000 bytes at `a01e127`, and is expected to be about 5000 with the album popup. The dev steps need at least **2000**. The pool, index and `ALBUMCOUNT` sit higher in memory than in the release build: the pool at `10000H` − `POOLSIZE`, and the lowest global 843 bytes below it.
+- **The development build** is the same source with a smaller `POOLSIZE`, compiled and run inside 4T. It's used for the manual test's steps with few albums. Its pool is set from the End Address of the first compile (see "The development build" below): it was 10000 bytes at `a01e127`, and is 3000 since the album popup (`689b2d6`). Each name the source adds uses about 14 bytes of symbol table and so lowers it further (see `pascal/CLAUDE.md`). The dev steps need at least **2000**. The pool, index and `ALBUMCOUNT` sit higher in memory than in the release build: the pool at `10000H` − `POOLSIZE`, and the lowest global 843 bytes below it.
 
 **Never load a tape from one build into the other.** The block starts at `ADDR(ALBUMCOUNT)`, which moves with `POOLSIZE`. A release tape whose pool holds more bytes than the development `POOLSIZE` would load past `FFFF`. Save development tapes as `DEVCAT`, or, in the manual test, under the names its steps give, to new `.tmz` files whose names start with `dev`. Mount only release tapes in the release build.
 
 ## Getting it into 4T
 
-Load Hisoft Pascal 4T in mz800emu (MZ-700 mode). Press ENTER at the loader's first two questions, and **answer `3600` at the third, the symbol table size.** With anything smaller (3000 and 3300 were tried) the compile stops with `No Table Space`. The bigger table moves the text start from `62B0` to `6646` (see `pascal/CLAUDE.md`). The album popup adds identifiers, so 3600 may no longer be enough. If it gives `No Table Space`, reload 4T and answer 100 more each time, and **record** the size that worked. Then get to the editor's `>` prompt and use **either** route.
+Load Hisoft Pascal 4T in mz800emu (MZ-700 mode). Press ENTER at the loader's first two questions, and **answer `4800` at the third, the symbol table size.** With anything smaller (3600, 3900 and 4500 were tried at `689b2d6`) the compile stops with `No Table Space`. The bigger table moves the text start from `62B0` to `6AF6` (see `pascal/CLAUDE.md`). If a later change gives `No Table Space`, reload 4T and answer more, and **record** the size that worked. Then get to the editor's `>` prompt and use **either** route.
 
 ### Option A: load the `.mzf` (recommended)
 
@@ -96,8 +96,8 @@ Load Hisoft Pascal 4T in mz800emu (MZ-700 mode). Press ENTER at the loader's fir
 The source as loaded is the release build. For the development build, replace the `POOLSIZE` line before compiling. **Do this again after every reload of 4T or `G`:** the edit lives only in 4T's text. Without it, the run stops with `Out of RAM at PC=CD61` (*Confirmed*), because the 14500-byte pool no longer fits inside 4T.
 
 1. Compile the source as loaded first (`C` + ENTER), and **record** the `End Address`. Don't run it: answer anything but `Y` at `Run?`.
-2. Work out `POOLSIZE`. The lowest global sits at `10000H` − `POOLSIZE` − 843, and it must be at least 1537 bytes above the End Address, as before the list screen. So `POOLSIZE` may be at most 63156 − the End Address, in decimal. Use the largest multiple of 500 that fits. For example, an End Address of `E1F0` (57840) allows 5316, so 5000.
-   - The `POOLSIZE` line doesn't change the End Address, so one compile is enough.
+2. Work out `POOLSIZE`. The lowest global sits at `10000H` − `POOLSIZE` − 843, and it must be at least 1537 bytes above the End Address, as before the list screen. So `POOLSIZE` may be at most 63156 − the End Address, in decimal. Use the largest multiple of 500 that fits. At `689b2d6` the End Address was `E95C` (59740), which allows 3416, so 3000.
+   - The `POOLSIZE` line changes the End Address only by its length: `3000` is one character shorter than `14500`, and the End Address became `E95B`. That never changes the answer, so one compile is enough.
    - If that's below 2000, stop and tell Claude: the dev steps don't fit.
 3. At the editor's `>`, type `7   POOLSIZE=nnnn;` + ENTER with that value (after the paste route, `70   POOLSIZE=nnnn;`). Typing a line number and text replaces that line.
 4. `L7,7` (or `L70,70`).
@@ -119,6 +119,8 @@ The source as loaded is the release build. For the development build, replace th
 5. `Q` ends it: `GOODBYE`, then the machine resets to the monitor's `*` prompt by itself, because there's no 4T to return to. *Confirmed*
 
 ## Manual test
+
+**Last run** at `689b2d6`, the album popup. The owner chose to run only the steps the popup touched: 2, 4, 5, 8, 21, 22 to 34, 47 to 49 (with the 40-track album skipped, so the long album was album 3), and 52 to 56. Three extra checks on generated album 5 stood in for steps 44 to 46: a held cursor down scrolled one track, scrolling stopped at `TRACKS 20-36 OF 36`, and a held cursor right moved one album. All passed except step 33 (see there). The release steps weren't run, so Close on another page (R14) is **untested**. At step 53, the editor's `R` hung the machine instead of rerunning; use `C` then `Y` as written.
 
 Run the steps in order: later steps rely on the albums added earlier. Each step names the spec scenario it checks, or is labelled *(extra check)* when it checks a design claim or that data reads back correctly. Where two requirements have a scenario of the same name, the step names the requirement too.
 
@@ -183,7 +185,7 @@ Run the steps in order: later steps rely on the albums added earlier. Each step 
        ALBUM START  YEAR BYTES
            1     1  1969    48
       ```
-    - `POOL AT` should be `10000H` − `p`, and `INDEX AT` 402 (`192H`) lower, worked out from the declaration order. For `p` = 5000, that's `EC78` and `EAE6`. **Record** both.
+    - `POOL AT` should be `10000H` − `p`, and `INDEX AT` 402 (`192H`) lower, worked out from the declaration order. For `p` = 3000, that's `F448` and `F2B6`. **Record** both.
 10. Answer `1` at `DUMP FROM BYTE?`. *(Dump of the pool)*
     - **Expect:** six lines, then `GENERATE HOW MANY?`:
       ```
@@ -284,6 +286,7 @@ There are now exactly two albums.
     - **Expect:** the list, with album 1 selected.
 33. Hold ENTER down for about a second, then let go. *(Held key opens once)*
     - **Expect:** the popup opens, showing album 1, and stays open.
+    - **Known failure** at `689b2d6`: with `S` or ENTER held, the popup opens on the press and closes again on the release. Every other held key works. Deferred by the owner as a future investigation.
     - Hold ENTER down again for about a second, then let go. *(Held key closes once)* **Expect:** the list, and the popup doesn't open again.
 34. Press cursor down twice. *(Moving the selection: Stop at the ends)*
     - **Expect:** the first press selects album 2, the last one. The second changes nothing.
