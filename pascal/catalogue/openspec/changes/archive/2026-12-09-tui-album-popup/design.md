@@ -39,7 +39,7 @@
   - Writing only each field's characters would be faster for short text, but it has to blank what the previous album left behind, which means tracking old lengths per row.
   - Drawing the `!` edges once and rewriting only the interiors costs a `MOVETO` per row.
   - Either can replace this later, inside the row writers, without changing the spec.
-- **Row 23's last `+` is in column 39,** so the cursor wraps to row 24, column 0. That isn't the bottom-right cell, so it shouldn't scroll. That's inferred, and the Show an album scenario's "doesn't scroll" checks it.
+- **Row 23's last `+` is in column 39,** so the cursor wraps to row 24, column 0. That isn't the bottom-right cell, so it shouldn't scroll. *Confirmed* by the owner at `689b2d6`: the screen didn't scroll.
 
 **2. Layout `CONST`s.**
 - `POPUPTOP=1`, `NAMEROW=2`, `TRACKINFOROW=5`: the rows a redraw starts from. The rows below each follow in sequence (decision 1), so they need no constants of their own.
@@ -97,7 +97,7 @@
 - **[The development build no longer fits]** The popup adds code, minus the two deleted procedures. If the headroom rule leaves a pool too small for the manual test, which needs about 25 generated albums to reach the second page and a 40-track album, → the development `POOLSIZE` drops in 500s. Any step that can't fit moves to the release section.
 - **[`|` doesn't show as a vertical bar]** It didn't: code 124 shows as a checkerboard graphic on the MZ-700, not a pipe (seen by the owner at `689b2d6`). → `FRAMESIDE` is now `!` (33, confirmed), in the program and the spec. Nothing else changed.
 - **[Keys pressed during a redraw are lost]** → Accepted, as on the list. Each key waits for its release, so the next press after a redraw is read.
-- **[The wrap from row 23 to row 24 scrolls]** That's inferred not to happen, see decision 1. → The first open in the manual test checks it. If it scrolls, row 23 is written without its last `+`, and that cell is written last with a `MOVETO`.
+- **[The wrap from row 23 to row 24 scrolls]** It didn't: *Confirmed* at `689b2d6`, see decision 1. → Had it scrolled, row 23 would have been written without its last `+`, and that cell last with a `MOVETO`.
 - **[A tape's track title holds codes outside 32–95]** → `WRITEFIELD` writes them as stored, as the old `S` did. `albums2mzf` already limits its tapes to safe characters.
 
 ## Migration Plan
