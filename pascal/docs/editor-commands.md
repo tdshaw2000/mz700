@@ -26,7 +26,7 @@ Commands take up to four arguments, `n,m,f,s`, separated by commas: two line num
 | `F` | `F n,m,f,s` | Finds string `f` in lines `n`–`m` and opens that line for editing. `s` is the replacement string. | |
 | `E` | `E n` | Edits line `n`, with the sub-commands below. | |
 | `C` | `C n` | Compiles, starting at line `n` (default: the first line). `Y` at `Run?` runs the program. | Confirmed |
-| `R` | `R` | Runs the last compiled code, as long as the source hasn't grown since. | |
+| `R` | `R` | Runs the last compiled code, as long as the source hasn't grown since. On the MZ-700 it **hung the machine** after a run of the catalogue had ended at `Q` (`689b2d6`, development build): only a reset got out of it. Why is **unknown**. `C` then `Y` reran the same program without trouble. | |
 | `A` | `A` | Changes the defaults: symbol table size (1858 at start) and the translate stack address. | |
 | `T` | `T n` | Translate: compiles from line `n` and asks `Ok?`. `Y` moves the code to just after the runtimes, which destroys the compiler, and saves runtimes plus code to tape as a standalone program named after the remembered find string. The manual says any other key cancels safely (4.2.5). That cancel path is **unverified**: only `Y` has been tried. On the MZ-700 the file is an MZF with type `B0`, loading and executing at `1200`. The monitor's `L` loads and runs it. Set the name with a harmless command, e.g. `L1,1,NAME`. Reload 4T afterwards. | Confirmed |
 | `P` | `P n,m,s` | Saves lines `n`–`m` to tape under the name `s`. | Confirmed |

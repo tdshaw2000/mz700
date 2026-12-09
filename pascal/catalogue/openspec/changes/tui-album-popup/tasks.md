@@ -36,12 +36,12 @@ The owner runs `catalogue.md` in the emulator after the PR merges.
 
 ## 3. Record the results
 
-- [ ] 3.1 After the owner's run, record in `pascal/CLAUDE.md`:
+- [x] 3.1 After the owner's run, record in `pascal/CLAUDE.md`:
   - the End Address and the symbol table size needed
   - the development `POOLSIZE` that worked, with its lowest global and headroom
   - the timings for opening, browsing and scrolling, as the owner saw them
   - whether the wrap from row 23 to row 24 scrolled
-  - what code 124 (`|`) shows on screen, in "Screen output"
+  - that code 124 (`|`) shows as a checkerboard graphic (seen at `689b2d6`), in "Screen output"
 
   Update `catalogue.md`'s development `POOLSIZE` and symbol table size to the values that worked. Verify: every figure names its commit.
 
