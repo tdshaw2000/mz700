@@ -21,7 +21,7 @@ The owner runs `catalogue.md` in the emulator after the PR merges.
 
 ## 2. Keys and the list
 
-- [x] 2.1 Add `SHOWPOPUP` with its key loop: browse, scroll, close, and a wait for release after the opening key and after each key (decision 5). In `LISTSCREEN`, route `S` and ENTER to it when albums exist. Verify: the host-side checks pass, and a throwaway Python model of the scroll limits gives `FIRSTTRACK` from 1 to 24 for 40 tracks, and 1 only for 17 tracks.
+- [x] 2.1 Add `SHOWPOPUP` with its key loop: browse, scroll, close, and a wait for release after the opening key and after each key (decision 5). In `LISTSCREEN`, route `S` and ENTER to it when albums exist. Verify: the host-side checks pass, and a throwaway Python model of the scroll limits gives `FIRST` from 1 to 24 for 40 tracks, and 1 only for 17 tracks.
 - [x] 2.2 Remove `S` from `ISLINECOMMAND` and `RUNCOMMAND`, delete `SHOWALBUM` and `SHOWTRACKS`, and change `SHOWHELP`'s `S` line to `S/ENTER  SHOW THE SELECTED ALBUM` (decision 6). Verify: the host-side checks pass, and `grep` finds no remaining reference to `SHOWALBUM` or `SHOWTRACKS`.
 - [x] 2.3 In `catalogue.md`:
   - **The intro's command table:** `S` and ENTER open the popup, and a short table gives the popup's keys. Drop `S` from the line-mode keys, and the note that `S` shows all 32 characters becomes "the popup".
