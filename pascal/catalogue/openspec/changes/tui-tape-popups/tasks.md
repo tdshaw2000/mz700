@@ -41,7 +41,7 @@ The owner runs `catalogue.md` in the emulator after the PR merges.
 
 ## 2. Manual test
 
-- [ ] 2.1 In `catalogue.md`:
+- [x] 2.1 In `catalogue.md`:
   - **The intro:** `W` and `R` open the tape popup, and the line-mode keys are `A`, `M` and `H`.
   - **"The development build":** the floor is 500 (design decision 5).
   - **Move the generate steps** (53 to 57) to the release build, with their figures unchanged. Step 58 keeps its load but drops the Load after a restart tag (design decision 5).

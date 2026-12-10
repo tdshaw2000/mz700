@@ -10,14 +10,14 @@ You drive it from a full-screen album list. Row 0 shows `A ADD  S SHOW  M MEMORY
 | `A` | Add an album: asks `NAME?`, `ARTIST?`, `YEAR?`, then `TRACK 1?`, `TRACK 2?` … until an empty line. The new album is selected. |
 | `S` or ENTER | Show the selected album in a popup over the list (see below) |
 | `M` | Memory dump: where the pool and index sit and how full they are, the album index, a hex dump of the pool from a chosen byte, and a generator of random test albums |
-| `W` | Save to tape: asks `FILE NAME (MUSICCAT)?`, then saves every album under that name |
-| `R` | Load from tape: asks for the name the same way, then replaces every album in memory with the ones on tape, without asking. Album 1 is selected. |
+| `W` | Save to tape in the tape popup (see below): asks `FILE NAME (MUSICCAT)?`, then saves every album under that name |
+| `R` | Load from tape in the tape popup: asks for the name the same way, then replaces every album in memory with the ones on tape, without asking. Album 1 is selected. |
 | `H` | Help |
 | `Q` | Quit. Albums not saved with `W` are lost. |
 
-Other keys are ignored. `A`, `M`, `W`, `R` and `H` clear the screen and run "in line mode", as the whole program used to: you type each answer and press ENTER. Each ends with `PRESS A KEY`, and a key brings back the list.
+Other keys are ignored. `A`, `M` and `H` clear the screen and run "in line mode", as the whole program used to: you type each answer and press ENTER. Each ends with `PRESS A KEY`, and a key brings back the list.
 
-- **Don't use the cursor keys at a line-mode prompt.** They move the cursor around the screen, typing lands wherever it is, and what `READLN` then reads isn't understood (`screenprobe` 6B, see `pascal/CLAUDE.md`).
+- **Don't use the cursor keys at a line-mode prompt,** nor at the tape popup's name prompt. They move the cursor around the screen, typing lands wherever it is, and what `READLN` then reads isn't understood (`screenprobe` 6B, see `pascal/CLAUDE.md`).
 - Type commands and text in **uppercase**. Lowercase letters are ignored on the list.
 - Names, artists and track titles hold up to 32 characters, and longer text is cut. The list cuts them further to fit one row, a 16-character name and a 13-character artist; the popup shows all 32.
 - An empty line at `NAME?`, `ARTIST?` or `YEAR?` cancels the add.
@@ -34,6 +34,10 @@ The popup covers rows 1 to 23 with a frame of `+`, `-` and `!`, and keeps row 0'
 | ENTER or SHIFT+BREAK | Close the popup. The list comes back with the album last shown selected. |
 
 Other keys, including the command letters and `Q`, are ignored while the popup is open. Each redraw takes a moment, and keys pressed during it are lost.
+
+### The tape popup
+
+`W` and `R` open a popup once the key is released. It has the album popup's frame on rows 1 to 23, keeps row 0, and blanks row 24. Row 2 shows `SAVE TO TAPE` or `LOAD FROM TAPE`, and row 4 asks `FILE NAME (MUSICCAT)?`. During the transfer, 4T's own tape messages appear from row 6. Afterwards the inside is redrawn without them: row 4 shows `FILE NAME ` and the name used, row 6 the result (`SAVED n ALBUMS`, `LOADED n ALBUMS` or `BAD TAPE - CATALOGUE EMPTIED`), and row 24 `PRESS A KEY`. Any key closes it. There's no way to cancel at the name prompt.
 
 The behaviour is specified in `openspec/specs/catalogue/spec.md`. Each step in the manual test below checks one of its scenarios.
 
@@ -64,13 +68,13 @@ Counted from `ALBUMCOUNT`, the lowest of the five, the block holds:
 The program's code no longer fits beside the 14500-byte pool inside 4T, so there are two builds of the same source:
 
 - **The release build** is the committed source, with `POOLSIZE=14500`, translated with `T` into a standalone program (see "Release build" below). Its tapes are the real catalogue's, and `albums2mzf`'s tapes are built for it.
-- **The development build** is the same source with a smaller `POOLSIZE`, compiled and run inside 4T. It's used for the manual test's steps with few albums. Its pool is set from the End Address of the first compile (see "The development build" below): it was 10000 bytes at `a01e127`, and is 3000 since the album popup (`689b2d6`). Each name the source adds uses about 14 bytes of symbol table and so lowers it further (see `pascal/CLAUDE.md`). The dev steps need at least **2000**. The pool, index and `ALBUMCOUNT` sit higher in memory than in the release build: the pool at `10000H` − `POOLSIZE`, and the lowest global 843 bytes below it.
+- **The development build** is the same source with a smaller `POOLSIZE`, compiled and run inside 4T. It's used for the manual test's steps with few albums. Its pool is set from the End Address of the first compile (see "The development build" below): it was 10000 bytes at `a01e127`, and 3000 at the album popup (`689b2d6`). Each name the source adds uses about 14 bytes of symbol table and so lowers it further (see `pascal/CLAUDE.md`). The dev steps need at least **500**, since the tape popup moved the steps that generate albums to the release build. The pool, index and `ALBUMCOUNT` sit higher in memory than in the release build: the pool at `10000H` − `POOLSIZE`, and the lowest global 843 bytes below it.
 
 **Never load a tape from one build into the other.** The block starts at `ADDR(ALBUMCOUNT)`, which moves with `POOLSIZE`. A release tape whose pool holds more bytes than the development `POOLSIZE` would load past `FFFF`. Save development tapes as `DEVCAT`, or, in the manual test, under the names its steps give, to new `.tmz` files whose names start with `dev`. Mount only release tapes in the release build.
 
 ## Getting it into 4T
 
-Load Hisoft Pascal 4T in mz800emu (MZ-700 mode). Press ENTER at the loader's first two questions, and **answer `4800` at the third, the symbol table size.** With anything smaller (3600, 3900 and 4500 were tried at `689b2d6`) the compile stops with `No Table Space`. The bigger table moves the text start from `62B0` to `6AF6` (see `pascal/CLAUDE.md`). If a later change gives `No Table Space`, reload 4T and answer more, and **record** the size that worked. Then get to the editor's `>` prompt and use **either** route.
+Load Hisoft Pascal 4T in mz800emu (MZ-700 mode). Press ENTER at the loader's first two questions, and **answer `5100` at the third, the symbol table size.** 4800 was enough at `689b2d6`, where 3600, 3900 and 4500 stopped the compile with `No Table Space`. The tape popup adds 25 names, about 360 bytes at 14 bytes each, so 5100 is an estimate, not yet tried. The bigger table moves the text start from `62B0` to `6AF6` (see `pascal/CLAUDE.md`). If the compile gives `No Table Space`, reload 4T and answer 300 more, and **record** the size that worked. Then get to the editor's `>` prompt and use **either** route.
 
 ### Option A: load the `.mzf` (recommended)
 
@@ -98,7 +102,7 @@ The source as loaded is the release build. For the development build, replace th
 1. Compile the source as loaded first (`C` + ENTER), and **record** the `End Address`. Don't run it: answer anything but `Y` at `Run?`.
 2. Work out `POOLSIZE`. The lowest global sits at `10000H` − `POOLSIZE` − 843, and it must be at least 1537 bytes above the End Address, as before the list screen. So `POOLSIZE` may be at most 63156 − the End Address, in decimal. Use the largest multiple of 500 that fits. At `689b2d6` the End Address was `E95C` (59740), which allows 3416, so 3000.
    - The `POOLSIZE` line changes the End Address only by its length: `3000` is one character shorter than `14500`, and the End Address became `E95B`. That never changes the answer, so one compile is enough.
-   - If that's below 2000, stop and tell Claude: the dev steps don't fit.
+   - If that's below 500, stop and tell Claude: the dev steps don't fit, and the manual test runs in the release build only.
 3. At the editor's `>`, type `7   POOLSIZE=nnnn;` + ENTER with that value (after the paste route, `70   POOLSIZE=nnnn;`). Typing a line number and text replaces that line.
 4. `L7,7` (or `L70,70`).
    - **Expect:** that one line, `POOLSIZE=nnnn;`. Line 2 is `(*$C-*)`, so `POOLSIZE` is line 7.
@@ -124,8 +128,8 @@ The source as loaded is the release build. For the development build, replace th
 
 Run the steps in order: later steps rely on the albums added earlier. Each step names the spec scenario it checks, or is labelled *(extra check)* when it checks a design claim or that data reads back correctly. Where two requirements have a scenario of the same name, the step names the requirement too.
 
-- **Steps 1 to 62 use the development build,** with the pool `p` set in "The development build". They hold at most 1761 bytes of albums. The release steps after them use the release build, where the pool is always 14500, so its generator figures are fixed.
-- **Every line-mode command ends with `PRESS A KEY`.** Unless a step says otherwise, press SPACE there to get back to the list.
+- **Steps 1 to 62 use the development build,** with the pool `p` set in "The development build". They hold at most 349 bytes of albums, added by hand. The release steps after them use the release build, where the pool is always 14500, so its generator figures are fixed.
+- **Every line-mode command and the tape popup end with `PRESS A KEY`.** Unless a step says otherwise, press SPACE there to get back to the list.
 - **"Select album n"** means press cursor up or down until the `>` is on album n, as the counter shows.
 - Answer each line-mode prompt by typing and pressing ENTER. Commands on the list and in the popup are single keys, with no ENTER.
 - **SHIFT+BREAK** is PC SHIFT+ESC in mz800emu.
@@ -161,10 +165,16 @@ Run the steps in order: later steps rely on the albums added earlier. Each step 
    - Press SPACE. **Expect:** the list again, as in step 2.
 6. Press `H`, and at `PRESS A KEY` hold `H` down for about a second, then let go. *(Held key at the end of a command)*
    - **Expect:** the list appears once, and the help doesn't come back.
-7. Press `W`, then type `ROCK` at `FILE NAME (MUSICCAT)?`. Before pressing ENTER, get the emulator's tape (CMT) ready to record to a **new** file, named starting with `dev`. mz800emu adds a save to the end of a `.tmz` that's already mounted, and a later load would find any older copy first. *(Name typed; Save an empty catalogue)*
-   - **Expect:** `WRITING ROCK`, then `SAVED 0 ALBUMS`, then `PRESS A KEY`. `↓ RECORD.PLAY` may come first, and the CMT answers it. It didn't appear at `a01e127`. That it depends on the CMT's state is inferred (see "Screen output" in `pascal/CLAUDE.md`).
+7. Press and release `W`. *(Save popup)*
+   - **Expect:** row 0 unchanged, rows 1 and 23 the frame's `+` and `-` edges, `!` in columns 0 and 39 of rows 2 to 22, `SAVE TO TAPE` on row 2 from column 2, `FILE NAME (MUSICCAT)?` on row 4 with the cursor after it, and row 24 blank. Nothing scrolls.
+   - **Record** roughly how long the popup takes to draw. The design estimated 0.7 seconds.
+   - Type `ROCK`. Before pressing ENTER, get the emulator's tape (CMT) ready to record to a **new** file, named starting with `dev`. mz800emu adds a save to the end of a `.tmz` that's already mounted, and a later load would find any older copy first. *(Name typed; Save an empty catalogue)*
+   - **Expect:** `WRITING ROCK` from column 0 of row 6. `↓ RECORD.PLAY` may come first, and the CMT answers it. It didn't appear at `a01e127`. That it depends on the CMT's state is inferred (see "Screen output" in `pascal/CLAUDE.md`). **Record** which rows the messages used, and whether anything scrolled.
    - A name shorter than 8 characters shows as `WRITING ROCK`, with nothing after it (*Confirmed*, `5041a76`). If anything else appears after `ROCK`, record it as a failure.
+   - Then *(Frame repaired after the transfer)* **Expect:** the messages are gone, `!` is back in columns 0 and 39 of rows 2 to 22, row 2 still shows `SAVE TO TAPE`, row 4 shows `FILE NAME ROCK`, row 6 shows `SAVED 0 ALBUMS`, rows 3, 5 and 7 to 22 are blank inside the frame, and row 24 shows `PRESS A KEY`.
+   - **Record** roughly how long that redraw takes. The design estimated 0.7 seconds.
    - **Record** the name of the `.tmz` the save created. A later step loads it.
+   - Hold SPACE down for about a second, then let go. *(Close the tape popup)* **Expect:** the list once, showing `NO ALBUMS`, and no command runs.
 
 ### Adding albums
 
@@ -284,7 +294,7 @@ There are now exactly two albums.
     - Press cursor left. *(Previous album)* **Expect:** album 1, as in step 24, and the counter `1 OF 2`.
 32. Press SHIFT+BREAK. *(Close with SHIFT+BREAK)*
     - **Expect:** the list, with album 1 selected.
-33. Hold ENTER down for about a second, then let go. *(Held key opens once)*
+33. Hold ENTER down for about a second, then let go. *(Opening the popup: Held key opens once)*
     - **Expect:** the popup opens, showing album 1, and stays open.
     - **Known failure** at `689b2d6`: with `S` or ENTER held, the popup opens on the press and closes again on the release. Every other held key works. Deferred by the owner as a future investigation.
     - Hold ENTER down again for about a second, then let go. *(Held key closes once)* **Expect:** the list, and the popup doesn't open again.
@@ -295,11 +305,12 @@ There are now exactly two albums.
 
 There are still exactly two albums. For each save, get the CMT ready to record before pressing ENTER at the name prompt, as in step 7, and **record** the name of the `.tmz` it creates. Steps 35 and 36 can share one file, because their names differ: `TIN` skips a record whose name doesn't match (*Confirmed*).
 
-35. Press `W`, then ENTER alone at `FILE NAME (MUSICCAT)?`. *(Default name; Save a catalogue)*
-    - **Expect:** `WRITING MUSICCAT`, perhaps after `↓ RECORD.PLAY` as in step 7, then `SAVED 2 ALBUMS`, then `PRESS A KEY`.
-    - After SPACE, the list shows the same two albums as in step 22, with album 2 selected: saving left the albums unchanged.
+35. Hold `W` down for about a second, then let go. *(Tape popup: Held key opens once)*
+    - **Expect:** the save popup opens once, and no `W` appears after `FILE NAME (MUSICCAT)?`.
+    - Press ENTER alone. *(Default name; Save a catalogue)* **Expect:** `WRITING MUSICCAT` from row 6, perhaps after `↓ RECORD.PLAY` as in step 7. Then row 4 shows `FILE NAME MUSICCAT`, row 6 `SAVED 2 ALBUMS` and row 24 `PRESS A KEY`.
+    - Press SPACE. *(Save keeps the selection)* **Expect:** the list shows the same two albums as in step 22, with album 2 still selected and the counter `2 OF 2`: saving left the albums and the selection unchanged.
 36. Press `W`, then type `COLLECTION` at `FILE NAME (MUSICCAT)?`. *(Long name is cut)*
-    - **Expect:** `WRITING COLLECTI`, perhaps after `↓ RECORD.PLAY` as in step 7, then `SAVED 2 ALBUMS`, then `PRESS A KEY`.
+    - **Expect:** `WRITING COLLECTI` from row 6, perhaps after `↓ RECORD.PLAY` as in step 7. Then row 4 shows `FILE NAME COLLECTI`, row 6 `SAVED 2 ALBUMS` and row 24 `PRESS A KEY`.
 
 ### Track limit, moving and scrolling
 
@@ -350,38 +361,23 @@ The pool now holds 349 bytes: 48 + 38 + 163 + 100 for the four albums.
 52. Press `Q`. *(Quit returns to 4T)*
     - **Expect:** the screen clears and shows `GOODBYE` on its top line, then 4T's editor `>`. If `Run?` appears first, press any key other than `Y` to get to the editor.
 
-### Generating into an empty catalogue
-
-The generator starts from the same seed every time the program runs, so the generated albums are the same on every run. The figures below were worked out on the host with a model of the generator, and they don't depend on `POOLSIZE` as long as the albums fit. Any change to `NEXTRANDOM`, `RANDOMSEED`, the generator's ranges or the order it draws numbers in means working them out again.
+### Restart
 
 53. Compile and run again: `C`, then `Y`. Press `M`.
-    - **Expect:** `BYTES USED 0 FREE p OF p` and `ALBUMS 0 OF 200`, no index lines, then `DUMP FROM BYTE?`. Press ENTER alone.
-54. Answer `5` at `GENERATE HOW MANY?`. *(Generate albums)*
-    - **Expect:** `GENERATED 5`, then `PRESS A KEY`. They take 1761 bytes.
-    - After SPACE, the list shows 5 albums, each with a year from 1950 to 2025, with album 1 selected:
-      ```
-      >  1 2008 MSN              ZWZXTGDKAFQXB
-         2 1957 LXQIHYHNVYGO     CECQOIBTYZJPG
-         3 2013 LWLJRJZNMQZKJ    RKZVUTWQFKHUA
-         4 1970 HKOFEMILQWMIQCCZ URXYMUWUCFCOK
-         5 1973 E                RYOIWMSM
-      ```
-55. Press `S`, then cursor right four times, looking at each album. *(Random content)*
-    - **Expect:** each name and artist is 1 to 32 letters from `A` to `Z`, not meant to be readable, and each track title 1 to 32 letters. Row 5 shows, for albums 1 to 5: `TRACKS 1-14 OF 14`, `NO TRACKS`, `TRACKS 1-17 OF 32`, `TRACKS 1-10 OF 10` and `TRACKS 1-17 OF 36`.
-    - Album 1's artist shows in full as `ZWZXTGDKAFQXBFJSYGIBDPHVF`, where the list cut it to 13.
-56. Press cursor left twice, to album 3, then cursor down 4 times. Then press cursor right. *(Next album starts at track 1)*
-    - **Expect:** after the 4 presses, row 5 shows `TRACKS 5-21 OF 32`. After cursor right, album 4, with row 5 `TRACKS 1-10 OF 10` and tracks 1 to 10 on rows 6 to 15.
-    - Press ENTER. **Expect:** the list, with album 4 selected.
-57. Press `M`, then answer `1` at `DUMP FROM BYTE?`. *(Random content)*
-    - **Expect:** the first byte is album 1's name length, `03`, followed by `MSN`, then the artist's length and letters, then the track count `0E` (14). Lengths from 32 show as characters, as step 10 describes. At the dump's first `-- SPACE FOR MORE --`, press `Q`, then ENTER alone at `GENERATE HOW MANY?`.
+    - **Expect:** `BYTES USED 0 FREE p OF p` and `ALBUMS 0 OF 200`, no index lines, then `DUMP FROM BYTE?`. Press ENTER alone at both prompts.
+
+Steps 54 to 57, which generated albums, moved to the release build as steps G1 to G4: the development pool is too small for them since the tape popup. The numbers are kept so that earlier results still match.
 
 ### Loading from tape
 
-These steps load the development tapes saved in steps 7, 35 and 36. For each load, mount the named `.tmz` for playback before pressing ENTER at the name prompt. `TIN` shows `↓ PLAY`, which the CMT answers, then `Found` and the name, then `Loading`, the last two in lowercase, as in the tape probe.
+These steps load the development tapes saved in steps 7, 35 and 36. For each load, mount the named `.tmz` for playback before pressing ENTER at the name prompt. `TIN` shows `↓ PLAY`, which the CMT answers, then `Found` and the name, a blank row, then `Loading`, the last two in lowercase, as in the tape probe. In the popup they start on row 6.
 
-58. Press `R`, then ENTER alone at `FILE NAME (MUSICCAT)?`, with step 35's `MUSICCAT` tape mounted. *(Load after a restart)*
-    - The pool now holds the 5 generated albums, not the saved ones, so only a working load can bring them back.
-    - **Expect:** `↓ PLAY`, `Found MUSICCAT`, `Loading`, then `LOADED 2 ALBUMS`, then `PRESS A KEY`.
+58. Press and release `R`. *(Load popup)*
+    - **Expect:** the same popup as in step 7, with row 2 showing `LOAD FROM TAPE`.
+    - Press ENTER alone at `FILE NAME (MUSICCAT)?`, with step 35's `MUSICCAT` tape mounted. *(Tape messages inside the popup; extra check: a load in the development build)*
+    - The catalogue is empty after step 53's restart, so a load that did nothing would leave `NO ALBUMS`.
+    - **Expect:** during the load, `↓ PLAY`, `Found MUSICCAT`, a blank row and `Loading` on rows 6 to 9 from column 0, and the screen doesn't scroll. **Record** the rows they used.
+    - Then row 4 shows `FILE NAME MUSICCAT`, row 6 `LOADED 2 ALBUMS` and row 24 `PRESS A KEY`, with the frame whole again.
     - After SPACE, the list shows exactly step 22's two rows, with album 1 selected.
     - Press `S`. **Expect:** exactly step 24's popup. Press cursor right. **Expect:** exactly step 28's. Press ENTER.
     - Press `M`. *(extra check: the index and pool came back too)* **Expect:** these lines, then `DUMP FROM BYTE?`. Answer `1`, and check the first six lines match step 10's dump. Then press ENTER alone at `GENERATE HOW MANY?`.
@@ -394,12 +390,12 @@ These steps load the development tapes saved in steps 7, 35 and 36. For each loa
            2    49  1973    38
       ```
 59. Press `R`, then type `ROCK`, with step 7's `ROCK` tape mounted. *(extra check: a short name is found again, and an empty catalogue loads)*
-    - **Expect:** `Found ROCK`, `Loading`, then `LOADED 0 ALBUMS`, then `PRESS A KEY`. After SPACE, the list shows `NO ALBUMS`, with no counter.
+    - **Expect:** `Found ROCK` and `Loading` in the popup, then row 4 `FILE NAME ROCK`, row 6 `LOADED 0 ALBUMS` and row 24 `PRESS A KEY`. After SPACE, the list shows `NO ALBUMS`, with no counter.
     - `TIN` finds a name shorter than 8 characters (*Confirmed*, `5041a76`).
 60. Press `Q`, then compile and run again: `C`, then `Y`. Press `A`, then type `REVOLVER` at `NAME?`, `THE BEATLES` at `ARTIST?`, `1966` at `YEAR?`, and ENTER alone at `TRACK 1?`.
     - **Expect:** `ADDED ALBUM 1`, then `PRESS A KEY`.
 61. Press `R`, then type `COLLECTION`, with step 36's `COLLECTI` tape mounted. *(Load replaces the albums in memory)*
-    - **Expect:** `Found COLLECTI`, `Loading`, then `LOADED 2 ALBUMS`, then `PRESS A KEY`. The typed name is cut to 8 characters, so it matches the name it was saved under.
+    - **Expect:** `Found COLLECTI` and `Loading` in the popup, then row 4 `FILE NAME COLLECTI`, row 6 `LOADED 2 ALBUMS` and row 24 `PRESS A KEY`. The typed name is cut to 8 characters, so it matches the name it was saved under.
     - After SPACE, the list shows exactly step 22's two rows, with no `REVOLVER`.
 62. Press `Q`.
     - **Expect:** `GOODBYE`, then 4T's editor `>`.
@@ -423,16 +419,43 @@ R3. Press `M`. *(Summary and index)*
       ```
     - The two addresses are the same as at `a01e127` (*Confirmed* there). **Record** them if they differ.
 R4. Add The Dark Side of the Moon exactly as in step 21. Then press `W`, and ENTER alone at `FILE NAME (MUSICCAT)?`, recording to a new file. *(Save a catalogue)*
-    - **Expect:** `WRITING MUSICCAT`, then `SAVED 2 ALBUMS`, then `PRESS A KEY`.
+    - **Expect:** the save popup, `WRITING MUSICCAT` from row 6, then row 6 `SAVED 2 ALBUMS` and row 24 `PRESS A KEY`.
 R5. Press `Q`. *(Quit)*
     - **Expect:** the screen clears and shows `GOODBYE`, then the machine resets to the monitor's `*` prompt by itself.
-R6. Start the release build again. Press `M`, skip the dump, and answer `5`, so the pool holds different albums. Then press `R`, and ENTER alone at the name prompt, with step R4's tape mounted. *(Load after a restart)*
-    - **Expect:** `LOADED 2 ALBUMS`, then `PRESS A KEY`. After SPACE, the list shows exactly step 22's two rows, with album 1 selected.
+#### Generating into an empty catalogue
+
+The generator starts from the same seed every time the program runs, so the generated albums are the same on every run. The figures below were worked out on the host with a model of the generator, and they don't depend on `POOLSIZE` as long as the albums fit. Any change to `NEXTRANDOM`, `RANDOMSEED`, the generator's ranges or the order it draws numbers in means working them out again. These steps were steps 53 to 57 of the development build until the tape popup.
+
+G1. Start the release build again. Press `M`.
+    - **Expect:** `BYTES USED 0 FREE 14500 OF 14500` and `ALBUMS 0 OF 200`, no index lines, then `DUMP FROM BYTE?`. Press ENTER alone.
+    - Answer `5` at `GENERATE HOW MANY?`. *(Generate albums)*
+    - **Expect:** `GENERATED 5`, then `PRESS A KEY`. They take 1761 bytes.
+    - After SPACE, the list shows 5 albums, each with a year from 1950 to 2025, with album 1 selected:
+      ```
+      >  1 2008 MSN              ZWZXTGDKAFQXB
+         2 1957 LXQIHYHNVYGO     CECQOIBTYZJPG
+         3 2013 LWLJRJZNMQZKJ    RKZVUTWQFKHUA
+         4 1970 HKOFEMILQWMIQCCZ URXYMUWUCFCOK
+         5 1973 E                RYOIWMSM
+      ```
+G2. Press `S`, then cursor right four times, looking at each album. *(Random content)*
+    - **Expect:** each name and artist is 1 to 32 letters from `A` to `Z`, not meant to be readable, and each track title 1 to 32 letters. Row 5 shows, for albums 1 to 5: `TRACKS 1-14 OF 14`, `NO TRACKS`, `TRACKS 1-17 OF 32`, `TRACKS 1-10 OF 10` and `TRACKS 1-17 OF 36`.
+    - Album 1's artist shows in full as `ZWZXTGDKAFQXBFJSYGIBDPHVF`, where the list cut it to 13.
+G3. Press cursor left twice, to album 3, then cursor down 4 times. Then press cursor right. *(Next album starts at track 1)*
+    - **Expect:** after the 4 presses, row 5 shows `TRACKS 5-21 OF 32`. After cursor right, album 4, with row 5 `TRACKS 1-10 OF 10` and tracks 1 to 10 on rows 6 to 15.
+    - Press ENTER. **Expect:** the list, with album 4 selected.
+G4. Press `M`, then answer `1` at `DUMP FROM BYTE?`. *(Random content)*
+    - **Expect:** the first byte is album 1's name length, `03`, followed by `MSN`, then the artist's length and letters, then the track count `0E` (14). Lengths from 32 show as characters, as step 10 describes. At the dump's first `-- SPACE FOR MORE --`, press `Q`, then ENTER alone at `GENERATE HOW MANY?`.
+
+#### Loading
+
+R6. Press `R`, and ENTER alone at the name prompt, with step R4's tape mounted. The pool holds G1's 5 generated albums, not the saved ones, so only a working load can bring them back. *(Load after a restart)*
+    - **Expect:** row 6 `LOADED 2 ALBUMS` and row 24 `PRESS A KEY`. After SPACE, the list shows exactly step 22's two rows, with album 1 selected.
 R7. Press `R`, then type `CAT002`, with `data\CAT002.mzf` mounted. *(extra check: a host-built tape)*
-    - **Expect:** `Found CAT002`, `Loading`, then `LOADED n ALBUMS`. **Record** `n`. After SPACE, the list shows those albums with readable names, and album 1 selected.
+    - **Expect:** `Found CAT002` and `Loading` in the popup, then row 6 `LOADED n ALBUMS`. **Record** `n`. After SPACE, the list shows those albums with readable names, and album 1 selected.
 R8. Press `R`, then type `PROBEDAT`, with the tape probe's saved `.tmz` mounted. *(A file that isn't a catalogue)*
     - **Use a `PROBEDAT` saved by the current `tapeprobe.pas`,** whose block is 15304 bytes from `C438`. If there isn't one, run the tape probe again first (see `../tapeprobe.md`), recording to a new file so that the `.tmz` holds only that record. The older `PROBEDAT`, saved when the pool was 18000 bytes, is 18804 bytes long. Loaded at `C438` it would run 3500 bytes past `FFFF`, which is the overrun "Tape layout" warns about.
-    - **Expect:** `Found PROBEDAT`, `Loading`, then `BAD TAPE - CATALOGUE EMPTIED`, then `PRESS A KEY`. After SPACE, the list shows `NO ALBUMS`.
+    - **Expect:** `Found PROBEDAT` and `Loading` in the popup, then row 6 `BAD TAPE - CATALOGUE EMPTIED` and row 24 `PRESS A KEY`. After SPACE, the list shows `NO ALBUMS`.
     - The probe's file fills the block from `C438` to `FFFF` exactly, without overrunning it. Its first bytes give an album count of `3938` (14648), more than 200.
 
 #### Pages and a full pool
@@ -486,11 +509,11 @@ R19. Select album 1, and press `S`. *(extra check: album 1 unchanged after the g
 #### Full catalogue round trip
 
 R20. *(Setup for Full catalogue round trip)* Select the last album, and **record** its row. Then press `W`, and type `FULLCAT`, with the CMT ready to record to a new file.
-    - **Expect:** `WRITING FULLCAT`, then `SAVED 38 ALBUMS`. **Record** the name of the `.tmz` it creates.
+    - **Expect:** `WRITING FULLCAT` in the popup, then row 4 `FILE NAME FULLCAT` and row 6 `SAVED 38 ALBUMS`. **Record** the name of the `.tmz` it creates.
 R21. Press `Q`, and start the release build again. Add one album by hand: press `A`, then type `PET SOUNDS`, `THE BEACH BOYS`, `1966`, and ENTER alone at `TRACK 1?`. Then press `M`, skip the dump, and answer `200`, so the pool holds different bytes.
     - **Expect:** `CATALOGUE FULL`, then `GENERATED …`, then `PRESS A KEY`.
     - Press `R`, then type `FULLCAT`, with step R20's tape mounted. *(Full catalogue round trip)*
-    - **Expect:** `LOADED 38 ALBUMS`.
+    - **Expect:** row 6 `LOADED 38 ALBUMS`.
     - Press `M`. **Expect:** `BYTES USED 14500 FREE 0 OF 14500` and `ALBUMS 38 OF 200`. Press `Q` at the index's pause and ENTER alone at both prompts.
     - Select the last album. **Expect:** the same row as recorded in step R20, `38 2000 ABCDE            ABCD`.
 R22. Press `Q`.
@@ -501,6 +524,7 @@ R23. Tell Claude the name of step R20's `FULLCAT` `.tmz`. *(extra check: the sav
 ### Timing
 
 R24. From the times recorded in steps 24, 28 and 42, and the page change in step R13, say whether opening, browsing and scrolling feel quick enough. The design estimated about 0.7, 0.65 and 0.55 seconds. *(extra check: design decision 1)*
+R25. From the times recorded in step 7, say whether the tape popup's opening and its redraw after the transfer feel quick enough. The design estimated about 0.7 seconds each. *(extra check: tape popup design decision 1)*
 
 ### If it goes wrong
 
@@ -523,7 +547,7 @@ Both steps passed at `1dd375e` (*Confirmed*), with the old command prompt. The o
    ```
    - **Expect:** each prints its four-line report, then `wrote …/MUSICCAT.mzf` and `wrote …/CHARSET.mzf`.
 2. In the catalogue, with `MUSICCAT.mzf` mounted as the tape for playback, press `R`, then ENTER alone at `FILE NAME (MUSICCAT)?`. *(Load the sample)*
-   - **Expect:** `↓ PLAY`, `Found MUSICCAT`, `Loading`, then `LOADED 2 ALBUMS`, then `PRESS A KEY`.
+   - **Expect:** the load popup, `↓ PLAY`, `Found MUSICCAT` and `Loading` from row 6, then row 6 `LOADED 2 ALBUMS` and row 24 `PRESS A KEY`.
    - After SPACE, the list shows exactly step 22's two rows:
      ```
      >  1 1969 ABBEY ROAD       THE BEATLES
@@ -532,7 +556,7 @@ Both steps passed at `1dd375e` (*Confirmed*), with the old command prompt. The o
    - Press `S`. **Expect:** the popup, exactly as in the manual test's step 24: `ABBEY ROAD`, `THE BEATLES`, `1969`, `TRACKS 1-2 OF 2`, ` 1 COME TOGETHER` and ` 2 SOMETHING`. Press ENTER.
    - **Record** whether it loaded. A failure would point at the name padding or the `.mzf` format (see "If the load fails" below).
 3. With `CHARSET.mzf` mounted, press `R`, then type `CHARSET`. *(Character set album)*
-   - **Expect:** `Found CHARSET`, `Loading`, then `LOADED 1 ALBUMS`, then `PRESS A KEY`.
+   - **Expect:** `Found CHARSET` and `Loading` in the popup, then row 6 `LOADED 1 ALBUMS` and row 24 `PRESS A KEY`.
    - Press SPACE, then `S`. **Expect:** the popup shows `CHARSET TEST`, `MZ700`, `2026` and `TRACKS 1-2 OF 2`, then the two tracks on rows 6 and 7:
      ```
       1 !"#$%&'()*+,-./0123456789:;<=>?
