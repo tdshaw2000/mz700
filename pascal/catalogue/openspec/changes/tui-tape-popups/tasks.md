@@ -12,18 +12,18 @@ The owner runs `catalogue.md` in the emulator after the PR merges.
 
 - [ ] 1.1 In `catalogue.pas`, add the constants from design decisions 2 and 3:
   - the rows, `TAPENAMEROW` and `RESULTROW`
+  - the text column, `TEXTCOLUMN`, and the list bar's width, `BARWIDTH`
   - the titles, `SAVETITLE` and `LOADTITLE`
-  - `FILENAMETEXT`
-  - the result texts, each with its length
+  - `FILENAMETEXT` and `PRESSAKEY`
 
-  Use the titles in `SHOWHELP` and `FILENAMETEXT` in `READTAPENAME`'s prompt. Verify: the host-side checks pass.
+  Use the titles in `SHOWHELP`, `FILENAMETEXT` in `READTAPENAME`'s prompt and `PRESSAKEY` in `RUNLINEMODE`. Verify: the host-side checks pass.
 - [ ] 1.2 Split the transfer from the result (decision 3):
   - `SAVETAPE(NAME)` only saves.
   - `LOADTAPE(NAME,VALID)` loads, checks, and empties the catalogue on failure.
   - Neither prints anything.
 
   Verify: the host-side checks pass.
-- [ ] 1.3 Add the body writer (decision 1) and `TAPEPOPUP` (decision 4):
+- [ ] 1.3 Add `TAPEBODY`, `OPENTAPE` and `TAPERESULT` (decision 1) and `TAPEPOPUP` (decision 4):
   1. release
   2. draw
   3. prompt and read the name
@@ -33,7 +33,7 @@ The owner runs `catalogue.md` in the emulator after the PR merges.
   7. key and release
   8. `NEWSELECTION`, then `DRAWLIST`
 
-  Verify: the host-side checks pass. A throwaway Python model of the body writer gives exactly 40 characters for every row:
+  Verify: the host-side checks pass. A throwaway Python model of the screen writes gives exactly 40 characters for rows 1 to 23, leaves column 39 of row 24 untouched, and shows:
   - `SAVE TO TAPE` and `LOAD FROM TAPE` from column 2 of row 2
   - `FILE NAME COLLECTI` on row 4
   - `SAVED 2 ALBUMS`, `LOADED 37 ALBUMS` and `BAD TAPE - CATALOGUE EMPTIED` on row 6
@@ -44,7 +44,7 @@ The owner runs `catalogue.md` in the emulator after the PR merges.
 - [ ] 2.1 In `catalogue.md`:
   - **The intro:** `W` and `R` open the tape popup, and the line-mode keys are `A`, `M` and `H`.
   - **"The development build":** the floor is 500 (design decision 5).
-  - **Move the generate steps** (53 to 57) to the release build, with their figures unchanged.
+  - **Move the generate steps** (53 to 57) to the release build, with their figures unchanged. Step 58 keeps its load but drops the Load after a restart tag (design decision 5).
   - **Rewrite the save and load steps** (7, 35, 36 and 58 to 62, R4, R6 to R8, R20 and R21) for the popup. Add a step for each scenario of the Tape popup requirement and for Save keeps the selection.
   - **Record:** the rows 4T's messages land on, whether anything scrolled, and how long opening and the redraw take.
   - **"Loading a built tape"** uses the popup.

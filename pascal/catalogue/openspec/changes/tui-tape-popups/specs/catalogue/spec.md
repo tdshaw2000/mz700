@@ -97,7 +97,7 @@ After a load, the album count SHALL be from 0 to 200, the pool's used count from
 
 #### Scenario: Frame repaired after the transfer
 - **WHEN** a save or load has finished
-- **THEN** 4T's messages are gone, rows 2 to 22 have `!` in columns 0 and 39 again, row 2 still shows the title, and rows 5 and 7 to 22 are blank inside the frame
+- **THEN** 4T's messages are gone, rows 2 to 22 have `!` in columns 0 and 39 again, row 2 still shows the title, and rows 3, 5 and 7 to 22 are blank inside the frame
 
 #### Scenario: Close the tape popup
 - **WHEN** the popup shows `PRESS A KEY` and the user holds SPACE for a moment

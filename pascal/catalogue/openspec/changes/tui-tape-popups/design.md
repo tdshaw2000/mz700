@@ -34,20 +34,16 @@
 
 ## Decisions
 
-**1. One body writer draws rows 2 to 22, before and after the transfer.**
-- The body is written in sequence from row 2, column 0:
-  - the title row
-  - a blank row
-  - the name row
-  - a blank row
-  - the result row
-  - 16 blank rows, down to row 22
-- **Before the transfer,** the name row and the result row are blank. The prompt is then written over row 4 with a `MOVETO(4,2)`.
-- **After the transfer,** the name row shows `FILE NAME ` and the 8-character name used, padded. The result row shows the result.
-- **Opening the popup** is `MOVETO(POPUPTOP,0)`, `EDGEROW`, the body, then `EDGEROW`. After that, row 24 gets 38 spaces, covering the list's 38-character bar without touching column 39.
-- **Costs, at 0.75 ms a character:** opening writes about 960 characters, about 0.7 s, the same as the album popup. The redraw after the transfer writes 840, about 0.65 s.
-- **Why:** one writer, used twice, repairs everything 4T's messages or a long typed name may have overwritten, with no need to track which rows were touched. The owner chose a clean frame over keeping the messages.
+**1. Blank rows first, then the text written over them.**
+- `TAPEBODY(COMMAND)` moves to row 2, writes 21 `BLANKROW`s down to row 22, then moves to row 2, column `TEXTCOLUMN` (2), and writes the title.
+- Every other text in the popup is written the same way, over a blank row with a `MOVETO`: the prompt on row 4, then after the transfer `FILE NAME ` and the name on row 4 and the result on row 6.
+- **Why:** each row is exactly 40 characters because `BLANKROW` writes it, so no text needs a length constant for `PADTO`. That keeps new names, and so symbol table bytes, down. Each extra `MOVETO` costs about 10 characters, under 10 ms.
+- **Opening the popup** (`OPENTAPE`) draws the bottom edge first: `MOVETO` to row 23, `EDGEROW`, which leaves the cursor at row 24, column 0, then `BARWIDTH` (38) spaces over the list's bar, without touching column 39. Then the top edge on row 1 and `TAPEBODY`.
+- **After the transfer** (`TAPERESULT`), `TAPEBODY` again, then the name, the result and `PRESS A KEY` on row 24.
+- **Costs, at 0.75 ms a character:** opening writes about 960 characters, about 0.7 s, the same as the album popup. The redraw after the transfer writes about 900, about 0.7 s.
+- **Why redraw the whole inside:** it repairs everything 4T's messages or a long typed name may have overwritten, with no need to track which rows were touched. The owner chose a clean frame over keeping the messages.
 - **Alternatives:**
+  - Padded rows written in one pass, as the album popup does, would need a length constant for every text: about 8 more names.
   - Redrawing only rows 6 to 11 would be cheaper, but a typed name longer than 14 characters also overwrites row 4's right side and wraps onto row 5.
   - Rewriting `!` in column 0 alone would overwrite each message's first letter.
 
@@ -64,11 +60,12 @@
 **3. The transfer and the result are separate.**
 - `SAVETAPE(NAME)` only calls `TOUT`.
 - `LOADTAPE(NAME,VALID)` calls `TIN`, runs `LOADEDVALID`, and empties the catalogue on failure, as today.
-- The body writer prints the result line from the command and `VALID`:
+- `TAPERESULT` prints the result from the command and `VALID`:
   - `SAVED n ALBUMS`
   - `LOADED n ALBUMS`
   - `BAD TAPE - CATALOGUE EMPTIED`
-- These texts become constants with their lengths, so `PADTO` can pad them. That follows the album popup's `TRACKSTEXT` and `TRACKSLENGTH`.
+- These texts stay the literals they are today. Each is printed once, and a constant would add a name without saving source text.
+- `PRESS A KEY` becomes the constant `PRESSAKEY`, because both line mode and the tape popup print it.
 - `READTAPENAME` keeps cutting and padding the name. Its prompt becomes `FILENAMETEXT` (`FILE NAME`), followed by ` (`, `DEFAULTTAPENAME` and `)? `. The name row after the transfer reuses `FILENAMETEXT`.
 - **The titles** `SAVE TO TAPE` and `LOAD FROM TAPE` become constants, `SAVETITLE` and `LOADTITLE`. `SHOWHELP`'s `W` and `R` lines use them in place of their literals, which saves source text.
 
@@ -97,6 +94,7 @@
   - The development build then only needs the hand-added albums. Steps 8, 21, 37 and 47 add 48 + 38 + 163 + 100 = 349 bytes.
   - The new floor is **500**.
   - The tape save and load steps need only two albums, so they stay in the development build.
+  - Step 58 (load after a restart) loses its setup, the 5 generated albums that only a working load could replace. In the development build it keeps the load, without the Load after a restart scenario's tag; R6 covers that scenario in the release build.
 - If the first compile leaves less than 500, the manual test runs entirely in the release build.
 
 ## Risks / Trade-offs
