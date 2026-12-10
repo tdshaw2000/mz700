@@ -17,13 +17,13 @@ The owner runs `catalogue.md` in the emulator after the PR merges.
   - `FILENAMETEXT` and `PRESSAKEY`
 
   Use the titles in `SHOWHELP`, `FILENAMETEXT` in `READTAPENAME`'s prompt and `PRESSAKEY` in `RUNLINEMODE`. Verify: the host-side checks pass.
-- [ ] 1.2 Split the transfer from the result (decision 3):
+- [x] 1.2 Split the transfer from the result (decision 3):
   - `SAVETAPE(NAME)` only saves.
   - `LOADTAPE(NAME,VALID)` loads, checks, and empties the catalogue on failure.
   - Neither prints anything.
 
   Verify: the host-side checks pass.
-- [ ] 1.3 Add `TAPEBODY`, `OPENTAPE` and `TAPERESULT` (decision 1) and `TAPEPOPUP` (decision 4):
+- [x] 1.3 Add `TAPEBODY`, `OPENTAPE` and `TAPERESULT` (decision 1) and `TAPEPOPUP` (decision 4):
   1. release
   2. draw
   3. prompt and read the name
@@ -37,7 +37,7 @@ The owner runs `catalogue.md` in the emulator after the PR merges.
   - `SAVE TO TAPE` and `LOAD FROM TAPE` from column 2 of row 2
   - `FILE NAME COLLECTI` on row 4
   - `SAVED 2 ALBUMS`, `LOADED 37 ALBUMS` and `BAD TAPE - CATALOGUE EMPTIED` on row 6
-- [ ] 1.4 Route `W` and `R` from `LISTSCREEN` to `TAPEPOPUP`, and remove them from `ISLINECOMMAND` and `RUNCOMMAND`. Verify: the host-side checks pass, and `grep` finds `SAVETAPE` and `LOADTAPE` called only from `TAPEPOPUP`.
+- [x] 1.4 Route `W` and `R` from `LISTSCREEN` to `TAPEPOPUP`, and remove them from `ISLINECOMMAND` and `RUNCOMMAND`. Verify: the host-side checks pass, and `grep` finds `SAVETAPE` and `LOADTAPE` called only from `TAPEPOPUP`.
 
 ## 2. Manual test
 
