@@ -10,7 +10,7 @@ The owner runs `catalogue.md` in the emulator after the PR merges.
 
 ## 1. The tape popup
 
-- [ ] 1.1 In `catalogue.pas`, add the constants from design decisions 2 and 3:
+- [x] 1.1 In `catalogue.pas`, add the constants from design decisions 2 and 3:
   - the rows, `TAPENAMEROW` and `RESULTROW`
   - the text column, `TEXTCOLUMN`, and the list bar's width, `BARWIDTH`
   - the titles, `SAVETITLE` and `LOADTITLE`
